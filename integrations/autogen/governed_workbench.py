@@ -56,6 +56,7 @@ import inspect
 import json
 import logging
 import os
+import sys
 from typing import Any, Callable, List, Mapping, Optional
 
 import httpx
@@ -145,6 +146,10 @@ class GovernedWorkbench(Workbench):
         self._downstream_provider_ids = list(downstream_provider_ids or [])
         self._on_not_reached = on_not_reached
         self._timeout_s = timeout_s
+        # Last fail-open marker ({error: review_unavailable, reason, ...}) or None
+        # after a real verdict / a should_review skip. The tool result text stays
+        # clean (do not spam the LLM); this is how the cause survives into output.
+        self.last_review_unavailable: Optional[dict[str, Any]] = None
 
     # ---- lifecycle: pure delegation to inner ----
 
@@ -196,12 +201,14 @@ class GovernedWorkbench(Workbench):
         """Returns the /review response dict, or None on any failure (fail-open --
         the caller treats None exactly like an approve, just without a verdict to log)."""
         if self._should_review is not None and not self._should_review(name):
+            self.last_review_unavailable = None
             return None
         if not self._api_key:
+            marker = self._unavailable(reason_no_api_key=True)
             logger.warning(
                 "GovernedWorkbench: no IVV_API_KEY set, tool %r proceeding UNGATED "
-                "(review_unavailable) -- register free at %s/register",
-                name, self._base_url,
+                "(review_unavailable reason=%s) -- register free at %s/register",
+                name, marker["reason"], self._base_url,
             )
             return None
         # Dogfooded via our own /review before shipping (approve_with_concerns, 0.85):
@@ -226,9 +233,15 @@ class GovernedWorkbench(Workbench):
             resp.raise_for_status()
             data = resp.json()
             if data.get("verdict") not in ("approve", "approve_with_concerns", "reject"):
-                logger.warning("GovernedWorkbench: malformed /review response for %r, failing open: %r", name, data)
+                marker = self._unavailable(malformed=True)
+                logger.warning(
+                    "GovernedWorkbench: malformed /review response for %r, failing open "
+                    "(review_unavailable reason=%s): %r",
+                    name, marker["reason"], data,
+                )
                 return None
             logger.info("GovernedWorkbench: %r -> %s (confidence=%s)", name, data.get("verdict"), data.get("confidence"))
+            self.last_review_unavailable = None
             if self._on_verdict is not None:
                 # Deliberately its OWN try/except, not the outer one -- a broken user
                 # callback must never make a real, already-obtained verdict look like a
@@ -241,8 +254,42 @@ class GovernedWorkbench(Workbench):
                     logger.warning("GovernedWorkbench: on_verdict callback raised for %r (%s), verdict still honored", name, cb_err)
             return data
         except Exception as e:  # noqa: BLE001 -- fail-open on ANY error, by design
-            logger.warning("GovernedWorkbench: /review call failed for %r (%s), failing open (review_unavailable)", name, e)
+            marker = self._unavailable(exc=e)
+            logger.warning(
+                "GovernedWorkbench: /review call failed for %r (%s), failing open "
+                "(review_unavailable reason=%s)",
+                name, e, marker["reason"],
+            )
             return None
+
+    def _unavailable(
+        self,
+        exc: Optional[BaseException] = None,
+        *,
+        reason_no_api_key: bool = False,
+        malformed: bool = False,
+    ) -> dict[str, Any]:
+        """Record the fail-open marker. `error` stays review_unavailable; `reason` is the cause."""
+        try:
+            from services.review_unavailable import (  # type: ignore
+                classify_review_failure,
+                review_unavailable_marker,
+            )
+        except ImportError:  # pragma: no cover
+            import pathlib
+            root = pathlib.Path(__file__).resolve().parents[2]
+            if str(root) not in sys.path:
+                sys.path.insert(0, str(root))
+            from services.review_unavailable import (  # type: ignore
+                classify_review_failure,
+                review_unavailable_marker,
+            )
+        reason = classify_review_failure(
+            exc, no_api_key=reason_no_api_key, malformed=malformed,
+        )
+        marker = review_unavailable_marker(reason)
+        self.last_review_unavailable = marker
+        return marker
 
     def _collect_downstream_ids(self) -> List[str]:
         """Explicit constructor list, then walk inner wrappers that expose provider_id."""

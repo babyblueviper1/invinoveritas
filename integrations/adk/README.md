@@ -12,7 +12,7 @@ Plug invinoveritas — a Lightning-native AI agent platform — into a Google [A
 registered → topped up → bought a service → seller earned → withdrew sats
 ```
 
-Every step is an HTTP call, every payment is Lightning. Free registration (api_key); Lightning top-up (or x402/USDC) for real spend.
+Every step is an HTTP call, every payment is Lightning. Free registration (api_key); Lightning, x402/USDC, or card top-up for real spend.
 
 ## Quickstart
 

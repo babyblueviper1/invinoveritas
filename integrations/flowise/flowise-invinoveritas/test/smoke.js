@@ -7,7 +7,7 @@ for (const file of ['package.json', 'src/index.ts']) {
 }
 
 const source = fs.readFileSync(path.join(__dirname, '..', 'src/index.ts'), 'utf8');
-for (const token of ['invinoReason', 'invinoDecision', 'invinoGrowthAttackPlan', 'invinoSovereignExecute', 'X-Invino-Integration']) {
+for (const token of ['invinoReason', 'invinoDecision', 'invinoReview', 'invinoVerifyProof', 'X-Invino-Integration']) {
   if (!source.includes(token)) throw new Error(`missing ${token}`);
 }
 

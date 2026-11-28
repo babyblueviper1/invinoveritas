@@ -15,9 +15,8 @@ required = [
     "tools/memory_store.yaml",
     "tools/memory_get.yaml",
     "tools/a2a_delegate.yaml",
-    "tools/growth_attack_plan.yaml",
-    "tools/sovereign_execute.yaml",
-    "tools/sovereign_status.yaml",
+    "tools/review.yaml",
+    "tools/verify_proof.yaml",
     "tools/invinoveritas_api.py",
 ]
 
@@ -30,14 +29,21 @@ for rel in required:
 
 provider = yaml.safe_load((ROOT / "provider/invinoveritas.yaml").read_text())
 tools = provider.get("tools", [])
-for rel in ["tools/growth_attack_plan.yaml", "tools/sovereign_execute.yaml"]:
+for rel in ["tools/review.yaml", "tools/verify_proof.yaml"]:
     if rel not in tools:
         raise SystemExit(f"{rel} not registered")
+# dead/sunset tools must NOT be registered (regression guard)
+for rel in ["tools/growth_attack_plan.yaml", "tools/sovereign_execute.yaml", "tools/sovereign_status.yaml"]:
+    if rel in tools:
+        raise SystemExit(f"{rel} is sunset — must not be registered")
 
 api = (ROOT / "tools/invinoveritas_api.py").read_text()
-for token in ["growth_attack_plan", "sovereign_execute", "X-Invino-Integration", "dify",
+for token in ["def review", "def verify_proof", "X-Invino-Integration", "dify",
               "/markets/act", "/signals/full", "/regime", "def markets_act", "def signals"]:
     if token not in api:
         raise SystemExit(f"missing {token}")
+for dead in ["growth_attack_plan", "sovereign_execute", "/sovereign/execute"]:
+    if dead in api:
+        raise SystemExit(f"{dead} is sunset — must not remain in api.py")
 
 print("dify smoke ok")

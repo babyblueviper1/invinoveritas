@@ -26,8 +26,13 @@ if (!res.valid) throw new Error("unverifiable output");   // valid-but-wrong-sig
 // Or verify the SAME proof OFFLINE — no network, no API, no trust in us. Recomputes the NIP-01 event
 // id + BIP-340 schnorr signature against the published key on your machine. Byte-identical verdict.
 import { verifyProofLocal } from "invinoveritas-verify";
-const local = verifyProofLocal(proofEvent);   // { valid, checks: { id_integrity, signature_valid, issued_by_invinoveritas, is_proof_event } }
+const local = verifyProofLocal(proofEvent);   // { valid, checks: { id_integrity, signature_valid, issued_by_invinoveritas, is_proof_event, strict_json_literals } }
 if (!local.valid) throw new Error("proof did not verify locally");
+
+// If you have the exact raw text the proof was parsed from (not just the parsed object), pass it as
+// rawText for a stricter check that also rejects a created_at/kind written as a non-integer JSON
+// literal (see "cross-language divergence" below). Omitting it leaves behavior unchanged.
+const strict = verifyProofLocal(proofEvent, { rawText: rawProofText });
 ```
 
 > **Online vs offline.** `verifyAttachedProof` is the convenient path (one call to the verifier).
@@ -56,11 +61,11 @@ Live reference provider (serves the block + header + `/verify-proof` + a public 
 
 - `preflightVerify(url, { require?, timeout? })` → `VerificationReport` (`{ hasSignal, trustFlag, recommend, pubkey, trackRecord, ok, ... }`)
 - `verifyAttachedProof(proof, { verifyEndpoint?, expectedPubkey?, timeout? })` → `{ valid, ... }` (online)
-- `verifyProofLocal(proof, { expectedPubkey? })` → `{ valid, checks{...}, issued_by_invinoveritas, ... }` (offline, no network)
+- `verifyProofLocal(proof, { expectedPubkey?, rawText? })` → `{ valid, checks{...}, issued_by_invinoveritas, ... }` (offline, no network)
 - `discoverVerification(url, timeout?)` → the raw verification block or `null`
 - `nostrEventId(event)` → recompute a signed event's canonical NIP-01 id
 - `PUBLISHED_PUBKEY` → the reference verifier's key (re-derive: `GET /.well-known/agent-handshake`)
 
 Node 18+ / browsers / workers. The online primitives use global `fetch`; `verifyProofLocal` uses [`@noble/curves`](https://github.com/paulmillr/noble-curves) (audited) for the schnorr check. Ships typed (`index.d.ts`). MIT.
 
-**Known cross-language divergence (disclosed, low impact):** `verifyProofLocal`/`nostrEventId` take an already-`JSON.parse`'d object, so by the time this library sees a value, JS's parser has already collapsed an integral-valued float literal (e.g. `1781569676.0`) into a plain safe integer — indistinguishable from `1781569676`. The Python package (`invinoveritas-verify` on PyPI) sees the raw text and correctly rejects the float. Same signed bytes hash identically either way, so nothing forged ever verifies — this is a verdict-parity gap on an edge case, not a security issue. Pinned as a test (`test.mjs`, "KNOWN cross-language divergence"). Found by an external reviewer testing the published packages directly; thank you.
+**Cross-language divergence — closed 2026-09-23 via `opts.rawText`:** `verifyProofLocal`/`nostrEventId` take an already-`JSON.parse`'d object by default, so by the time this library sees a value, JS's parser has already collapsed an integral-valued float literal (e.g. `1781569676.0`) into a plain safe integer — indistinguishable from `1781569676`. The Python package (`invinoveritas-verify` on PyPI) sees the raw text and correctly rejects the float. Pass the exact source text as `opts.rawText` and `verifyProofLocal` now catches the same divergence (`checks.strict_json_literals`) — omit it and behavior is exactly as before (fully backward compatible; every existing caller that only ever had a parsed object is unaffected). `rawText` is verified to re-parse to a genuinely self-consistent event whose id matches `proof`'s (`strict_json_literals_checked` tells you whether that verification — and the scan — actually ran; a mismatched or unparseable `rawText` is reported as unchecked, never as a silent pass or fail). Disclosed residual limitation: since the event id/signature are computed over the *coerced* numeric value, no cryptographic check can fully bind `rawText`'s exact literal spelling to the signed event — a caller could in principle substitute a differently-spelled-but-value-equal `rawText`. This only matters caller-side (it's an unsigned, local check never relied on by a third party); closing it fully needs a different API shape (parsing `rawText` internally rather than accepting a separate `proof` object), tracked as a real follow-up, not attempted here. Same signed bytes hash identically either way regardless, so nothing forged ever verified even before this fix — this always was a verdict-parity gap on an edge case, not a security issue. Tested in `test.mjs` ("cross-language divergence -- CLOSED via opts.rawText"). Found by an external reviewer testing the published packages directly; thank you.

@@ -83,3 +83,20 @@ cannot release; refund timing; id squatting.
   TMerlini/hack-ens-recovery (Apache-2.0, credited in its header).
 - `escrow_client.py`: fund / review / release / refund / status.
 - `test/`: Foundry tests and the ffi signing helper.
+
+## Known gap in v1, closed in v2 (2026-11-06)
+
+An independent review of Exhibit 4 found that v1 does not bind the approval to the payee and amount it pays.
+`fund()` takes the payee, the amount and the SHA-256 of the reviewed request as three separate inputs from the payer,
+and `releaseDigest()` covers the request hash but not the stored payee or amount. Nothing on-chain checks that the
+request names that payee and amount, so a payer can fund an escrow to one address against an approval for a request
+naming another (`test_v1_negative_control_the_mismatch_releases_there` reproduces it). The v1 docstring's "nobody can
+redirect the payment" holds only after funding. v1 and its Exhibit 4/5 records are left unchanged.
+
+**`VerdictGatedEscrowV2`** (`src/VerdictGatedEscrowV2.sol`, Base `0xE232B1D9A0aa27A25a2E0eaBe9A590AB869379ac`, source
+verified on Sourcify, exact match) takes no request hash from the payer: it builds the request document itself from the
+funded chain, token, payee, amount and purpose (`requestDocument()`), and the release digest is bound to its SHA-256. The
+verifier signs only when the hash equals the exact text it reviewed, so an approval can release only an escrow whose
+payee, amount, token and chain are the ones the verifier read. Exhibit 4b (`EXHIBIT_4B.md`) is the mainnet adversarial
+test. Still not covered: approval reuse across policy changes, a compromised verifier key, and payments by any route
+other than this contract.

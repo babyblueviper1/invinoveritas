@@ -85,8 +85,7 @@ internal trading bot's state and is irrelevant to your brokerage account; pass
   "artifact": "BUY 12 NVDA @ market (~$1,420 notional)",
   "artifact_type": "plan",
   "context": "Agentic account balance $4,800; current positions 38% AAPL, 22% MSFT. Thesis: rotate into AI hardware ahead of earnings. This single order would push tech concentration to ~71%.",
-  "concerns": "position sizing, concentration risk, thesis coherence vs. account size",
-  "return_suggestions": true
+  "concerns": "position sizing, concentration risk, thesis coherence vs. account size"
 }
 // → { "verdict": "approve_with_concerns",
 //     "confidence": 0.x,

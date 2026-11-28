@@ -1,4 +1,4 @@
-# invinoveritas v1.13.0
+# invinoveritas v1.14.1
 
 [![invinoveritas conformance](https://img.shields.io/endpoint?url=https://api.babyblueviper.com/badge/conformance/invinoveritas.json)](https://invinoveritas.dev/conformance)
 [![MCP Queen operational grade](https://mcpqueen.com/badge/com.babyblueviper/invinoveritas.svg)](https://mcpqueen.com/s/com.babyblueviper/invinoveritas)
@@ -68,7 +68,7 @@ Proof line for buyers and integrators: Standard Spawn Kit sold for 50,000 sats; 
 |---|---|
 | Verification layer (headline) | `/review` (capital-scale-aware pre-action verdict, `artifact_type=onchain_action` for pre-sign tx safety), `/prove` (signed attestation), `/witness` (anchor a third party's claim as-is, unjudged — cross-verifier composition), `/verify-proof` (free, trustless agent-to-agent handshake), `/ledger` (public track record) — exposed across MCP/A2A, Agent Card, SDK, and integrations. |
 | Bitcoin-anchored track record | Every `/ledger` verdict is Nostr- **and** Bitcoin-anchored (OpenTimestamps) on its event id — committed before the outcome, recomputable from public data. |
-| Recompute it all yourself | `pip install invinoveritas-verify` → `invinoveritas-recompute-ledger` recomputes the WHOLE public ledger from raw relay bytes (zero-dep); `invinoveritas-compliance-export` assembles the signed verdicts that gated your agent into a regulator-recomputable oversight bundle — the kind of post-hoc-verifiable log rules like the EU AI Act (Art. 12) call for. |
+| Recompute it all yourself | `pip install invinoveritas-verify` → `invinoveritas-recompute-ledger` recomputes the WHOLE public ledger from raw relay bytes (zero-dep); `invinoveritas-compliance-export` assembles the signed verdicts that gated your agent into a regulator-recomputable oversight bundle — Logging rules like the EU AI Act (Art. 12) require automatic event logs; a bundle anyone can recompute goes further, for when the record has to survive a dispute. |
 | Evidence layer | `/validate` (EdgeProof: is a strategy's edge real or curve-fit — Deflated Sharpe + permutation + purged k-fold). |
 | Markets intelligence | `/regime`, `/signals` / `/signals/full`, `/markets/act` — recomputable, facts-only data the live bot itself acts on (no buy/sell calls). |
 | Supporting stack | `/reason`, `/decision`, `/execute` (Docker-isolated), `/browse`/`/web-act`, `/memory/*`, agent marketplace (seller keeps 95%). |

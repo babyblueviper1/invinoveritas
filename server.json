@@ -3,14 +3,14 @@
   "name": "com.babyblueviper/invinoveritas",
   "description": "Second opinion before irreversible agent actions, committed before the outcome it's graded against.",
   "repository": {
-    "url": "https://github.com/babyblueviper1/invinoveritas",
+    "url": "https://github.com/babyblueviper1/invinoveritas-mcp",
     "source": "github"
   },
-  "version": "1.13.0",
+  "version": "1.14.1",
   "remotes": [
     {
       "type": "streamable-http",
-      "url": "https://api.babyblueviper.com/mcp"
+      "url": "https://api.babyblueviper.com/mcp/verify"
     }
   ]
 }

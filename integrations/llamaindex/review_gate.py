@@ -55,6 +55,7 @@ from __future__ import annotations
 import json
 import logging
 import os
+import sys
 from dataclasses import dataclass
 from typing import Any, Mapping, Optional
 
@@ -74,6 +75,9 @@ class GateResult:
     verdict: Optional[dict[str, Any]]
     escalated: bool  # True if a human was actually asked
     summary: str
+    # Named cause when summary carries the legacy `review_unavailable` marker.
+    # None on a real verdict path. See services.review_unavailable.
+    reason: Optional[str] = None
 
 
 async def review_gate(
@@ -94,10 +98,32 @@ async def review_gate(
     MEMOIZED via ctx.store BEFORE the network call -- see the module docstring's "REAL
     GOTCHA" section. Without this, a replay triggered by wait_for_event would re-fire the
     real /review call (and re-bill it) every time the step is re-entered while waiting."""
+    # Imported here so this file stays importable in the integration's own
+    # venv. If services/ is not already on sys.path, add the repo root.
+    try:
+        from services.review_unavailable import (  # type: ignore
+            classify_review_failure,
+            review_unavailable_marker,
+            REASON_NO_API_KEY,
+            REASON_MALFORMED,
+        )
+    except ImportError:  # pragma: no cover
+        import pathlib
+        _root = pathlib.Path(__file__).resolve().parents[2]
+        if str(_root) not in sys.path:
+            sys.path.insert(0, str(_root))
+        from services.review_unavailable import (  # type: ignore
+            classify_review_failure,
+            review_unavailable_marker,
+            REASON_NO_API_KEY,
+            REASON_MALFORMED,
+        )
+
     key = api_key or os.environ.get("IVV_API_KEY", "")
     artifact = json.dumps({"tool_name": tool_name, "arguments": dict(arguments)}, default=str, sort_keys=True)
     cache_key = f"_invinoveritas_review_gate::{tool_name}::{hash(artifact)}"
     verdict: Optional[dict[str, Any]] = await ctx.store.get(cache_key, default=None)
+    unavailable_reason: Optional[str] = None
     if verdict is None:
         if key:
             try:
@@ -117,13 +143,25 @@ async def review_gate(
                     verdict = data
                     await ctx.store.set(cache_key, verdict)
                 else:
-                    logger.warning("review_gate: malformed /review response for %r, failing open: %r", tool_name, data)
+                    unavailable_reason = REASON_MALFORMED
+                    logger.warning(
+                        "review_gate: malformed /review response for %r, failing open "
+                        "(review_unavailable reason=%s): %r",
+                        tool_name, unavailable_reason, data,
+                    )
             except Exception as e:  # noqa: BLE001 -- fail-open on ANY error, by design
-                logger.warning("review_gate: /review call failed for %r (%s), failing open", tool_name, e)
+                unavailable_reason = classify_review_failure(e)
+                logger.warning(
+                    "review_gate: /review call failed for %r (%s), failing open "
+                    "(review_unavailable reason=%s)",
+                    tool_name, e, unavailable_reason,
+                )
         else:
+            unavailable_reason = REASON_NO_API_KEY
             logger.warning(
-                "review_gate: no IVV_API_KEY set, tool %r proceeding UNGATED (review_unavailable) "
-                "-- register free at %s/register", tool_name, base_url,
+                "review_gate: no IVV_API_KEY set, tool %r proceeding UNGATED (review_unavailable "
+                "reason=%s) -- register free at %s/register",
+                tool_name, unavailable_reason, base_url,
             )
 
     if verdict is not None and verdict.get("verdict") == "approve" and verdict.get("confidence", 0) >= approve_confidence:
@@ -134,7 +172,15 @@ async def review_gate(
 
     if verdict is None:
         # fail-open: no verdict to escalate on, proceed same as an approve.
-        return GateResult(blocked=False, verdict=None, escalated=False, summary="review_unavailable, proceeding ungated")
+        # summary keeps the legacy review_unavailable string; reason is the cause.
+        reason = unavailable_reason or classify_review_failure()
+        return GateResult(
+            blocked=False,
+            verdict=review_unavailable_marker(reason),
+            escalated=False,
+            summary="review_unavailable, proceeding ungated",
+            reason=reason,
+        )
 
     # Uncertain or reject verdict: escalate to a real human, the documented pattern.
     # waiter_id MUST be deterministic across replays -- a fresh uuid4() here would change

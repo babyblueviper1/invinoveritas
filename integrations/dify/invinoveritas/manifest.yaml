@@ -1,11 +1,11 @@
-version: 0.2.0
+version: 0.3.0
 type: plugin
 author: babyblueviper1
 name: invinoveritas
 label:
   en_US: invinoveritas
 description:
-  en_US: Bitcoin/Lightning-native reasoning, decisions, memory, A2A delegation, and agent marketplace paid in sats via Bearer balance or L402.
+  en_US: The verification layer for autonomous agents - a neutral /review verdict before an irreversible action, a signed /prove after, and a public /ledger track record you verify without trusting us; the verdict committed before the outcome it's graded against (recomputable, no TEE, no trusted scorer). Reasoning, decisions, memory, A2A, and marketplace run underneath, paid in sats via Bearer balance or L402.
 icon: icon.svg
 resource:
   memory: 268435456

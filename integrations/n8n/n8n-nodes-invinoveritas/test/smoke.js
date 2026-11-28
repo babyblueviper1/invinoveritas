@@ -16,8 +16,12 @@ if (!pkg.n8n || !pkg.n8n.nodes || !pkg.n8n.credentials) {
 }
 
 const source = fs.readFileSync(path.join(__dirname, '..', 'nodes/Invinoveritas/Invinoveritas.node.ts'), 'utf8');
-for (const token of ['growthAttackPlan', 'marketplaceBuy', 'sovereignExecute', '/sovereign/execute']) {
+for (const token of ['review', 'verifyProof', 'marketplaceBuy', '/verify-proof']) {
   if (!source.includes(token)) throw new Error(`missing ${token}`);
+}
+// sunset actions must NOT return (regression guard)
+for (const dead of ['growthAttackPlan', 'sovereignExecute', '/sovereign/execute']) {
+  if (source.includes(dead)) throw new Error(`${dead} is sunset — must not remain`);
 }
 
 console.log('n8n smoke ok');

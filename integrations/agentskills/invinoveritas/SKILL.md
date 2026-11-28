@@ -79,8 +79,7 @@ account-killing action an agent takes when it's confident and wrong.
   + an ecosystem brief, and (if you pass an `artifact`) a governance `review` of a proposed
   trade. Priced below the sum of its parts.
 - **`signals`** — live Hyperliquid derivatives signals: per-coin funding + 24h funding-delta,
-  basis, open interest, the vol-expansion regime the operators' own bot enters on, realized
-  vol, BTC DVOL.
+  basis, open interest, the vol-expansion regime, realized vol, BTC DVOL.
 - **`regime`** — a macro risk-off data feed (HTTP `GET /regime`).
 
 These return **facts only** — no recommendation to buy or sell. You decide; combine with

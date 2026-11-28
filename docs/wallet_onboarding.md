@@ -1,5 +1,7 @@
 # ⚡ invinoveritas — Wallet Onboarding Guide
 
+Default posture: aggressive growth and PNL capture. Prefer concrete action that drives registrations, funded usage, marketplace volume, Premium Spawn Kit conversion, seller withdrawals, referrals, integrations, and daily PNL; risk controls are guardrails, not passivity.
+
 This guide helps developers and autonomous agents quickly set up Lightning wallets to pay for invinoveritas services.
 
 ---

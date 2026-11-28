@@ -6,7 +6,7 @@ import assert from "node:assert";
 import { readFileSync } from "node:fs";
 import {
   preflightVerify, discoverVerification, verifyAttachedProof,
-  verifyProofLocal, nostrEventId,
+  verifyProofLocal, nostrEventId, _rawIntegerLiteral,
 } from "./index.js";
 
 const SAMPLE = JSON.parse(readFileSync(new URL("./sample_proof.json", import.meta.url)));
@@ -136,22 +136,113 @@ await test("offline: strict NIP-01 -- coerced-type fields must not verify", asyn
   assert.equal(verifyProofLocal(SAMPLE).valid, true);
 });
 
-await test("offline: KNOWN cross-language divergence -- an integral-valued float literal in created_at is indistinguishable from an int after JSON.parse", async () => {
+await test("offline: cross-language divergence -- CLOSED via opts.rawText (2026-09-23)", async () => {
   // Found by MattyIceMatrix (trustless-ai/recompute-kit#48, testing the PUBLISHED 0.4.1/1.1.2 packages, not just source review):
   // raw JSON `"created_at": 1781569676.0` -- Python's json.loads keeps it a float, so it correctly fails strict-typing and rejects.
   // JS's JSON.parse collapses 1781569676.0 to the plain number 1781569676; Number.isSafeInteger() then passes, and re-serializing
-  // it (JSON.stringify) also drops the ".0", so the recomputed hash matches the original signed bytes and this verifies VALID here.
-  // Same input bytes, different verdict per language. Impact is low -- the hashed value is identical either way, so nothing forged
-  // ever verifies -- but it is a real, disclosed parity gap, not a silent one. Root cause: verifyProofLocal/nostrEventId take an
-  // ALREADY-PARSED object; by the time this library sees the value, the raw literal's int-vs-float distinction is already gone.
-  // Closing it for real needs a raw-JSON-text-aware entry point across the whole call chain (a real, scoped follow-up -- see
-  // BUILD_QUEUE.md), not a quick patch to this function. This test PINS the current, disclosed behavior so a future change to it
-  // is a deliberate decision, not an accidental regression.
-  const rawText = readFileSync(new URL("./sample_proof.json", import.meta.url), "utf8")
-    .replace(`"created_at":${SAMPLE.created_at}`, `"created_at":${SAMPLE.created_at}.0`);
-  const parsed = JSON.parse(rawText);
-  assert.equal(Number.isSafeInteger(parsed.created_at), true, "JS collapsed the .0 literal into a safe integer, as expected");
-  assert.equal(verifyProofLocal(parsed).valid, true, "disclosed divergence: JS currently accepts this; Python correctly rejects it");
+  // it (JSON.stringify) also drops the ".0", so the recomputed hash matches the original signed bytes. Same input bytes, different
+  // verdict per language. Impact was always low (the hashed value is identical either way, nothing forged ever verified) but it
+  // was a real, disclosed parity gap. Root cause: verifyProofLocal/nostrEventId take an ALREADY-PARSED object -- by the time this
+  // library sees the value, the raw literal's int-vs-float distinction is already gone. Closed via opts.rawText: pass the exact
+  // source text alongside the parsed object and it catches the decimal-point literal the parsed object alone cannot show.
+  //
+  // Real bug found fixing this test: the original replace() used a no-space pattern (`"created_at":${...}`) but this file's
+  // actual JSON has a space after the colon (`"created_at": ${...}`) -- the replace was a silent no-op, so this test was
+  // ALWAYS re-verifying the genuine untouched proof and never actually exercised the divergence it claimed to test. Fixed.
+  const rawSource = readFileSync(new URL("./sample_proof.json", import.meta.url), "utf8");
+  const rawTextFloat = rawSource.replace(`"created_at": ${SAMPLE.created_at}`, `"created_at": ${SAMPLE.created_at}.0`);
+  assert.notEqual(rawTextFloat, rawSource, "test setup: the literal was not actually rewritten -- fix the replace pattern");
+  const parsed = JSON.parse(rawTextFloat);
+  assert.equal(Number.isSafeInteger(parsed.created_at), true, "JS collapses the .0 literal into a safe integer, as expected");
+
+  // Without rawText: unchanged from before this fix -- every existing caller that never had a raw string is unaffected.
+  assert.equal(verifyProofLocal(parsed).valid, true, "backward compat: no rawText means the divergence is still unchecked");
+  assert.equal(verifyProofLocal(parsed).checks.strict_json_literals, true, "defaults to true (unchecked) with no rawText");
+
+  // With rawText: the divergence is now caught -- this proof correctly fails, matching Python's behavior.
+  const withRaw = verifyProofLocal(parsed, { rawText: rawTextFloat });
+  assert.equal(withRaw.checks.strict_json_literals, false, "rawText must catch the decimal-point created_at literal");
+  assert.equal(withRaw.valid, false, "closed: with rawText, JS now rejects this exactly like Python does");
+  assert.equal(withRaw.checks.id_integrity, true, "id_integrity itself is unaffected -- same coerced value either way");
+
+  // A genuinely strict proof's own real raw text must still verify with rawText supplied.
+  assert.equal(verifyProofLocal(SAMPLE, { rawText: rawSource }).valid, true);
+});
+
+await test("offline: strict_json_literals_checked distinguishes unchecked from checked-and-passed", async () => {
+  const r1 = verifyProofLocal(SAMPLE);
+  assert.equal(r1.strict_json_literals_checked, false, "no rawText -> not checked");
+  const r2 = verifyProofLocal(SAMPLE, { rawText: JSON.stringify(SAMPLE) });
+  assert.equal(r2.strict_json_literals_checked, true, "rawText given -> checked (and passed here)");
+});
+
+// These three test the TOKENIZER (_rawIntegerLiteral) directly, not through verifyProofLocal --
+// deliberately so, since these fixtures mutate raw-text CONTENT in ways that would change a real
+// event's true hash, which the round-3/4 correspondence check (tested separately below) correctly
+// refuses to trust. Testing the tokenizer in isolation is also simply the more precise way to test it.
+await test("_rawIntegerLiteral: a NESTED same-name key must not be mistaken for the real top-level field", async () => {
+  // Independent /review finding, 2026-09-23: the first cut used a whole-string regex, matching the FIRST
+  // occurrence of "created_at" regardless of nesting depth -- a decoy nested key before the real
+  // top-level one would have silently bypassed the check.
+  const rawSource = readFileSync(new URL("./sample_proof.json", import.meta.url), "utf8");
+  const decoyRaw = rawSource.replace("{", '{"decoy":{"created_at":1,"kind":1},', 1);
+  assert.ok(decoyRaw.includes('{"created_at":1,"kind":1}'), "test setup: decoy was not actually inserted");
+  assert.equal(_rawIntegerLiteral(decoyRaw, "created_at"), true, "the real top-level integer created_at must still be found, not the nested decoy");
+
+  const decoyPlusRealFloat = decoyRaw.replace(`"created_at": ${SAMPLE.created_at}`, `"created_at": ${SAMPLE.created_at}.0`);
+  assert.equal(_rawIntegerLiteral(decoyPlusRealFloat, "created_at"), false, "the real top-level float must still be caught even with a decoy nested integer present");
+});
+
+await test("_rawIntegerLiteral: duplicate top-level keys use JSON's own last-wins, not first-found", async () => {
+  // Independent /review finding, round 2, 2026-09-23: the depth-aware scanner (v2) still returned on the
+  // FIRST depth-1 match, but JSON.parse uses the LAST duplicate key's value. The tokenizer applies
+  // last-wins directly by construction.
+  const rawSource = readFileSync(new URL("./sample_proof.json", import.meta.url), "utf8");
+  const dup = rawSource.replace(`"created_at": ${SAMPLE.created_at}`,
+    `"created_at": ${SAMPLE.created_at}, "created_at": ${SAMPLE.created_at}.0`);
+  assert.equal(JSON.parse(dup).created_at, SAMPLE.created_at, "sanity: JS resolves the duplicate to the later value");
+  assert.equal(_rawIntegerLiteral(dup, "created_at"), false, "the LATER (float) duplicate must decide the check, matching JSON.parse");
+});
+
+await test("_rawIntegerLiteral: a unicode-escaped key name is decoded, not string-compared literally", async () => {
+  // Independent /review finding, round 2, 2026-09-23: "\\u0063reated_at" is valid JSON that decodes to
+  // the key "created_at" -- a literal string search for the spelling "created_at" never finds it.
+  const rawSource = readFileSync(new URL("./sample_proof.json", import.meta.url), "utf8");
+  const escapedKeyRaw = rawSource.replace('"created_at":', '"\\u0063reated_at":')
+    .replace(`${SAMPLE.created_at}`, `${SAMPLE.created_at}.0`);
+  assert.equal(JSON.parse(escapedKeyRaw).created_at, SAMPLE.created_at, "sanity: the escaped key really does decode to created_at");
+  assert.equal(_rawIntegerLiteral(escapedKeyRaw, "created_at"), false, "the escaped key name must still be found and its float literal caught");
+});
+
+await test("offline: a rawText that does not correspond to proof is UNCHECKED, not silently trusted", async () => {
+  // Independent /review finding, round 3, 2026-09-23: nothing previously verified rawText actually
+  // matches the proof being checked -- a caller passing a strict-looking rawText for a DIFFERENT
+  // document made the whole check meaningless. Must not silently pass (nor silently fail) in that case.
+  const unrelatedRawText = JSON.stringify({ created_at: 1, kind: 1 }); // valid, strict, but UNRELATED
+  const r = verifyProofLocal(SAMPLE, { rawText: unrelatedRawText });
+  assert.equal(r.strict_json_literals_checked, false, "mismatched rawText must not be reported as checked");
+  assert.equal(r.checks.strict_json_literals, true, "default (unchecked) value, not a claim either way");
+  assert.equal(r.valid, true, "a genuinely valid proof must still verify when rawText is unusable/mismatched");
+
+  const notJson = "this is not JSON at all {{{";
+  const r2 = verifyProofLocal(SAMPLE, { rawText: notJson });
+  assert.equal(r2.strict_json_literals_checked, false, "unparseable rawText must not be reported as checked");
+  assert.equal(r2.valid, true);
+});
+
+await test("offline: matching created_at/kind alone is NOT sufficient correspondence (round 4)", async () => {
+  // Independent /review finding, round 4, 2026-09-23: round 3's fix compared only created_at/kind --
+  // an attacker (or buggy caller) could pass rawText whose created_at/kind happen to match the real
+  // proof while every OTHER field (pubkey, tags, content, id) is completely unrelated. The fix requires
+  // rawText's own id to match AND to be a genuine self-consistent hash of rawText's other fields.
+  const decoyRawWithMatchingScalarsOnly = JSON.stringify({
+    id: "0".repeat(64), pubkey: SAMPLE.pubkey, created_at: SAMPLE.created_at, kind: SAMPLE.kind,
+    tags: [], content: "totally different content, not the real proof at all",
+  });
+  const r = verifyProofLocal(SAMPLE, { rawText: decoyRawWithMatchingScalarsOnly });
+  assert.equal(r.strict_json_literals_checked, false,
+    "matching created_at/kind alone must not be treated as correspondence -- the id must be a genuine hash of the WHOLE decoy, and must equal SAMPLE.id");
+  assert.equal(r.valid, true, "SAMPLE itself is still genuinely valid regardless of the unusable rawText");
 });
 
 if (process.argv.includes("--live")) {

@@ -202,7 +202,7 @@ export const nodes = [
   {
     label: 'invinoveritas Signals (live derivatives)',
     name: 'invinoveritasSignals',
-    description: 'Live Hyperliquid derivatives signals — funding + 24h delta, basis, open interest, the vol-expansion regime our bot enters on, realized vol, BTC DVOL. Free BTC teaser + paid multi-coin set. Facts-only, never advice.',
+    description: 'Live Hyperliquid derivatives signals — funding + 24h delta, basis, open interest, the vol-expansion regime, realized vol, BTC DVOL. Free BTC teaser + paid multi-coin set. Facts-only, never advice.',
   },
   {
     label: 'invinoveritas Markets Bundle',

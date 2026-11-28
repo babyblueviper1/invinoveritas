@@ -59,8 +59,12 @@ export interface LocalProofResult {
     signature_valid: boolean;
     issued_by_invinoveritas: boolean;
     is_proof_event: boolean;
+    strict_json_literals: boolean;
   };
   issued_by_invinoveritas: boolean;
+  /** True only when `opts.rawText` was actually a string and the strict literal scan ran; false
+   * means "unchecked", never conflated with a passing check (independent /review, 2026-09-23). */
+  strict_json_literals_checked: boolean;
   published_pubkey: string;
   proof_payload?: Record<string, unknown> | null;
   error?: string;
@@ -71,7 +75,7 @@ export function nostrEventId(ev: Record<string, unknown>): string;
 
 export function verifyProofLocal(
   proof: Record<string, unknown>,
-  opts?: { expectedPubkey?: string }
+  opts?: { expectedPubkey?: string; rawText?: string }
 ): LocalProofResult;
 
 declare const _default: {

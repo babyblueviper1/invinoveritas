@@ -7,7 +7,7 @@ for (const file of ['package.json', 'src/index.ts', 'src/lib/common.ts']) {
 }
 
 const source = fs.readFileSync(path.join(__dirname, '..', 'src/index.ts'), 'utf8');
-for (const token of ['growth_attack_plan', 'marketplace_buy', 'a2a_delegate', 'sovereign_execute']) {
+for (const token of ['review', 'verifyProof', 'marketplace_buy', 'a2a_delegate']) {
   if (!source.includes(token)) throw new Error(`missing ${token}`);
 }
 

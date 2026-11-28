@@ -193,6 +193,109 @@ function _toHex(bytes) {
   return Array.from(bytes).map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
+// 2026-09-23 (real cross-language parity gap, found by MattyIceMatrix on trustless-ai/recompute-kit#48):
+// an integral-valued float literal in the raw JSON source (e.g. "created_at":1781569676.0) is
+// indistinguishable from the int 1781569676 once JSON.parse has run -- JS has no separate int/float
+// type, so Number.isSafeInteger(1781569676.0) is true. Python's json.loads DOES keep the distinction
+// (type(x) is int vs float) and services/proof_signing.py's verifier already rejects the float case on
+// that type check -- so a proof our Python verifier fails could pass here. No forgery is possible either
+// way (the hash is computed from the already-coerced value, identical regardless of which literal form
+// produced it) -- this closes a STRICTNESS/parity gap between the two published verifiers, not a security
+// hole.
+//
+// History (kept so the design isn't re-tried): v1 was a whole-string regex (matched the FIRST
+// "created_at" occurrence anywhere, so a decoy NESTED key bypassed it). v2 added depth-tracking to fix
+// that, but still (a) matched the FIRST depth-1 occurrence, not JSON's own LAST-KEY-WINS for duplicate
+// top-level keys, and (b) string-compared the literal key spelling, so a key name written with a
+// unicode escape (valid JSON, decodes to the same string) was invisible to it. Two real review rounds
+// found a genuine bypass each time -- the right fix is an actual minimal JSON tokenizer for this one
+// job, not another patch to a heuristic scan.
+//
+// _topLevelRawNumberLiterals: given a raw JSON object's source text, returns {key: rawNumericLiteralText}
+// for every TOP-LEVEL member whose value is a bare number -- decoding string-key escapes and applying
+// JSON's last-key-wins semantics for duplicates, matching JSON.parse's own actual behavior exactly.
+// Not a general parser: nested object/array VALUES are skipped over (their contents never matter here).
+function _topLevelRawNumberLiterals(rawText) {
+  const out = {};
+  if (typeof rawText !== "string") return out;
+  const n = rawText.length;
+  let i = 0;
+  const skipWs = () => { while (i < n && /\s/.test(rawText[i])) i++; };
+  const readString = () => {
+    i++; // opening quote
+    let s = "";
+    while (i < n) {
+      const c = rawText[i];
+      if (c === '"') { i++; return s; }
+      if (c === "\\") {
+        const esc = rawText[i + 1];
+        if (esc === "u") { s += String.fromCharCode(parseInt(rawText.slice(i + 2, i + 6), 16)); i += 6; continue; }
+        const map = { '"': '"', "\\": "\\", "/": "/", b: "\b", f: "\f", n: "\n", r: "\r", t: "\t" };
+        s += map[esc] !== undefined ? map[esc] : esc; i += 2; continue;
+      }
+      s += c; i++;
+    }
+    return s; // unterminated string (malformed input) -- caller's downstream checks handle malformed events
+  };
+  const skipValue = () => {
+    skipWs();
+    const c = rawText[i];
+    if (c === '"') { readString(); return null; }
+    if (c === "{" || c === "[") {
+      const open = c, close = c === "{" ? "}" : "]";
+      let depth = 0, inStr = false, esc = false;
+      do {
+        const ch = rawText[i];
+        if (inStr) {
+          if (esc) esc = false;
+          else if (ch === "\\") esc = true;
+          else if (ch === '"') inStr = false;
+        } else if (ch === '"') { inStr = true; }
+        else if (ch === open) depth++;
+        else if (ch === close) depth--;
+        i++;
+      } while (i < n && depth > 0);
+      return null;
+    }
+    if (rawText.startsWith("true", i)) { i += 4; return null; }
+    if (rawText.startsWith("false", i)) { i += 5; return null; }
+    if (rawText.startsWith("null", i)) { i += 4; return null; }
+    const m = rawText.slice(i).match(/^-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?/);
+    if (!m) { i++; return null; } // malformed; advance defensively, never hang
+    i += m[0].length;
+    return m[0];
+  };
+  skipWs();
+  if (rawText[i] !== "{") return out;
+  i++; // opening brace of the top-level object
+  skipWs();
+  if (rawText[i] === "}") return out;
+  while (i < n) {
+    skipWs();
+    if (rawText[i] !== '"') break; // malformed; stop rather than loop forever
+    const key = readString();
+    skipWs();
+    if (rawText[i] !== ":") break;
+    i++; // colon
+    const lit = skipValue();
+    out[key] = lit; // last-key-wins: a later duplicate key overwrites the earlier entry, matching JSON.parse
+    skipWs();
+    if (rawText[i] === ",") { i++; continue; }
+    break;
+  }
+  return out;
+}
+
+// True = written as a plain JSON integer, false = written as a float/exponent literal, null = not a
+// number at all (missing key, or the value was a string/object/etc) at the TOP level. Exported (despite
+// the underscore) so test.mjs can unit-test the tokenizer directly, independent of verifyProofLocal's
+// correspondence check -- see test.mjs for why that separation matters.
+export function _rawIntegerLiteral(rawText, key) {
+  const lit = _topLevelRawNumberLiterals(rawText)[key];
+  if (lit === undefined || lit === null) return null;
+  return !/[.eE]/.test(lit);
+}
+
 /**
  * Recompute the canonical NIP-01 event id from a signed event's fields.
  * @param {Object} ev @returns {string} hex id
@@ -214,7 +317,10 @@ export function nostrEventId(ev) {
  * trust in us. Never throws; returns { valid, checks, ... }. Verdicts are byte-identical to the online
  * /verify-proof endpoint; this is the same check without the round trip.
  * @param {Object} proof signed event {id,pubkey,created_at,kind,tags,content,sig}
- * @param {{expectedPubkey?: string}} [opts]
+ * @param {{expectedPubkey?: string, rawText?: string}} [opts] rawText: the exact source text `proof` was
+ *   parsed from (before JSON.parse) -- when given, catches a created_at/kind written as a non-integer
+ *   literal (e.g. 1781569676.0) that JSON.parse would otherwise silently coerce to a safe integer.
+ *   Omitting it leaves behavior identical to before this option existed (fully backward compatible).
  * @returns {{valid: boolean, checks: Object, issued_by_invinoveritas: boolean, published_pubkey: string}}
  */
 export function verifyProofLocal(proof, opts = {}) {
@@ -222,9 +328,14 @@ export function verifyProofLocal(proof, opts = {}) {
   const checks = {
     id_integrity: false, signature_valid: false,
     issued_by_invinoveritas: false, is_proof_event: false,
+    strict_json_literals: true,
   };
   const out = {
     valid: false, checks, published_pubkey: PUBLISHED_PUBKEY, issued_by_invinoveritas: false,
+    // Independent /review, 2026-09-23: "strict_json_literals: true" alone cannot distinguish "checked
+    // and passed" from "never checked" (rawText omitted) -- kept OUTSIDE `checks` on purpose (checks
+    // feeds `Object.values(checks).every(Boolean)` for `valid`; this flag must never affect that).
+    strict_json_literals_checked: false,
     how_to_verify: "Recompute id = sha256(JSON [0,pubkey,created_at,kind,tags,content]); schnorr-verify " +
       "sig over it vs pubkey; confirm pubkey == published_pubkey. NIP-01.",
   };
@@ -235,6 +346,47 @@ export function verifyProofLocal(proof, opts = {}) {
   if (!Array.isArray(tags) || tags.length > 256 || JSON.stringify(tags).length > 65536) { out.error = "tags too large"; return out; }
   for (const k of ["id", "pubkey", "created_at", "kind", "content", "sig"]) {
     if (proof[k] === undefined || proof[k] === null || proof[k] === "") { out.error = "missing required fields"; return out; }
+  }
+  if (typeof opts.rawText === "string") {
+    // Independent /review, rounds 3+4, 2026-09-23: round 3 found nothing verified opts.rawText actually
+    // corresponds to `proof`; round 4 found that comparing just created_at/kind is ITSELF forgeable --
+    // an attacker (or a buggy caller) could pass rawText = '{"created_at":<real>,"kind":<real>}' with
+    // every OTHER field unrelated, and the two-field check would call that "corresponding". The
+    // cryptographically sound fix: reparsed.id must equal proof.id (same claimed identity) AND
+    // nostrEventId(reparsed) must recompute to that SAME id (reparsed is internally self-consistent --
+    // proves its own pubkey/created_at/kind/tags/content genuinely hash to that id, a SHA-256 preimage
+    // binding, not a copyable string). Since proof.id is separately verified against nostrEventId(proof)
+    // by the id_integrity check just below, this transitively proves reparsed and proof describe the
+    // IDENTICAL logical event -- not just two coincidentally-matching scalar fields.
+    //
+    // DISCLOSED RESIDUAL LIMITATION (independent /review, round 5, 2026-09-23): nostrEventId hashes the
+    // COERCED numeric value, so "1781569676" and "1781569676.0" produce the IDENTICAL id/signature --
+    // this is exactly the semantic gap this whole feature exists to detect, so no cryptographic check
+    // built from id/signature can ever fully bind rawText's literal SPELLING to the signed event. A
+    // caller could substitute a differently-spelled-but-value-equal rawText and this correspondence
+    // check would still call it corresponding. Real-world impact is narrow: this is a caller-side,
+    // unsigned, self-reported check (not part of the signed proof, never relied on by a third party),
+    // so the only party a substituted rawText could mislead is the caller itself -- there is no
+    // attack surface against anyone else. Closing this fully needs a different, breaking API shape
+    // (parse rawText INTERNALLY instead of accepting a separately-parsed proof object) -- a real,
+    // scoped follow-up, not something to improvise as a 6th patch to the current shape.
+    let corresponds = false;
+    try {
+      const reparsed = JSON.parse(opts.rawText);
+      corresponds = !!reparsed && reparsed.id === proof.id
+        && nostrEventId(reparsed).toLowerCase() === String(reparsed.id).toLowerCase();
+    } catch (_) { corresponds = false; }
+    if (corresponds) {
+      const createdAtStrict = _rawIntegerLiteral(opts.rawText, "created_at");
+      const kindStrict = _rawIntegerLiteral(opts.rawText, "kind");
+      // Correspondence is confirmed, so a null (the tokenizer failed to find the literal despite a
+      // matching reparse) is now treated as a FAILURE, not a pass -- no more "maybe it's just unusual
+      // formatting" excuse once we know rawText genuinely parses to this exact proof.
+      checks.strict_json_literals = createdAtStrict === true && kindStrict === true;
+      out.strict_json_literals_checked = true;
+    }
+    // corresponds === false: leave strict_json_literals_checked at its false default -- we genuinely
+    // could not check anything, so we make no claim either way.
   }
   try {
     checks.id_integrity = nostrEventId(proof).toLowerCase() === String(proof.id).toLowerCase();
@@ -254,6 +406,10 @@ export function verifyProofLocal(proof, opts = {}) {
   out.valid = Object.values(checks).every(Boolean);
   if (checks.signature_valid && checks.issued_by_invinoveritas && !checks.is_proof_event) {
     out.error = "authentically signed by invinoveritas, but NOT a verdict/action proof (wrong kind/schema).";
+  }
+  if (checks.id_integrity && checks.signature_valid && !checks.strict_json_literals) {
+    out.error = "id and signature verify, but created_at/kind were written as non-integer JSON literals " +
+      "(e.g. a float like 1781569676.0) -- the Python verifier rejects this; re-emit with plain integers.";
   }
   try { out.proof_payload = JSON.parse(proof.content); } catch (_) { out.proof_payload = null; }
   return out;
