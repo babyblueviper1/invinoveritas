@@ -17,6 +17,9 @@ required = [
     "tools/a2a_delegate.yaml",
     "tools/review.yaml",
     "tools/verify_proof.yaml",
+    "tools/payment_receipt.yaml",
+    "tools/work_acceptance_criteria.yaml",
+    "tools/work_acceptance_check.yaml",
     "tools/invinoveritas_api.py",
 ]
 
@@ -29,7 +32,7 @@ for rel in required:
 
 provider = yaml.safe_load((ROOT / "provider/invinoveritas.yaml").read_text())
 tools = provider.get("tools", [])
-for rel in ["tools/review.yaml", "tools/verify_proof.yaml"]:
+for rel in ["tools/review.yaml", "tools/verify_proof.yaml", "tools/payment_receipt.yaml", "tools/work_acceptance_check.yaml"]:
     if rel not in tools:
         raise SystemExit(f"{rel} not registered")
 # dead/sunset tools must NOT be registered (regression guard)
@@ -39,7 +42,7 @@ for rel in ["tools/growth_attack_plan.yaml", "tools/sovereign_execute.yaml", "to
 
 api = (ROOT / "tools/invinoveritas_api.py").read_text()
 for token in ["def review", "def verify_proof", "X-Invino-Integration", "dify",
-              "/markets/act", "/signals/full", "/regime", "def markets_act", "def signals"]:
+              "/markets/act", "/signals/full", "/regime", "def markets_act", "def signals", "def payment_receipt", "/payment-receipt", "def work_acceptance_check", "/work-acceptance/check"]:
     if token not in api:
         raise SystemExit(f"missing {token}")
 for dead in ["growth_attack_plan", "sovereign_execute", "/sovereign/execute"]:

@@ -20,7 +20,7 @@ class InvinoveritasApi:
             headers={
                 "Authorization": f"Bearer {self.api_key}",
                 "Content-Type": "application/json",
-                "User-Agent": "invinoveritas-dify/0.1.0",
+                "User-Agent": "invinoveritas-dify/0.4.0",
                 "X-Invino-Integration": "dify",
             },
             method="POST",
@@ -35,7 +35,7 @@ class InvinoveritasApi:
     def get(self, path: str, x402: bool = False) -> dict:
         headers = {
             "Authorization": f"Bearer {self.api_key}",
-            "User-Agent": "invinoveritas-dify/0.2.0",
+            "User-Agent": "invinoveritas-dify/0.4.0",
             "X-Invino-Integration": "dify",
         }
         if x402:
@@ -86,6 +86,27 @@ class InvinoveritasApi:
         if expect_artifact_hash:
             payload["expect_artifact_hash"] = expect_artifact_hash
         return self.request("/verify-proof", payload)
+
+    def payment_receipt(self, event: dict, args: dict, tx_hash: str | None = None) -> dict:
+        """FREE: signed, retry-safe receipt for a verdict-governed payment (retry_state read on chain)."""
+        payload: dict = {"event": event, "args": args}
+        if tx_hash:
+            payload["tx_hash"] = tx_hash
+        return self.request("/payment-receipt", payload)
+
+    def work_acceptance_criteria(self, criteria: dict | None = None, sha256: str | None = None) -> dict:
+        """FREE: commit acceptance criteria before the work exists (document never stored, or only its sha256)."""
+        return self.request("/work-acceptance/criteria", {"criteria": criteria} if criteria else {"sha256": sha256})
+
+    def work_acceptance_check(self, criteria: dict, content_base64: str, name: str | None = None,
+                              producer_key_id: str | None = None) -> dict:
+        """Independent check of a delivered file against committed criteria; signed by our checker key."""
+        payload: dict = {"criteria": criteria, "content_base64": content_base64}
+        if name:
+            payload["name"] = name
+        if producer_key_id:
+            payload["producer"] = {"key_id": producer_key_id}
+        return self.request("/work-acceptance/check", payload)
 
     def residence_act(
         self,

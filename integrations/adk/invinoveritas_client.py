@@ -174,6 +174,54 @@ def verify_proof(event: dict[str, Any] | None = None, proof_id: str | None = Non
     return r.json()
 
 
+def prove(action_id: str) -> dict[str, Any]:
+    """Signed, independently verifiable proof of a prior execution (POST /prove)."""
+    r = requests.post(f"{BASE_URL}/prove", json={"action_id": action_id}, headers=_headers(), timeout=TIMEOUT_S)
+    r.raise_for_status()
+    return r.json()
+
+
+def ledger(entry: str | None = None) -> dict[str, Any]:
+    """The public, signed verdict track record (GET /ledger). Free, no auth; pass entry for one verdict."""
+    r = requests.get(f"{BASE_URL}/ledger/{entry}" if entry else f"{BASE_URL}/ledger", timeout=TIMEOUT_S)
+    r.raise_for_status()
+    return r.json()
+
+
+def payment_receipt(event: dict[str, Any], args: dict[str, Any], tx_hash: str | None = None) -> dict[str, Any]:
+    """Signed, retry-safe receipt for a verdict-governed payment (POST /payment-receipt). Free, no auth.
+    retry_state is read on chain, so a retry with the same nonce cannot double-pay."""
+    payload: dict[str, Any] = {"event": event, "args": args}
+    if tx_hash:
+        payload["tx_hash"] = tx_hash
+    r = requests.post(f"{BASE_URL}/payment-receipt", json=payload, timeout=TIMEOUT_S)
+    r.raise_for_status()
+    return r.json()
+
+
+def work_acceptance_criteria(criteria: dict[str, Any] | None = None, sha256: str | None = None) -> dict[str, Any]:
+    """Commit acceptance criteria BEFORE the work exists (POST /work-acceptance/criteria). Free."""
+    payload = {"criteria": criteria} if criteria else {"sha256": sha256}
+    r = requests.post(f"{BASE_URL}/work-acceptance/criteria", json=payload, timeout=TIMEOUT_S)
+    r.raise_for_status()
+    return r.json()
+
+
+def work_acceptance_check(criteria: dict[str, Any], content: bytes, name: str | None = None,
+                          producer_key_id: str | None = None) -> dict[str, Any]:
+    """Independent check of a delivered file against committed criteria (POST /work-acceptance/check).
+    Per-criterion pass / fail / not-evaluated; signed by our checker key, never the producer's."""
+    import base64
+    payload: dict[str, Any] = {"criteria": criteria, "content_base64": base64.b64encode(content).decode()}
+    if name:
+        payload["name"] = name
+    if producer_key_id:
+        payload["producer"] = {"key_id": producer_key_id}
+    r = requests.post(f"{BASE_URL}/work-acceptance/check", json=payload, headers=_headers(), timeout=TIMEOUT_S)
+    r.raise_for_status()
+    return r.json()
+
+
 def residence_act(intent: str, artifact: str | None = None,
                   artifact_type: str = "general",
                   max_spend_sats: int | None = None) -> dict[str, Any]:

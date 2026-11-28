@@ -1,0 +1,29 @@
+identity:
+  name: work_acceptance_check
+  label:
+    en_US: "Work acceptance: check delivered work"
+description:
+  human:
+    en_US: Independent check of a delivered file against committed criteria — per-criterion pass / fail / not-evaluated, a record signed by our checker key (never the producer's), RFC 3161 timestamp. The file is hashed, never stored.
+  llm: Use when accepting delivered work. Pass the committed `criteria` (JSON), the file as `content_base64`, optional `name` and `producer_key_id`. Anything that cannot be judged from the file is not-evaluated, never a guessed pass.
+parameters:
+  - name: criteria
+    type: string
+    required: true
+    label:
+      en_US: Committed criteria document (JSON)
+  - name: content_base64
+    type: string
+    required: true
+    label:
+      en_US: Delivered file, base64
+  - name: name
+    type: string
+    required: false
+    label:
+      en_US: File name
+  - name: producer_key_id
+    type: string
+    required: false
+    label:
+      en_US: Producer key id (who produced the work)

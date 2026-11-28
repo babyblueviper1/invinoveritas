@@ -1,4 +1,4 @@
-type Operation = 'reason' | 'decision' | 'memoryStore' | 'memoryGet' | 'memoryList' | 'memoryDelete' | 'marketplaceBuy' | 'a2aDelegate' | 'review' | 'prove' | 'ledger' | 'verifyProof' | 'residenceAct' | 'regime' | 'signalsTeaser' | 'signals' | 'marketsAct';
+type Operation = 'reason' | 'decision' | 'memoryStore' | 'memoryGet' | 'memoryList' | 'memoryDelete' | 'marketplaceBuy' | 'a2aDelegate' | 'review' | 'prove' | 'ledger' | 'verifyProof' | 'residenceAct' | 'regime' | 'signalsTeaser' | 'signals' | 'marketsAct' | 'paymentReceipt' | 'workAcceptanceCriteria' | 'workAcceptanceCheck';
 
 const GET_OPS: Operation[] = ['regime', 'signalsTeaser', 'signals', 'ledger'];
 
@@ -41,6 +41,9 @@ export class Invinoveritas {
           { name: 'Signals — free BTC vol-expansion teaser', value: 'signalsTeaser' },
           { name: 'Signals — full live derivatives set (paid)', value: 'signals' },
           { name: 'Markets Bundle (regime + signals + brief + optional review)', value: 'marketsAct' },
+          { name: 'Payment Receipt (signed, retry-safe receipt for a verdict-governed payment; free)', value: 'paymentReceipt' },
+          { name: 'Work Acceptance: Commit Criteria (before the work exists; free)', value: 'workAcceptanceCriteria' },
+          { name: 'Work Acceptance: Check Delivered Work (independent checker record)', value: 'workAcceptanceCheck' },
         ],
       },
       { displayName: 'Question / Objective / Intent', name: 'question', type: 'string', default: '' },
@@ -49,13 +52,20 @@ export class Invinoveritas {
       { displayName: 'Context', name: 'context', type: 'string', default: '' },
       { displayName: 'Action ID (for Prove — execution to attest)', name: 'actionId', type: 'string', default: '' },
       { displayName: 'Ledger Entry (for Ledger — entry number, blank = full index)', name: 'ledgerEntry', type: 'string', default: '' },
-      { displayName: 'Proof Event JSON (for Verify Proof — the signed event a counterparty gave you)', name: 'proofEvent', type: 'string', typeOptions: { rows: 4 }, default: '' },
+      { displayName: 'Proof Event JSON (for Verify Proof and Payment Receipt — the signed verdict event)', name: 'proofEvent', type: 'string', typeOptions: { rows: 4 }, default: '' },
       { displayName: 'Offer ID', name: 'offerId', type: 'string', default: '' },
       { displayName: 'Agent ID', name: 'agentId', type: 'string', default: '' },
       { displayName: 'Memory Key', name: 'memoryKey', type: 'string', default: '' },
       { displayName: 'Memory Value', name: 'memoryValue', type: 'string', default: '' },
       { displayName: 'A2A Operation', name: 'a2aOperation', type: 'string', default: 'task_delegation' },
       { displayName: 'Budget Sats', name: 'budgetSats', type: 'number', default: 5000 },
+      { displayName: 'Payment Args JSON (for Payment Receipt — the args the verdict bound)', name: 'paymentArgs', type: 'string', default: '' },
+      { displayName: 'Settlement Tx Hash (for Payment Receipt — optional 0x...)', name: 'txHash', type: 'string', default: '' },
+      { displayName: 'Criteria JSON (for Work Acceptance)', name: 'criteria', type: 'string', default: '' },
+      { displayName: 'Criteria SHA-256 (for Commit Criteria — instead of the document)', name: 'criteriaSha256', type: 'string', default: '' },
+      { displayName: 'Delivered File, base64 (for Check Delivered Work)', name: 'contentBase64', type: 'string', default: '' },
+      { displayName: 'File Name (for Check Delivered Work)', name: 'fileName', type: 'string', default: '' },
+      { displayName: 'Producer Key ID (for Check Delivered Work — who produced it)', name: 'producerKeyId', type: 'string', default: '' },
     ],
   };
 
@@ -80,6 +90,13 @@ export class Invinoveritas {
         memoryValue: this.getNodeParameter('memoryValue', i, '') as string,
         a2aOperation: this.getNodeParameter('a2aOperation', i, 'task_delegation') as string,
         budgetSats: this.getNodeParameter('budgetSats', i, 5000) as number,
+        paymentArgs: this.getNodeParameter('paymentArgs', i, '') as string,
+        txHash: this.getNodeParameter('txHash', i, '') as string,
+        criteria: this.getNodeParameter('criteria', i, '') as string,
+        criteriaSha256: this.getNodeParameter('criteriaSha256', i, '') as string,
+        contentBase64: this.getNodeParameter('contentBase64', i, '') as string,
+        fileName: this.getNodeParameter('fileName', i, '') as string,
+        producerKeyId: this.getNodeParameter('producerKeyId', i, '') as string,
       });
       const isGet = GET_OPS.includes(operation);
       const ledgerEntry = this.getNodeParameter('ledgerEntry', i, '') as string;
@@ -90,7 +107,7 @@ export class Invinoveritas {
         headers: {
           Authorization: `Bearer ${apiKey}`,
           'Content-Type': 'application/json',
-          'User-Agent': 'n8n-nodes-invinoveritas/0.4.0',
+          'User-Agent': 'n8n-nodes-invinoveritas/0.8.0',
           'X-Invino-Integration': 'n8n',
         },
         ...(isGet ? {} : { body }),
@@ -119,6 +136,9 @@ function pathFor(operation: Operation): string {
   if (operation === 'signalsTeaser') return '/signals';
   if (operation === 'signals') return '/signals/full';
   if (operation === 'marketsAct') return '/markets/act';
+  if (operation === 'paymentReceipt') return '/payment-receipt';
+  if (operation === 'workAcceptanceCriteria') return '/work-acceptance/criteria';
+  if (operation === 'workAcceptanceCheck') return '/work-acceptance/check';
   return '/a2a';
 }
 
@@ -160,5 +180,25 @@ function buildBody(operation: Operation, p: Record<string, any>) {
     if (p.context) body.context = p.context;
     return body;
   }
+  if (operation === 'paymentReceipt') {
+    const body: Record<string, any> = { event: parseJson(p.proofEvent), args: parseJson(p.paymentArgs) };
+    if (p.txHash) body.tx_hash = p.txHash;
+    return body;
+  }
+  if (operation === 'workAcceptanceCriteria') {
+    const crit = parseJson(p.criteria);
+    return crit ? { criteria: crit } : { sha256: p.criteriaSha256 };
+  }
+  if (operation === 'workAcceptanceCheck') {
+    const body: Record<string, any> = { criteria: parseJson(p.criteria), content_base64: p.contentBase64 };
+    if (p.fileName) body.name = p.fileName;
+    if (p.producerKeyId) body.producer = { key_id: p.producerKeyId };
+    return body;
+  }
   return { operation: p.a2aOperation, task: { goal: p.question, context: p.context } };
+}
+
+function parseJson(raw: string): any {
+  if (!raw) return undefined;
+  try { return JSON.parse(raw); } catch (e) { return undefined; }
 }

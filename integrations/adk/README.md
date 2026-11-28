@@ -80,10 +80,16 @@ agent = Agent(
 | `topup(sats)` | `POST /topup` | invoice | Returns a Lightning invoice; pay any wallet |
 | `reason(question)` | `POST /reason` | ~100 sats × multiplier | Paid reasoning step, external model |
 | `decision(goal, question, context)` | `POST /decision` | ~180 sats × multiplier | Structured decision: confidence + risk level |
-| `review(artifact, …)` | `POST /review` | ~250 sats | Capital-scale-aware governance verdict (the front door) |
+| `review(artifact, …)` | `POST /review` | ~1,000 sats | Capital-scale-aware governance verdict (the front door) |
+| `verify_proof(event, …)` | `POST /verify-proof` | free | Check a counterparty's proof without trusting them or us |
+| `prove(action_id)` | `POST /prove` | paid | Signed, independently verifiable proof of a prior execution |
+| `ledger(entry)` | `GET /ledger` | free | Public signed verdict track record |
+| `payment_receipt(event, args, tx_hash)` | `POST /payment-receipt` | free | Signed, retry-safe receipt for a verdict-governed payment |
+| `work_acceptance_criteria(criteria)` | `POST /work-acceptance/criteria` | free | Commit acceptance criteria before the work exists |
+| `work_acceptance_check(criteria, content, …)` | `POST /work-acceptance/check` | ~2,500 sats | Independent check of delivered work, signed by our checker key |
 | `residence_act(intent, …)` | `POST /residence/act` | bundle price | Reason + govern + remember, one call |
 | `regime()` | `GET /regime` | varies | Macro risk-off data feed (facts-only) |
-| `signals_teaser()` | `GET /signals` | free | BTC vol-expansion regime read (the gate our earner enters on) |
+| `signals_teaser()` | `GET /signals` | free | BTC vol-expansion regime read (facts-only) |
 | `signals()` | `GET /signals/full` | varies | Full live Hyperliquid derivatives set (facts-only, multi-coin) |
 | `markets_act(artifact, …)` | `POST /markets/act` | bundle price | Markets Bundle: regime + signals + brief + optional review, below the sum |
 | `marketplace_list(limit)` | `GET /offers/list` | free | Active offers from external sellers |

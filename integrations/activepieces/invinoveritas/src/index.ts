@@ -137,6 +137,59 @@ const verifyProof = createAction({
   },
 });
 
+const paymentReceipt = createAction({
+  name: 'payment_receipt',
+  displayName: 'Payment Receipt (retry-safe)',
+  description: 'Signed receipt for one verdict-governed payment: whether it settled and whether a retry is safe. retry_state is read on chain, so the same nonce cannot double-pay. Does not move funds. Free.',
+  auth,
+  props: {
+    event: Property.Json({ displayName: 'Signed verdict event (from Review with sign=true)', required: true }),
+    args: Property.Json({ displayName: 'Payment args the verdict bound', required: true }),
+    tx_hash: Property.ShortText({ displayName: 'Settlement tx hash (optional, 0x...)', required: false }),
+  },
+  async run(ctx) {
+    const v = ctx.propsValue as { event: unknown; args: unknown; tx_hash?: string };
+    const body: Record<string, unknown> = { event: v.event, args: v.args };
+    if (v.tx_hash) body.tx_hash = v.tx_hash;
+    return invinoRequest(apiKey(ctx.auth), '/payment-receipt', body);
+  },
+});
+
+const workAcceptanceCriteria = createAction({
+  name: 'work_acceptance_criteria',
+  displayName: 'Work Acceptance: Commit Criteria',
+  description: 'Commit acceptance criteria BEFORE the work exists, so the later check is judged against terms fixed in advance. Send the criteria document (never stored) or only its sha256. Free.',
+  auth,
+  props: {
+    criteria: Property.Json({ displayName: 'Criteria document', required: false }),
+    sha256: Property.ShortText({ displayName: 'Or only the sha256 of the criteria file', required: false }),
+  },
+  async run(ctx) {
+    const v = ctx.propsValue as { criteria?: unknown; sha256?: string };
+    return invinoRequest(apiKey(ctx.auth), '/work-acceptance/criteria', v.criteria ? { criteria: v.criteria } : { sha256: v.sha256 });
+  },
+});
+
+const workAcceptanceCheck = createAction({
+  name: 'work_acceptance_check',
+  displayName: 'Work Acceptance: Check Delivered Work',
+  description: 'Independent check of a delivered file against committed criteria: per-criterion pass / fail / not-evaluated, a record signed by our checker key (never the producer\'s), RFC 3161 timestamp. The file is hashed, never stored.',
+  auth,
+  props: {
+    criteria: Property.Json({ displayName: 'Committed criteria document', required: true }),
+    content_base64: Property.LongText({ displayName: 'Delivered file, base64', required: true }),
+    name: Property.ShortText({ displayName: 'File name', required: false }),
+    producer_key_id: Property.ShortText({ displayName: 'Producer key id (who produced the work)', required: false }),
+  },
+  async run(ctx) {
+    const v = ctx.propsValue as { criteria: unknown; content_base64: string; name?: string; producer_key_id?: string };
+    const body: Record<string, unknown> = { criteria: v.criteria, content_base64: v.content_base64 };
+    if (v.name) body.name = v.name;
+    if (v.producer_key_id) body.producer = { key_id: v.producer_key_id };
+    return invinoRequest(apiKey(ctx.auth), '/work-acceptance/check', body);
+  },
+});
+
 const residenceAct = createAction({
   name: 'residence_act',
   displayName: 'Residence Act (governed bundle)',
@@ -336,6 +389,6 @@ export const invinoveritas = createPiece({
   minimumSupportedRelease: '0.28.0',
   logoUrl: 'https://api.babyblueviper.com/favicon.ico',
   authors: ['babyblueviper1'],
-  actions: [reason, decision, review, prove, ledger, verifyProof, residenceAct, regime, signalsTeaser, signals, marketsAct, marketplaceBuy, memoryStore, memoryGet, memoryList, memoryDelete, a2aDelegate],
+  actions: [reason, decision, review, prove, ledger, verifyProof, paymentReceipt, workAcceptanceCriteria, workAcceptanceCheck, residenceAct, regime, signalsTeaser, signals, marketsAct, marketplaceBuy, memoryStore, memoryGet, memoryList, memoryDelete, a2aDelegate],
   triggers: [],
 });

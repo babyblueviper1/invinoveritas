@@ -21,6 +21,9 @@ tools:
   - tools/decision.yaml
   - tools/review.yaml
   - tools/verify_proof.yaml
+  - tools/payment_receipt.yaml
+  - tools/work_acceptance_criteria.yaml
+  - tools/work_acceptance_check.yaml
   - tools/residence_act.yaml
   - tools/regime.yaml
   - tools/signals_teaser.yaml

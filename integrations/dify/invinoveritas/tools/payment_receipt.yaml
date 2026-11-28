@@ -1,0 +1,24 @@
+identity:
+  name: payment_receipt
+  label:
+    en_US: Payment receipt (retry-safe)
+description:
+  human:
+    en_US: Signed receipt for one verdict-governed payment — whether it settled and whether a retry is safe. retry_state is read on chain, so the same nonce cannot double-pay. Does not move funds. Free.
+  llm: Use after a payment that a signed invinoveritas review verdict governed, and before retrying it. Pass the signed verdict `event` and the payment `args` it bound (both JSON), optionally `tx_hash`. Retry only if retry_state is not_paid_safe_to_retry.
+parameters:
+  - name: event
+    type: string
+    required: true
+    label:
+      en_US: Signed verdict event (JSON, from review with sign=true)
+  - name: args
+    type: string
+    required: true
+    label:
+      en_US: Payment args the verdict bound (JSON)
+  - name: tx_hash
+    type: string
+    required: false
+    label:
+      en_US: Settlement tx hash (optional, 0x...)

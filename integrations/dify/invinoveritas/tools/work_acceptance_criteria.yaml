@@ -1,0 +1,19 @@
+identity:
+  name: work_acceptance_criteria
+  label:
+    en_US: "Work acceptance: commit criteria"
+description:
+  human:
+    en_US: Commit acceptance criteria BEFORE the work exists, so the later check is judged against terms fixed in advance. Send the criteria document (never stored) or only its sha256. Free.
+  llm: Use before work is produced. Pass `criteria` (JSON document with criteria list) or only `sha256` of it. Returns a criteria_id and a timestamped commitment.
+parameters:
+  - name: criteria
+    type: string
+    required: false
+    label:
+      en_US: Criteria document (JSON)
+  - name: sha256
+    type: string
+    required: false
+    label:
+      en_US: Or only the sha256 of the criteria file

@@ -11,7 +11,7 @@ async function post(config: InvinoConfig, path: string, body: unknown) {
     headers: {
       Authorization: `Bearer ${config.apiKey}`,
       'Content-Type': 'application/json',
-      'User-Agent': 'flowise-invinoveritas/0.4.0',
+      'User-Agent': 'flowise-invinoveritas/0.9.0',
       'X-Invino-Integration': config.integration || 'flowise',
     },
     body: JSON.stringify(body),
@@ -25,7 +25,7 @@ async function post(config: InvinoConfig, path: string, body: unknown) {
 async function get(config: InvinoConfig, path: string, x402 = false) {
   const headers: Record<string, string> = {
     Authorization: `Bearer ${config.apiKey}`,
-    'User-Agent': 'flowise-invinoveritas/0.5.0',
+    'User-Agent': 'flowise-invinoveritas/0.9.0',
     'X-Invino-Integration': config.integration || 'flowise',
   };
   if (x402) headers['X-Payment-Scheme'] = 'x402';
@@ -80,6 +80,37 @@ export async function invinoVerifyProof(
   if (proofId) body.proof_id = proofId;
   if (expectArtifactHash) body.expect_artifact_hash = expectArtifactHash;
   return post(config, '/verify-proof', body);
+}
+
+export async function invinoPaymentReceipt(
+  config: InvinoConfig,
+  event: Record<string, any>,
+  args: Record<string, any>,
+  txHash = '',
+) {
+  // FREE: signed receipt for a verdict-governed payment; retry_state is read on chain, so the same nonce cannot double-pay.
+  const body: Record<string, any> = { event, args };
+  if (txHash) body.tx_hash = txHash;
+  return post(config, '/payment-receipt', body);
+}
+
+export async function invinoWorkAcceptanceCriteria(config: InvinoConfig, criteria?: Record<string, any>, sha256 = '') {
+  // FREE: commit acceptance criteria BEFORE the work exists (the document, never stored, or only its sha256).
+  return post(config, '/work-acceptance/criteria', criteria ? { criteria } : { sha256 });
+}
+
+export async function invinoWorkAcceptanceCheck(
+  config: InvinoConfig,
+  criteria: Record<string, any>,
+  contentBase64: string,
+  name = '',
+  producerKeyId = '',
+) {
+  // Independent check of a delivered file against committed criteria; record signed by OUR checker key, never the producer's.
+  const body: Record<string, any> = { criteria, content_base64: contentBase64 };
+  if (name) body.name = name;
+  if (producerKeyId) body.producer = { key_id: producerKeyId };
+  return post(config, '/work-acceptance/check', body);
 }
 
 export async function invinoLedger(config: InvinoConfig, entry = '') {
@@ -172,7 +203,7 @@ export const nodes = [
   {
     label: 'invinoveritas Review (front door)',
     name: 'invinoveritasReview',
-    description: 'Capital-scale-aware governed review of a trade, diff, command, or plan — the same gate we run our own important decisions through. ~250 sats.',
+    description: 'Capital-scale-aware governed review of a trade, diff, command, or plan — the same gate we run our own important decisions through. ~1,000 sats.',
   },
   {
     label: 'invinoveritas Prove (signed proof)',
@@ -188,6 +219,21 @@ export const nodes = [
     label: 'invinoveritas Verify Proof (trust handshake)',
     name: 'invinoveritasVerifyProof',
     description: 'Another agent handed you output with an invinoveritas proof? Verify it WITHOUT trusting that agent or us — confirms we issued the verdict (schnorr sig vs our published key). Pass expect_artifact_hash to bind it to the exact output. Free, no auth.',
+  },
+  {
+    label: 'invinoveritas Payment Receipt',
+    name: 'invinoveritasPaymentReceipt',
+    description: 'Signed receipt for one verdict-governed payment: whether it settled and whether a retry is safe (retry_state read on chain, so the same nonce cannot double-pay). Free.',
+  },
+  {
+    label: 'invinoveritas Work Acceptance: Commit Criteria',
+    name: 'invinoveritasWorkAcceptanceCriteria',
+    description: 'Commit acceptance criteria before the work exists, so the later check is judged against terms fixed in advance. Free.',
+  },
+  {
+    label: 'invinoveritas Work Acceptance: Check Delivered Work',
+    name: 'invinoveritasWorkAcceptanceCheck',
+    description: 'Independent check of a delivered file against committed criteria: per-criterion pass / fail / not-evaluated, signed by our checker key (never the producer\'s), RFC 3161 timestamp. ~2,500 sats.',
   },
   {
     label: 'invinoveritas Residence Act (optional governed bundle)',

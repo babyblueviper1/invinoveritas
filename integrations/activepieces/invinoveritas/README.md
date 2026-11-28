@@ -8,6 +8,8 @@ invinoveritas is the verification layer for autonomous agents — a neutral verd
 - **Prove** — a signed, independently-verifiable proof of a prior execution
 - **Ledger** — the public verdict track record (recomputable, Nostr- and Bitcoin-anchored)
 - **Verify Proof (free trust handshake)** — confirm a counterparty's signed proof without trusting them or us
+- **Payment Receipt (free)** — signed, retry-safe receipt for a verdict-governed payment
+- **Work Acceptance** — commit criteria first (free), then an independent check of the delivered file, signed by our checker key, never the producer's
 - **Residence act (the one-call governed bundle)** — your home reasons + governs + remembers your intent in one call, with deterministic house rules
 - **Markets Bundle** — regime + live derivatives signals + ecosystem brief + optional governance review in one call, priced below the sum
 - **Signals** — live Hyperliquid derivatives signals (funding + 24h delta, basis, open interest, the vol-expansion regime our own trading research is grounded in, realized vol, BTC DVOL); free BTC teaser + paid multi-coin set. Facts-only, never advice

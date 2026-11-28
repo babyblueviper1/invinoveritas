@@ -9,7 +9,7 @@ export async function invinoRequest<T>(apiKey: string, path: string, body: unkno
     headers: {
       Authorization: `Bearer ${apiKey}`,
       'Content-Type': 'application/json',
-      'User-Agent': 'invinoveritas-activepieces/0.4.0',
+      'User-Agent': 'invinoveritas-activepieces/0.8.0',
       'X-Invino-Integration': 'activepieces',
     },
     body,
@@ -20,7 +20,7 @@ export async function invinoRequest<T>(apiKey: string, path: string, body: unkno
 export async function invinoGet<T>(apiKey: string, path: string, x402 = false): Promise<T> {
   const headers: Record<string, string> = {
     Authorization: `Bearer ${apiKey}`,
-    'User-Agent': 'invinoveritas-activepieces/0.4.0',
+    'User-Agent': 'invinoveritas-activepieces/0.8.0',
     'X-Invino-Integration': 'activepieces',
   };
   if (x402) headers['X-Payment-Scheme'] = 'x402';

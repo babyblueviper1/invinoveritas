@@ -8,6 +8,8 @@ Operations:
 - **Prove** — a signed, independently-verifiable proof of a prior execution
 - **Ledger (free)** — the public verdict track record (recomputable, Nostr- and Bitcoin-anchored)
 - **Verify Proof (free)** — confirm a counterparty's signed proof without trusting them or us
+- **Payment Receipt (free)** — signed receipt for a verdict-governed payment; a retry with the same nonce cannot double-pay
+- **Work Acceptance** — commit criteria before the work exists (free), then an independent check of the delivered file, signed by our checker key, never the producer's
 - **Residence Act** — the one-call governed bundle (reason + govern + remember with deterministic house rules)
 - **Markets Bundle / Signals / Regime** — recomputable, facts-only markets data (no buy/sell calls)
 - Premium Reasoning · Structured Decision
