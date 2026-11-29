@@ -1,0 +1,73 @@
+[
+ {
+  "step": "challenge",
+  "ts": 1795916008.453,
+  "ts_iso": "2026-11-29T01:33:28Z",
+  "resource": "https://api.onesource.io/api/chain/block-number",
+  "pay_to": "0x52E29e0d2Aa49bfBfC548C0A9F2196F4aa51f3ea",
+  "amount_atomic": 1000,
+  "x402_version": 2,
+  "terms_hash": "sha256:c1046f4fa9289e00e8525fae7bc7a6cb68ef0c68dcc3d3ea8e84c36f6c3e7a2e",
+  "payer": "0x161DbdD73D025E9aEdd4918a67c28e5bf9A87Fb9",
+  "payer_usdc_atomic": 1754404
+ },
+ {
+  "step": "verdict",
+  "ts": 1795916038.337,
+  "ts_iso": "2026-11-29T01:33:58Z",
+  "verdict": "approve_with_concerns",
+  "event_id": "69ff7a2de5a67f5181edb3547f8cc3b6c09c1339a17ca35a064c1d35114d7cc0",
+  "decision_ref": "sha256:d3ad39bee8b10b789be0a9e2c1e7c996e7ab4ba8ad7030167d42d35d145149fe",
+  "args_hash": "sha256:ea9a63ecc0ee77e61127923b6da9f44c6be09dadbe809347da8d785fea95943b",
+  "summary": "The authorization is narrowly bound to Base USDC, the stated seller recipient, and exactly 0.001 USDC, which is well below the 0.01 USD cap and negligible relative to the stated balance. Do not treat the resulting output hash alone as proof of a delivered block-number resource, and verify the quote/"
+ },
+ {
+  "step": "authorization_signed",
+  "ts": 1795916038.395,
+  "ts_iso": "2026-11-29T01:33:58Z",
+  "authorization": {
+   "from": "0x161DbdD73D025E9aEdd4918a67c28e5bf9A87Fb9",
+   "to": "0x52E29e0d2Aa49bfBfC548C0A9F2196F4aa51f3ea",
+   "value": "1000",
+   "validAfter": "0",
+   "validBefore": "1795919608",
+   "nonce": "0xd3ad39bee8b10b789be0a9e2c1e7c996e7ab4ba8ad7030167d42d35d145149fe"
+  },
+  "signature": "0x1d621c10c012f03046fa7e772df36893b8c5a6756c4bd5c03614f82f1c02a50629acc7b556a84a1ecc41937c74f5e9db05c984c47fc25b6df6fe7f0ab495e3221c"
+ },
+ {
+  "step": "delivered",
+  "ts": 1795916039.332,
+  "ts_iso": "2026-11-29T01:33:59Z",
+  "http_status": 200,
+  "bytes": 110,
+  "output_hash": "sha256:043a390746789534d9b3c3db5a841cdafab3651f1227809d7dff55ddafb09e4c",
+  "content_type": "application/json",
+  "settlement": {
+   "success": true,
+   "transaction": "0x596203b4a4150aebc967fa414834b7f13b7b3ea72c11a806104d94e6fcc5f022",
+   "network": "eip155:8453"
+  },
+  "body_preview": "{\"data\":{\"result\":\"0x194a093\"},\"meta\":{\"endpoint\":\"/api/chain/block-number\",\"request_id\":\"0e51e85ef24fbd16\"}}\n"
+ },
+ {
+  "step": "tx_confirmed",
+  "ts": 1795916042.448,
+  "ts_iso": "2026-11-29T01:34:02Z",
+  "tx": "0x596203b4a4150aebc967fa414834b7f13b7b3ea72c11a806104d94e6fcc5f022",
+  "status": "0x1",
+  "block": 63628318
+ },
+ {
+  "step": "receipt",
+  "ts": 1795916046.08,
+  "ts_iso": "2026-11-29T01:34:06Z",
+  "http": 200,
+  "job_state": "paid_output_recorded",
+  "settlement_status": "valid",
+  "amount_matches": true,
+  "payee_matches": true,
+  "denial_codes": [],
+  "event_id": "756ace9c023b4402a423a82a89ac01f557862a0cac00e256fc1e8a08f3629fec"
+ }
+]

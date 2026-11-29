@@ -11,3 +11,7 @@ The receipt attests the settlement event against the terms the verdict bound: `s
 
 Check it without trusting us: POST `response.event` to `https://api.babyblueviper.com/verify-proof` (free), or verify the BIP-340
 signature offline against `response.receipt.verifier_pubkey`, and recompute the on-chain facts from the tx on Base.
+
+## Delivered resource
+
+`delivered-resource/`: a real purchase from an outside x402 seller (OneSource, 0.001 USDC on Base). The verdict binds the seller's terms hash, the payment nonce is the verdict's `decision_ref`, and the receipt records `output_hash` over the delivered bytes (`job_state: paid_output_recorded`). `python3 check.py --rpc https://mainnet.base.org` recomputes it.
