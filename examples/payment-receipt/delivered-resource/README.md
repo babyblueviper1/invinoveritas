@@ -31,3 +31,13 @@ python3 check.py --rpc https://mainnet.base.org   # also reads the tx: Authoriza
 - **Correctness of the output.** `output_hash` shows that these bytes were received for this settled payment. It does not show that they are a correct answer, or that the seller would serve the same bytes again: a block height changes every few seconds. Whether an output is what was paid for is a separate judgment.
 - **That the seller sent these bytes.** The bytes are the buyer's record. The seller did not sign them, so this rests on the buyer's copy.
 - **Independence.** One key signs both the verdict and the receipt. Nothing here shows whether the reviewer and the buyer operate independently.
+- **The response status and headers.** In this fixture `output_hash` is the sha256 of the body only, taken after any Content-Encoding is undone. The HTTP 200 and the content type are in `trace.json`, but no hash or signature covers them. The buyer script refused to request a receipt for a non-200 response, but nothing in the receipt shows that to a verifier. A seller that settles and then returns an error page would get a receipt that verifies the same way.
+- **Which request the price was for.** This was a GET with no body, at one fixed price per call. The verdict binds `resource_url` and the offer's `terms_hash`, not the request itself. For a seller that prices each request (a longer prompt costs more), the verdict would not show which request the amount was for.
+
+Both gaps were pointed out in review on 2026-11-29. Our buyer script binds both on runs from that date on:
+- `request_hash` = sha256 over canonical JSON `{method, url, body_sha256}`, inside the reviewed args, so it is bound before payment.
+- `output_hash` = sha256 over canonical JSON `{status, content_type, content_encoding, body_sha256}`, with `body_sha256` taken after Content-Encoding is undone. It is written to `response.json` next to the delivered bytes.
+
+This fixture predates the change and is left as recorded.
+
+**Per-request prices.** For a seller that prices each request, the amount exists only after the seller has seen the body, so the review has to follow a body-specific 402: one verdict per call, bound to that call's `request_hash`. Because the buyer uses the verdict's `decision_ref` as the EIP-3009 nonce, a client that times out and re-signs with the same verdict cannot pay twice: the second transfer fails on-chain as an already-used authorization. This holds only while the client keeps nonce = `decision_ref`; nothing on-chain forces it to. Today the reviewer approves single calls. Approving a pricing rule that covers many calls (for example, a ceiling per 1k input tokens for one `payTo`) is not built.
