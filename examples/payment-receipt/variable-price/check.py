@@ -108,7 +108,16 @@ print("== across runs")
 s, l = amounts["4-short"], amounts["5-long"]
 check("same model and max_tokens in both requests", s[4:] == l[4:], f"{s[4]}, max_tokens {s[5]}")
 check("amount differs with the request", s[0] != l[0], f"short {s[0]} atomic for {s[1]} prompt tokens, long {l[0]} for {l[1]}")
-print(f"     usage: short {s[1]} in / {s[2]} out, credits granted {s[3]}; long {l[1]} in / {l[2]} out, credits granted {l[3]}")
+print(f"     usage: short {s[1]} in / {s[2]} out; long {l[1]} in / {l[2]} out")
+# seller's off-chain credit ledger for the paying wallet: granted = whole payment in credits, charged = this call,
+# remaining = running balance. Same wallet in both runs, so the long run opens at the short run's remaining balance.
+bal = 0
+for run in ("4-short", "5-long"):
+    p = json.loads((H / "runs" / run / "delivered_body.json").read_text())["payment"]
+    check(f"credits {run}: {bal} + granted {p['creditsGranted']} - charged {p['creditsCharged']} == remaining {p['creditsRemaining']}",
+          bal + p["creditsGranted"] - p["creditsCharged"] == p["creditsRemaining"],
+          f"unused part of this payment {p['creditsGranted'] - p['creditsCharged']}")
+    bal = p["creditsRemaining"]
 
 print("== 3-free-first-call")
 d, terms, verdict, step = load("3-free-first-call")
