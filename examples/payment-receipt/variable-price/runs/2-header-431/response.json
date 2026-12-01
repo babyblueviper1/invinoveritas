@@ -1,0 +1,12 @@
+{
+ "status": 431,
+ "content_type": null,
+ "content_encoding": null,
+ "body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+ "request": {
+  "method": "POST",
+  "url": "https://synap402.com/api/billing/x402/chat/completions",
+  "body_sha256": "cd1e5bf1fbd3d1df9009b9e99d93279fcfd3d54b9e6b2bab3df9c44c8d885522"
+ },
+ "response_hash_rule": "sha256 over canonical JSON {status, content_type, content_encoding, body_sha256}; body_sha256 after Content-Encoding is undone"
+}

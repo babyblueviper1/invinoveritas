@@ -1,0 +1,32 @@
+{
+ "x402Version": 2,
+ "resource": {
+  "url": "https://synap402.com/api/billing/x402/chat/completions",
+  "description": "Synap402 \u2014 OpenAI-compatible chat completions for coding and agent workloads. Pay per call in USDC on any network offered in the payment challenge; no account, no API key. First call free per new wallet (cheap models, up to 512 tokens, non-streaming, daily cap). Self-hosted open models use 4-bit weights. From $0.001 per call. Streaming supported: https://synap402.com",
+  "mimeType": "application/json",
+  "serviceName": "Synap402",
+  "tags": [
+   "inference",
+   "openai-compatible",
+   "qwen3-coder",
+   "code-generation",
+   "coding-agent"
+  ],
+  "iconUrl": "https://synap402.com/synap-icon-512.png"
+ },
+ "accepted": {
+  "scheme": "exact",
+  "network": "eip155:8453",
+  "amount": "1659",
+  "maxAmountRequired": "1659",
+  "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+  "payTo": "0x1f291B5B41B6E5ffbDc4f2ad8b5F45811438184a",
+  "maxTimeoutSeconds": 120,
+  "extra": {
+   "name": "USD Coin",
+   "version": "2"
+  }
+ },
+ "terms_hash": "sha256:9d7cb15cb52994fba9e3fa5e12433298f1ebd30623cb6b6a46912d3b5a9524e2",
+ "terms_hash_rule": "sha256 over the accepted requirement as JSON with sorted keys and no whitespace"
+}

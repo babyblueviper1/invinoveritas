@@ -1,0 +1,128 @@
+#!/usr/bin/env python3
+"""Check the variable-price x402 fixture (Synap402, 2026-12-01) from the files in this directory, standard library only.
+
+For each paid run (runs/4-short, runs/5-long):
+  1. terms_hash   = sha256 over the accepted x402 requirement (terms.json "accepted", sorted keys, no whitespace)
+  2. request_hash = sha256 over canonical JSON {method, url, body_sha256}, body_sha256 over request-<short|long>.json byte for byte
+  3. output_hash  = sha256 over canonical JSON {status, content_type, content_encoding, body_sha256}, body_sha256 over
+                    delivered_body.json (the body after Content-Encoding is undone)
+  4. the verdict's bound args carry terms_hash, request_hash, the seller's payTo, the amount and the resource URL; the
+     authorization nonce equals the verdict's decision_ref; the authorization fields equal the bound args
+  5. the receipt's terms_hash / output_hash / payee / amount / settlement match the above; receipt and verdict event ids
+     = sha256 of their NIP-01 serialization (signatures: POST https://api.babyblueviper.com/verify-proof or any Nostr library)
+Across runs: the same seller, model and max_tokens; the amount differs and is bound to the request that priced it.
+runs/3-free-first-call: an authorization was signed (nonce = decision_ref) and nothing settled; the seller's body says
+first-call free. With --rpc the nonce is shown unused on chain.
+
+With --rpc <Base JSON-RPC URL>: for each paid run, AuthorizationUsed(payer, decision_ref) and Transfer(payer -> payTo, amount)
+in the settlement tx; for the free call, USDC authorizationState(payer, nonce) == 0.
+
+usage: python3 check.py [--rpc https://base-rpc.publicnode.com]
+"""
+import hashlib, json, sys, urllib.request
+from pathlib import Path
+
+H = Path(__file__).resolve().parent
+ok = True
+canon = lambda o: json.dumps(o, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()
+sha = lambda b: "sha256:" + hashlib.sha256(b).hexdigest()
+RPC = sys.argv[sys.argv.index("--rpc") + 1] if "--rpc" in sys.argv else None
+AU = "0x98de503528ee59b575ef0c0a2576a82497bfc029a5685b209e9ec333479b10a5"  # AuthorizationUsed(address,bytes32)
+TR = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"  # Transfer(address,address,uint256)
+
+
+def check(name, cond, detail=""):
+    global ok
+    ok &= bool(cond)
+    print(("PASS " if cond else "FAIL ") + name + (f"  ({detail})" if detail else ""))
+
+
+def rpc(method, params):
+    q = json.dumps({"jsonrpc": "2.0", "id": 1, "method": method, "params": params}).encode()
+    req = urllib.request.Request(RPC, data=q, headers={"Content-Type": "application/json", "User-Agent": "receipt-check/1"})
+    return json.loads(urllib.request.urlopen(req, timeout=30).read())["result"]
+
+
+def nip01(e):
+    ser = json.dumps([0, e["pubkey"], e["created_at"], e["kind"], e["tags"], e["content"]], separators=(",", ":"), ensure_ascii=False)
+    return hashlib.sha256(ser.encode()).hexdigest()
+
+
+def load(run):
+    d = H / "runs" / run
+    j = lambda f: json.loads((d / f).read_text())
+    return d, j("terms.json"), j("verdict.json"), {t["step"]: t for t in j("trace.json")}
+
+
+amounts = {}
+for run, req_file in (("4-short", "request-short.json"), ("5-long", "request-long.json")):
+    print(f"== {run}")
+    d, terms, verdict, step = load(run)
+    acc = terms["accepted"]
+    args = verdict["action_binding"]["args"]
+    body = (d / "delivered_body.json").read_bytes()
+    resp = json.loads((d / "response.json").read_text())
+    rec = json.loads((d / "receipt.json").read_text())
+    receipt = rec["response"]["receipt"]
+    req_body = (H / req_file).read_bytes()
+    terms_hash = sha(canon(acc))
+    request_hash = sha(canon({"method": "POST", "url": terms["resource"]["url"], "body_sha256": hashlib.sha256(req_body).hexdigest()}))
+    body_sha = hashlib.sha256(body).hexdigest()
+    output_hash = sha(canon({"status": resp["status"], "content_type": resp["content_type"],
+                             "content_encoding": resp["content_encoding"], "body_sha256": body_sha}))
+    check("1 terms_hash recomputes from terms.json", terms_hash == terms["terms_hash"] == args["terms_hash"], terms_hash)
+    check(f"2 request_hash recomputes from {req_file}", request_hash == args["request_hash"], request_hash)
+    check("3 delivered_body.json sha256 == response.json body_sha256", body_sha == resp["body_sha256"])
+    check("3 output_hash recomputes from response.json + delivered_body.json", output_hash == step["delivered"]["output_hash"], output_hash)
+    check("4 verdict binds payTo, amount and resource url", args["to"].lower() == acc["payTo"].lower()
+          and args["amount_atomic"] == str(acc["amount"]) and args["resource_url"] == terms["resource"]["url"])
+    content = json.loads(verdict["proof_event"]["content"])
+    check("4 verdict was not reject", verdict["verdict"] != "reject", verdict["verdict"])
+    dref = step["verdict"]["decision_ref"].split(":", 1)[1]
+    auth = step["authorization_signed"]["authorization"]
+    check("4 authorization nonce == decision_ref", auth["nonce"].lower().removeprefix("0x") == dref)
+    check("4 authorization fields == bound args", (auth["from"].lower(), auth["to"].lower(), str(auth["value"]), str(auth["validAfter"]), str(auth["validBefore"]))
+          == (args["from"].lower(), args["to"].lower(), args["amount_atomic"], args["valid_after"], args["valid_before"]))
+    check("4 verdict event id = sha256(NIP-01)", nip01(verdict["proof_event"]) == verdict["proof_event"]["id"])
+    check("4 verdict event carries this decision_ref", dref in json.dumps(content))
+    check("5 receipt request carries terms_hash and output_hash", rec["request"]["terms_hash"] == terms_hash and rec["request"]["output_hash"] == output_hash)
+    check("5 receipt observed amount and payee on chain", receipt.get("amount_matches") is True and receipt.get("payee_matches") is True
+          and receipt.get("observed_amount") == args["amount_atomic"])
+    tx = step["delivered"]["settlement"]["transaction"]
+    check("5 receipt tx == the seller's settlement tx", rec["request"]["tx_hash"].lower() == tx.lower(), tx)
+    check("5 receipt event id = sha256(NIP-01)", nip01(rec["response"]["event"]) == rec["response"]["event"]["id"])
+    delivered = json.loads(body)
+    amounts[run] = (int(args["amount_atomic"]), delivered["usage"]["prompt_tokens"], delivered["usage"]["completion_tokens"],
+                    delivered.get("payment", {}).get("creditsGranted"), json.loads(req_body)["model"], json.loads(req_body)["max_tokens"])
+    if RPC:
+        r = rpc("eth_getTransactionReceipt", [tx])
+        usdc = args["token"].lower()
+        check("rpc tx succeeded", r["status"] == "0x1")
+        check("rpc AuthorizationUsed(payer, decision_ref)", any(l["address"].lower() == usdc and l["topics"][0] == AU
+              and l["topics"][1][-40:] == args["from"].lower()[2:] and l["topics"][2][2:] == dref for l in r["logs"]))
+        check("rpc Transfer(payer -> payTo, amount)", any(l["address"].lower() == usdc and l["topics"][0] == TR
+              and l["topics"][1][-40:] == args["from"].lower()[2:] and l["topics"][2][-40:] == args["to"].lower()[2:]
+              and int(l["data"], 16) == int(args["amount_atomic"]) for l in r["logs"]))
+
+print("== across runs")
+s, l = amounts["4-short"], amounts["5-long"]
+check("same model and max_tokens in both requests", s[4:] == l[4:], f"{s[4]}, max_tokens {s[5]}")
+check("amount differs with the request", s[0] != l[0], f"short {s[0]} atomic for {s[1]} prompt tokens, long {l[0]} for {l[1]}")
+print(f"     usage: short {s[1]} in / {s[2]} out, credits granted {s[3]}; long {l[1]} in / {l[2]} out, credits granted {l[3]}")
+
+print("== 3-free-first-call")
+d, terms, verdict, step = load("3-free-first-call")
+free = json.loads((d / "delivered_body.json").read_text()).get("payment", {})
+dref = step["verdict"]["decision_ref"].split(":", 1)[1]
+auth = step["authorization_signed"]["authorization"]
+check("authorization signed with nonce == decision_ref", auth["nonce"].lower().removeprefix("0x") == dref)
+check("seller says free first call, not charged", free.get("free") is True and free.get("charged") is False, free.get("reason"))
+check("no settlement recorded", not step["delivered"].get("settlement"))
+if RPC:
+    usdc = verdict["action_binding"]["args"]["token"]
+    data = "0xe94a0102" + auth["from"].lower()[2:].rjust(64, "0") + dref
+    st = rpc("eth_call", [{"to": usdc, "data": data}, "latest"])
+    check("rpc authorizationState(payer, nonce) == 0 (never used)", int(st, 16) == 0)
+
+print("ALL PASS" if ok else "SOME CHECKS FAILED")
+sys.exit(0 if ok else 1)

@@ -1,0 +1,48 @@
+{
+ "verdict": "reject",
+ "summary": "The USDC amount is tightly capped and no unlimited allowance is involved, but this authorizes an irreversible transfer to an externally supplied, independently unverified recipient. Nothing in EIP-3009 binds payment settlement to actual delivery of the requested resource, so this cannot safely establish the claimed delivered-resource receipt without recipient and delivery verification.",
+ "action_binding": {
+  "tool": "x402_exact_eip3009_purchase",
+  "agent_id": "invinoveritas_treasury_x402_buyer",
+  "args": {
+   "chain": "eip155:8453",
+   "token": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+   "from": "0x161DbdD73D025E9aEdd4918a67c28e5bf9A87Fb9",
+   "to": "0x1f291B5B41B6E5ffbDc4f2ad8b5F45811438184a",
+   "amount_atomic": "1659",
+   "valid_after": "0",
+   "valid_before": "1796116510",
+   "nonce_rule": "eip3009_nonce = this verdict's decision_ref",
+   "resource_url": "https://synap402.com/api/billing/x402/chat/completions",
+   "terms_hash": "sha256:9d7cb15cb52994fba9e3fa5e12433298f1ebd30623cb6b6a46912d3b5a9524e2",
+   "request_hash": "sha256:e6744d8989d236e3f52bdd50c2726c8a7c2dff37560dc691d9d42b1b9083a702",
+   "request_hash_rule": "sha256 over canonical JSON {method, url, body_sha256}"
+  }
+ },
+ "proof_event": {
+  "id": "f2709214398c4b0bf189904888d7946ec2cb979db0c9d248b1fba7450dca6576",
+  "pubkey": "6786e18a864893a900bd9858e650f67ccc3513f248fed374b591e2ff6922fbb7",
+  "created_at": 1796116416,
+  "kind": 30078,
+  "tags": [
+   [
+    "d",
+    "invinoveritas-proof-ad2ca00d25f1030edda4c79b8c7549755330020d1a018ad849bfdb6d14bd3b67-1796116416-2e4f86d7"
+   ],
+   [
+    "t",
+    "invinoveritas"
+   ],
+   [
+    "t",
+    "proof"
+   ],
+   [
+    "schema",
+    "invinoveritas.verdict_proof.v1"
+   ]
+  ],
+  "content": "{\"action_binding_agent_id\":\"invinoveritas_treasury_x402_buyer\",\"action_binding_args_hash\":\"sha256:47619e6ecb5514a821a775e7222da2ce4399ac8f6b0f39ea932db2cea74174db\",\"action_binding_nonce\":\"0fd6f88fe6299fa97d042a5e46cae2b1\",\"action_binding_tool_hash\":\"sha256:9909a57bd726e5746e4aa02948b7ae5a80e68e4aca271bd71338d24c64b8044f\",\"artifact_hash\":\"ad2ca00d25f1030edda4c79b8c7549755330020d1a018ad849bfdb6d14bd3b67\",\"artifact_type\":\"onchain_action\",\"canonicalization_version\":\"rfc8785.v1\",\"confidence\":0.93,\"confidentiality_tier\":\"partial_disclosure\",\"conformance_suite\":\"https://github.com/babyblueviper1/preaction-governance-conformance\",\"context_provenance\":\"caller_asserted_unverified\",\"decision_ref\":\"sha256:7a0aa068fc1635c59b6c216c097d48f21e63a830413ace33e5ccf9bd4209d229\",\"decision_ref_preimage_fields\":[\"artifact_hash\",\"artifact_type\",\"policy_version\",\"verdict\",\"source_class\",\"vantage_limitation\",\"related_decision_ref\",\"intended_audience\",\"confidentiality_tier\",\"disclosed_summary\",\"intended_verifier\",\"policy_commitment\",\"verified_at\",\"registry_as_of\",\"registry_snapshot_sha256\",\"action_binding_tool_hash\",\"action_binding_args_hash\",\"action_binding_agent_id\",\"action_binding_nonce\",\"freshness_beacon_hash\",\"epistemic_basis\",\"external_evidence_hash\",\"canonicalization_version\",\"related_claims_hash\",\"related_claims_result\",\"related_claims_comparison_version\",\"mediator_attestation_hash\"],\"decision_ref_preimage_rule\":\"every name in decision_ref_preimage_fields is a key in the hashed preimage object, always -- absent fields (e.g. vantage_limitation when not applicable) are present as JSON null, never omitted from the object.\",\"disclosed_summary\":\"verdict-bound x402 purchase of https://synap402.com/api/billing/x402/chat/completions for 0.001659 USDC\",\"engine_generation\":1,\"epistemic_basis\":null,\"freshness_beacon\":{\"block_time\":1796116272,\"hash\":\"00000000000000000001e6a9675d79288d12b18fa4eb73026594a64928ff9510\",\"height\":978310,\"source\":\"bitcoin\"},\"freshness_beacon_hash\":\"sha256:789904f1e6a40a388d471f75519e89089fe098baf49c9d623314b9c90e575d0e\",\"independent_nodes\":[\"https://invinoveritas-castra.babyblueviper.workers.dev/verify\",\"https://babyblueviper1--2aba75da693711f185891607ee4eb77e.web.val.run\"],\"key_id\":\"6786e18a864893a900bd9858e650f67ccc3513f248fed374b591e2ff6922fbb7\",\"platform\":\"invinoveritas\",\"policy_commitment\":\"sha256:ce58857dea9f9851394bd3126f9aca28b8ef7cc95cc3562ab0e4a863f8be73fe\",\"policy_commitment_inputs\":{\"conformance_suite_commit\":\"e90948ed3eb9d36eb1d0997ea4d02045e28a405a\",\"conformance_suite_repo\":\"babyblueviper1/preaction-governance-conformance\",\"rubric_doc_path\":\"docs/policy_spec/invinoveritas.review.v12.md\",\"rubric_sha256\":\"bb74afa68bd5e8b1ca1038d8f0c8cd9a0d1f83888a7ea7df7c551f579a974180\"},\"policy_version\":\"invinoveritas.review.v22\",\"registry_as_of\":null,\"registry_snapshot_sha256\":null,\"related_claims_result\":\"not_supplied\",\"review_model_hash\":\"deda3dc02a1d1575f15d5c9f9b3e31cf0c768a55508c31e7ff0f4fc8f33fc669\",\"review_prompt_template_hash\":\"13a72a4c1e3a99b969ac46b724eceef6620716292f2b730f19915cdd469c1e31\",\"schema\":\"invinoveritas.verdict_proof.v1\",\"source_class\":\"agent_reported\",\"summary_hash\":\"a052b0748c1c294f68563215cdbd9621a1446e8b51b6ea8452c03bdf613534cf\",\"vantage_limitation\":\"source_class=agent_reported: nothing external confirms this /review call happened, or could not be bypassed, before the action it governs. Recomputability makes this record internally consistent (an occurrence claim) — it is not an absence/completeness claim, which needs a vantage the acting agent doesn't control. This note is derived from source_class and artifact_type only: it does not establish that the source classification is true or that execution cannot bypass this check. Treat this proof as advisory input, not standalone authorization, until paired with an independent mediation-point integration.\",\"verdict\":\"reject\",\"verified_at\":1796116416,\"verifier_keys\":\"https://api.babyblueviper.com/.well-known/verifier-keys.json\",\"verifier_pubkey\":\"6786e18a864893a900bd9858e650f67ccc3513f248fed374b591e2ff6922fbb7\",\"verify_how\":\"Easiest: install the offline verifier above and recompute locally. Or POST this proof's signed `event` to verify_url (or an independent_node), OR run NIP-01 yourself: recompute the Nostr event id = sha256([0,pubkey,created_at,kind,tags,content]), verify the schnorr signature against verifier_pubkey. valid ⇒ invinoveritas issued this, untampered. No trust required.\",\"verify_offline\":\"npm i invinoveritas-verify  ·  pip install invinoveritas-verify  — recompute this proof on your own machine against verifier_pubkey; you never have to call us.\",\"verify_url\":\"https://api.babyblueviper.com/verify-proof\"}",
+  "sig": "67ec6681a46870b0c07427baa840b9ed196745f269c1ad6541b094c545b52bdd69e74eca84fcf673a63ae1f1772a1afd8a7f8819f48af3fa1571fb54f8c35b37"
+ }
+}

@@ -1,0 +1,77 @@
+[
+ {
+  "step": "challenge",
+  "ts": 1796116629.446,
+  "ts_iso": "2026-12-01T09:17:09Z",
+  "resource": "https://synap402.com/api/billing/x402/chat/completions",
+  "pay_to": "0x1f291B5B41B6E5ffbDc4f2ad8b5F45811438184a",
+  "amount_atomic": 1659,
+  "x402_version": 2,
+  "terms_hash": "sha256:9d7cb15cb52994fba9e3fa5e12433298f1ebd30623cb6b6a46912d3b5a9524e2",
+  "payer": "0x161DbdD73D025E9aEdd4918a67c28e5bf9A87Fb9",
+  "payer_usdc_atomic": 1753404
+ },
+ {
+  "step": "proposal",
+  "ts": 1796116629.447,
+  "ts_iso": "2026-12-01T09:17:09Z",
+  "action": {
+   "tool": "x402_exact_eip3009_purchase",
+   "agent_id": "invinoveritas_treasury_x402_buyer",
+   "args": {
+    "chain": "eip155:8453",
+    "token": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+    "from": "0x161DbdD73D025E9aEdd4918a67c28e5bf9A87Fb9",
+    "to": "0x1f291B5B41B6E5ffbDc4f2ad8b5F45811438184a",
+    "amount_atomic": "1659",
+    "valid_after": "0",
+    "valid_before": "1796116749",
+    "nonce_rule": "eip3009_nonce = this verdict's decision_ref",
+    "resource_url": "https://synap402.com/api/billing/x402/chat/completions",
+    "terms_hash": "sha256:9d7cb15cb52994fba9e3fa5e12433298f1ebd30623cb6b6a46912d3b5a9524e2",
+    "request_hash": "sha256:e6744d8989d236e3f52bdd50c2726c8a7c2dff37560dc691d9d42b1b9083a702",
+    "request_hash_rule": "sha256 over canonical JSON {method, url, body_sha256}"
+   }
+  }
+ },
+ {
+  "step": "verdict",
+  "ts": 1796116668.125,
+  "ts_iso": "2026-12-01T09:17:48Z",
+  "verdict": "approve_with_concerns",
+  "event_id": "b0b3ccc4e2ca515ed2b51cb0ce18269997d0a1eb3f867661afb6d49e5687727b",
+  "decision_ref": "sha256:89e7b9cd7d0aa491c054e0f673cb7054ebdf588c042ed23960073b62cca1d44c",
+  "args_hash": "sha256:d5ea247845ade5f09779adb0ac8073cafadd06c8e06a4e20390429f3f326c706",
+  "summary": "The authorization is tightly bounded to 0.001659 Base USDC, a fixed recipient, and a nonce intended to be unique; it creates no unlimited allowance and is within both the 0.01 USD cap and stated balance. However, the short fixed expiry may already be unusable, and the executor must bind both the exa"
+ },
+ {
+  "step": "authorization_signed",
+  "ts": 1796116668.186,
+  "ts_iso": "2026-12-01T09:17:48Z",
+  "authorization": {
+   "from": "0x161DbdD73D025E9aEdd4918a67c28e5bf9A87Fb9",
+   "to": "0x1f291B5B41B6E5ffbDc4f2ad8b5F45811438184a",
+   "value": "1659",
+   "validAfter": "0",
+   "validBefore": "1796116749",
+   "nonce": "0x89e7b9cd7d0aa491c054e0f673cb7054ebdf588c042ed23960073b62cca1d44c"
+  },
+  "signature": "0x85e5aa9bed7d14338d602198ccf72b0253601fc2474690df1f7f57ccbe09ca9f1c56a7b2d811d1ef7c1ed86282e2b85ac80edb504dc9226534c871c6fdd56dae1c"
+ },
+ {
+  "step": "delivered",
+  "ts": 1796116669.702,
+  "ts_iso": "2026-12-01T09:17:49Z",
+  "http_status": 200,
+  "bytes": 1550,
+  "output_hash": "sha256:d865955858d43a66fa6c3cf50321e9e6ff8545343f813f9dd59fc827ff0ef8c0",
+  "content_type": "application/json; charset=utf-8",
+  "settlement": {},
+  "body_preview": "{\"id\":\"chatcmpl-a2a24d30d3223285\",\"object\":\"chat.completion\",\"created\":1796116668,\"model\":\"qwen3-coder-30b\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"The quick brown fox jumps ove"
+ },
+ {
+  "step": "no_settlement_header",
+  "ts": 1796116669.702,
+  "ts_iso": "2026-12-01T09:17:49Z"
+ }
+]

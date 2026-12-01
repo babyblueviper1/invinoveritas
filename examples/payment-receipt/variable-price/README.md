@@ -1,0 +1,39 @@
+# Variable-price x402 purchase: verdict, request binding and receipt (Synap402, 2026-12-01)
+
+Two real purchases from a per-request x402 seller, [Synap402](https://synap402.com) (LLM inference, Linkrra), on Base. Same endpoint, same model (`qwen3-coder-30b`), same `max_tokens` (64), two prompts:
+
+| run | prompt | prompt tokens | price quoted and paid | settlement tx |
+|---|---|---|---|---|
+| `runs/4-short` | 3 words | 12 | 1000 atomic USDC | `0x420ea857e0a81aadf08d743ecd8d386dcc6c31798427255095abc34d7599985c` |
+| `runs/5-long` | ~4,600 words | 5,145 | 1659 atomic USDC | `0xd30196f6ec9b92a1e08cd955d30d0339db47050811bd96aa6937caf2484d4acb` |
+
+The seller suggested the case and the endpoint in public review of the [first fixture](../delivered-resource/), which used one fixed price per call.
+
+## Reproduce
+
+```
+python3 check.py                                          # offline, standard library only
+python3 check.py --rpc https://base-rpc.publicnode.com    # also reads the settlement txs and the unused nonce on Base
+```
+
+## What each paid run binds
+
+- `terms_hash` = sha256 over the accepted x402 requirement (sorted keys, no whitespace). The requirement is in `terms.json`; the full unpaid 402 bodies the seller returned for each request are `challenge-402-short.json` and `challenge-402-long.json`, so anyone can see the quoted amount next to the request that produced it.
+- `request_hash` = sha256 over canonical JSON `{method, url, body_sha256}`, with `body_sha256` over the exact request bytes (`request-short.json`, `request-long.json`). It sits inside the verdict's bound args, so the amount is tied to the request it priced. The binding covers the whole body, not the prompt alone: the price moves with `max_tokens` as well as prompt length.
+- `output_hash` = sha256 over canonical JSON `{status, content_type, content_encoding, body_sha256}`, with `body_sha256` over the delivered bytes after Content-Encoding is undone (`delivered_body.json`). A paid error page cannot verify as a good call.
+- The EIP-3009 authorization's nonce is the verdict's `decision_ref`, so the payment could only be signed after the verdict existed, and a retry with the same verdict fails on chain as an already-used authorization.
+
+## What the receipt shows, and what it does not
+
+- **Paid vs consumed.** The quote prices the output ceiling (`max_tokens`), not the output. The receipt proves what was paid; the response's `usage` block says what was consumed (short: 12 in / 3 out; long: 5,145 in / 20 out). The seller credits unused tokens to the paying wallet on its own ledger (`payment.creditsGranted` in each body: 4,399 and 7,298), not on chain. That credit is the seller's statement; nothing here verifies it.
+- **Correctness.** `output_hash` shows these bytes were received for this settled payment. It does not show the answer is correct.
+- **Seller signature.** The seller did not sign the bytes; they are the buyer's record.
+- **Independence.** One key signs the verdict and the receipt. Nothing here shows the reviewer and the buyer are independent.
+
+## The other three runs, kept as recorded
+
+- `runs/1-reject`: the first proposal was **rejected** by the reviewer: "an irreversible transfer to an externally supplied, independently unverified recipient". Nothing was signed or paid. The next proposals carried checked recipient evidence instead of an unchecked claim: the Coinbase CDP x402 Bazaar lists this exact resource with the same `payTo`, and `https://synap402.com/.well-known/x402` lists it too. Those verdicts were `approve_with_concerns`.
+- `runs/2-header-431`: approved, signed, and the seller answered HTTP 431 (request header fields too large). Our buyer had sent the v2 payment payload twice, under both `PAYMENT-SIGNATURE` and `X-PAYMENT`. Fixed by sending only the header for the offered version. The authorization was never settled.
+- `runs/3-free-first-call`: approved, signed, delivered, not charged. A new wallet's first call on a cheaper model is free (`payment.free: true, reason: first-call`). An authorization with nonce = `decision_ref` exists and was never used: `--rpc` reads `authorizationState(payer, nonce) == 0`. A receipt check that assumed every signed authorization settled would be wrong here.
+
+Total spent: 0.002659 USDC.
