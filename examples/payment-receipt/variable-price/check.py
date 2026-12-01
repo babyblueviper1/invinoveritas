@@ -111,6 +111,15 @@ check("amount differs with the request", s[0] != l[0], f"short {s[0]} atomic for
 print(f"     usage: short {s[1]} in / {s[2]} out; long {l[1]} in / {l[2]} out")
 # seller's off-chain credit ledger for the paying wallet: granted = whole payment in credits, charged = this call,
 # remaining = running balance. Same wallet in both runs, so the long run opens at the short run's remaining balance.
+# The chain opens at run 3 (Linkrra, 2026-12-01): same payer, free first call (granted once to a wallet with no prior
+# payment on the seller's ledger), credits nothing, so the opening balance is 0 by the seller's published rule, not by
+# assumption. Still the seller's word for anything before run 3 (e.g. a card top-up).
+free = json.loads((H / "runs" / "3-free-first-call" / "delivered_body.json").read_text())["payment"]
+payers = {json.loads((H / "runs" / r / "delivered_body.json").read_text())["payment"]["payerAddress"].lower()
+          for r in ("3-free-first-call", "4-short", "5-long")}
+check("credits open at run 3: same payer, free first call, nothing charged or granted",
+      len(payers) == 1 and free.get("free") is True and free.get("reason") == "first-call"
+      and free.get("charged") is False and not free.get("creditsGranted"), f"payer {payers.pop()}")
 bal = 0
 for run in ("4-short", "5-long"):
     p = json.loads((H / "runs" / run / "delivered_body.json").read_text())["payment"]
