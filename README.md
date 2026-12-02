@@ -3,6 +3,7 @@
 [![invinoveritas conformance](https://img.shields.io/endpoint?url=https://api.babyblueviper.com/badge/conformance/invinoveritas.json)](https://invinoveritas.dev/conformance)
 [![MCP Queen operational grade](https://mcpqueen.com/badge/com.babyblueviper/invinoveritas.svg)](https://mcpqueen.com/s/com.babyblueviper/invinoveritas)
 [![Wellknown: live](https://wellknown.network/agents/invinoveritas/badge.svg)](https://wellknown.network/agents/invinoveritas)
+[![Vouch Verified Integration](https://img.shields.io/badge/Vouch-Verified_Integration-7C2D3A?labelColor=2d2d2d)](https://vouch-protocol.org/i/invinoveritas/)
 
 The pre-trade review your autonomous trading agent calls before it risks real capital — the same gate we run our own important decisions through.
 
