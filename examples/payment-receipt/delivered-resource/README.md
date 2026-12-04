@@ -20,19 +20,20 @@ One real purchase from an outside x402 seller, governed by a verdict and closed 
 ## Check it
 
 ```
-python3 check.py                               # offline: hashes, bindings, nonce == decision_ref, receipt fields, event id
-python3 check.py --rpc https://mainnet.base.org   # also reads the tx: AuthorizationUsed(payer, decision_ref), Transfer(payer -> payTo, 1000)
+python3 check.py                               # offline: hashes, bindings, both events (NIP-01 id + BIP-340), the signed args/tool hashes, decision_ref recomputed, the receipt read from its signed content
+python3 check.py --rpc https://mainnet.base.org   # also reads the chain: chain id, tx target and its six transferWithAuthorization arguments, block 63,628,318 after the verdict's time, AuthorizationUsed(payer, decision_ref), Transfer(payer -> payTo, 1000)
 ```
 
-`python3 test_check.py` tests the checker itself: it must pass the recorded files and fail six tampered copies (one byte of the delivered body, the offer amount, the authorization nonce, the receipt's output_hash, the verdict's resource URL, the receipt event's content).
+`python3 test_check.py` tests the checker itself: it must pass the recorded files and fail ten tampered copies (one byte of the delivered body, the offer amount, the authorization nonce, the unsigned receipt beside the signed one, the verdict's resource URL, the receipt event's content, the verdict event's content and its signature, and bound args that are not the signed ones).
 
-`check.py` uses the standard library only. It checks the event id, not the BIP-340 signature. For the signature, use `POST https://api.babyblueviper.com/verify-proof` or any Nostr library.
+`check.py` uses the standard library only (BIP-340 from `bip340.py`, the BIP's reference code). Its JCS covers the values these files hold (strings, null, safe integers) and fails on anything else. The checks on the verdict event, the signed hashes, `decision_ref` and the signed receipt, and the extra `--rpc` checks, were added on 2026-12-04 after an outside read by Toshikatsu Oga (HORIZON SHIELD) showed the README claimed more than `check.py` tested: babyblueviper1/invinoveritas#10.
 
 ## What this does not show
 
 - **Correctness of the output.** `output_hash` shows that these bytes were received for this settled payment. It does not show that they are a correct answer, or that the seller would serve the same bytes again: a block height changes every few seconds. Whether an output is what was paid for is a separate judgment.
 - **That the seller sent these bytes.** The bytes are the buyer's record. The seller did not sign them, so this rests on the buyer's copy.
 - **Independence.** One key signs both the verdict and the receipt. Nothing here shows whether the reviewer and the buyer operate independently.
+- **That the verdict came first in time, from public data alone.** The authorization's nonce is the verdict's `decision_ref`, so the payment cannot have been signed before that value existed. But one party chose `action_binding_nonce` and signed both events, so the files cannot show the verdict was not prepared earlier. From public facts only, `decision_ref` existed after the Bitcoin block its signed freshness beacon commits to (block 978,005, 01:15:02Z) and before the settlement (Base block 63,628,318, 01:33:59Z).
 - **The response status and headers.** In this fixture `output_hash` is the sha256 of the body only, taken after any Content-Encoding is undone. The HTTP 200 and the content type are in `trace.json`, but no hash or signature covers them. The buyer script refused to request a receipt for a non-200 response, but nothing in the receipt shows that to a verifier. A seller that settles and then returns an error page would get a receipt that verifies the same way.
 - **Which request the price was for.** This was a GET with no body, at one fixed price per call. The verdict binds `resource_url` and the offer's `terms_hash`, not the request itself. For a seller that prices each request (a longer prompt costs more), the verdict would not show which request the amount was for.
 
