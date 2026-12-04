@@ -120,13 +120,46 @@ payers = {json.loads((H / "runs" / r / "delivered_body.json").read_text())["paym
 check("credits open at run 3: same payer, free first call, nothing charged or granted",
       len(payers) == 1 and free.get("free") is True and free.get("reason") == "first-call"
       and free.get("charged") is False and not free.get("creditsGranted"), f"payer {payers.pop()}")
-bal = 0
-for run in ("4-short", "5-long"):
-    p = json.loads((H / "runs" / run / "delivered_body.json").read_text())["payment"]
-    check(f"credits {run}: {bal} + granted {p['creditsGranted']} - charged {p['creditsCharged']} == remaining {p['creditsRemaining']}",
-          bal + p["creditsGranted"] - p["creditsCharged"] == p["creditsRemaining"],
-          f"unused part of this payment {p['creditsGranted'] - p['creditsCharged']}")
-    bal = p["creditsRemaining"]
+# 2026-12-04 (Linkrra): calls from one wallet can be in flight at once, so the order responses ARRIVE in is not the order the
+# seller CHARGED them. The chain is therefore not walked in run order: credit_order() finds every order of the paid calls in
+# which each call opens at the previous call's remaining balance (from 0 after the free first call). Exactly one such order
+# = the charge order, recovered from the numbers alone; none = a real gap in the chain; more than one = the receipts cannot
+# say which call was charged first (a balance-before or per-wallet sequence field from the seller would settle it).
+from itertools import permutations
+def credit_order(pays, opening=0):
+    """pays: {run: payment block}. -> list of run orders whose credit arithmetic closes from `opening`."""
+    ok = []
+    for order in permutations(sorted(pays)):
+        bal = opening
+        for r in order:
+            p = pays[r]
+            if bal + p["creditsGranted"] - p["creditsCharged"] != p["creditsRemaining"]:
+                break
+            bal = p["creditsRemaining"]
+        else:
+            ok.append(list(order))
+    return ok
+paid = {r: json.loads((H / "runs" / r / "delivered_body.json").read_text())["payment"] for r in ("4-short", "5-long")}
+orders = credit_order(paid)
+check("credit chain closes in exactly one charge order, found from the numbers, not from arrival order",
+      len(orders) == 1, f"orders that close: {orders}")
+if len(orders) == 1:
+    bal = 0
+    for run in orders[0]:
+        p = paid[run]
+        print(f"     {run}: {bal} + granted {p['creditsGranted']} - charged {p['creditsCharged']} = remaining {p['creditsRemaining']}"
+              f" (unused part of this payment {p['creditsGranted'] - p['creditsCharged']})")
+        bal = p["creditsRemaining"]
+# self-test of the ordering rule on the same numbers: presenting the two calls in reverse still recovers the one order,
+# a tampered remaining balance closes in no order, and two calls with identical credit figures are reported ambiguous.
+_rev = dict(reversed(list(paid.items())))
+_bad = {r: dict(p) for r, p in paid.items()}; _bad["5-long"]["creditsRemaining"] += 1
+# remaining is an absolute running balance, so the numbers fix the order unless calls leave it unchanged; two such calls
+# (each granted exactly what it was charged) are the case the receipts cannot order
+_twin = {"a": {"creditsGranted": 5, "creditsCharged": 5, "creditsRemaining": 0},
+         "b": {"creditsGranted": 7, "creditsCharged": 7, "creditsRemaining": 0}}
+check("ordering rule: reversed arrival -> same single order; tampered balance -> no order; ambiguous pair -> 2 orders",
+      credit_order(_rev) == orders and credit_order(_bad) == [] and len(credit_order(_twin)) == 2)
 
 print("== 3-free-first-call")
 d, terms, verdict, step = load("3-free-first-call")
