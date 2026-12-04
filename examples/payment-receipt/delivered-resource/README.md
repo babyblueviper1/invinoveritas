@@ -24,6 +24,8 @@ python3 check.py                               # offline: hashes, bindings, nonc
 python3 check.py --rpc https://mainnet.base.org   # also reads the tx: AuthorizationUsed(payer, decision_ref), Transfer(payer -> payTo, 1000)
 ```
 
+`python3 test_check.py` tests the checker itself: it must pass the recorded files and fail six tampered copies (one byte of the delivered body, the offer amount, the authorization nonce, the receipt's output_hash, the verdict's resource URL, the receipt event's content).
+
 `check.py` uses the standard library only. It checks the event id, not the BIP-340 signature. For the signature, use `POST https://api.babyblueviper.com/verify-proof` or any Nostr library.
 
 ## What this does not show
