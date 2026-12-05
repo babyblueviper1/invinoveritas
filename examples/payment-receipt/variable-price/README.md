@@ -29,6 +29,10 @@ python3 check.py --rpc https://base-rpc.publicnode.com    # also reads the settl
 - **Correctness.** `output_hash` shows these bytes were received for this settled payment. It does not show the answer is correct.
 - **Seller signature.** The seller did not sign the bytes; they are the buyer's record.
 - **Independence.** One key signs the verdict and the receipt. Nothing here shows the reviewer and the buyer are independent.
+- **Charge order.** Calls from one wallet can be in flight at once, so arrival order is not charge order. `check.py` finds the order(s) in which the seller's running balances close. With `--rpc` it also replays the credits in chain order (settlement block, then log index), which a third party can recompute without trusting either server. It names the first receipt that diverges and the kind of divergence:
+  - **local reorder:** the offset closes again after the pair, so no money is missing
+  - **persistent offset:** a settlement was never credited, or a credit has no on-chain transfer behind it
+  - **open:** the divergence is in the last two receipts, so the next receipt decides (suggested by Linkrra, 2026-12-05)
 
 ## The other three runs, kept as recorded
 
