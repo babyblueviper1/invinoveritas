@@ -9,6 +9,8 @@ babyblueviper1/invinoveritas#10):
   4. the receipt's terms_hash / output_hash / payee / amount / settlement_id match the above and the trace, and the
      authorization nonce equals the verdict's decision_ref
   5. receipt event id = sha256 of its NIP-01 serialization (the BIP-340 signature itself: POST /verify-proof, or any Nostr library)
+  6. both events are signed under OUR published key, and every key their signed content names is that key (2026-12-05)
+  7. the EIP-3009 signature in trace.json recovers the payer the verdict bound (EIP-712 digest under USDC's domain, 2026-12-05)
 
 With --rpc <Base JSON-RPC URL>: reads the settlement tx and checks AuthorizationUsed(payer, nonce == decision_ref) and
 Transfer(payer -> payTo, amount) in its logs.
@@ -104,6 +106,28 @@ e = rec["response"]["event"]
 ser = json.dumps([0, e["pubkey"], e["created_at"], e["kind"], e["tags"], e["content"]], separators=(",", ":"), ensure_ascii=False).encode()
 check("5 receipt event id = sha256(NIP-01 serialization)", hashlib.sha256(ser).hexdigest() == e["id"], e["id"])
 check("5 receipt content carries this receipt", json.loads(e["content"]).get("settlement_id") == receipt.get("settlement_id"))
+# 2026-12-05 (two further cases from the same outside reader, TSUNAGI x402-delivered-resource, babyblueviper1/invinoveritas#11):
+# (6) both events re-signed under ANOTHER key that the content also names pass every check above, because each event was verified under
+# the key it carries. Pin our published key (keys/governance-pubkey.json; copied here because a sparse checkout of this directory has
+# no keys/ folder) and require every key the signed content names to be that key. (7) the EIP-3009 signature in trace.json was not read
+# offline: recover its signer under USDC's EIP-712 domain for the bound chain and token, and require the bound payer.
+PUBLISHED_KEY = "6786e18a864893a900bd9858e650f67ccc3513f248fed374b591e2ff6922fbb7"   # keys/governance-pubkey.json, active since 2026-05-20
+kf = H.parents[2] / "keys" / "governance-pubkey.json" if len(H.parents) > 2 else None   # a copy of this directory may sit anywhere
+if kf is not None and kf.exists():
+    check("6 pinned key = keys/governance-pubkey.json (full checkout)", json.loads(kf.read_text())["verifier_pubkey"] == PUBLISHED_KEY)
+check("6 verdict and receipt events are signed under the published key", ve["pubkey"] == PUBLISHED_KEY and e["pubkey"] == PUBLISHED_KEY,
+      f"verdict {ve['pubkey'][:16]}.., receipt {e['pubkey'][:16]}..")
+named = [content.get("key_id"), content.get("verifier_pubkey"), signed.get("key_id"), signed.get("verifier_pubkey"),
+         (signed.get("issuer_key_id") or "").removeprefix("bip340:")]
+check("6 every key the signed content names is the published key", all(k == PUBLISHED_KEY for k in named))
+import eip3009  # standard library only: Keccak-256 + secp256k1 recovery on bip340.py's curve arithmetic
+try:
+    signer = eip3009.ecrecover(eip3009.transfer_with_authorization_digest(auth, int(args["chain"].split(":")[1]), args["token"]),
+                               bytes.fromhex(step["authorization_signed"]["signature"].lower().removeprefix("0x")))
+except (ValueError, KeyError) as err:
+    signer = f"unrecoverable: {err}"
+check("7 EIP-3009 signature in trace.json recovers the bound payer (USDC EIP-712 domain, bound chain + token)",
+      signer == args["from"].lower(), signer)
 
 if "--rpc" in sys.argv:
     url = sys.argv[sys.argv.index("--rpc") + 1]
