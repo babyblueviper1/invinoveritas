@@ -1,0 +1,175 @@
+{
+ "chain": "base-sepolia",
+ "jobs_contract": "0x0Bea95653d2145b326c5B835F9bF3E5cCB705aD1",
+ "token": "0x140543bbbe8b74b8482379e54c1e345f7b6213a9",
+ "accounts": {
+  "client": "0xD9e148bE0BF20948084190e4730130BcCd4b688a",
+  "provider": "0xdfa1B959A1a651aeEdCFc9649C6e2F5F7Dc78576",
+  "evaluator": "0x5716BeDB68F9F8ED4D70C392224d37ce64d16531"
+ },
+ "criteria": "Deliverable: a JSON report on the ERC-8466 test vectors at priors-agents/priors docs/erc-8004-credit/vectors.json (sha256 8e11b45d9a4eb9869aaf94eb007700d926a83e57336bd531d7ab35b213e217bd). Accept only if it (1) names that exact sha256, (2) states the vector root 0xa02307154090a55a259144c9782a14786e565773f297609af9b4b42f0abe2ebc, and (3) states that every leaf proof verifies. Reject if any value differs or a claim is unsupported.",
+ "jobs": [
+  {
+   "label": "A (meets the criteria)",
+   "jobId": 3,
+   "deliverable_text": "{\"checker\": \"github.com/babyblueviper1/invinoveritas examples/erc8466-rebuild/check_vectors.py\", \"leaf_proofs\": \"all 5 verify, each forged leaf fails\", \"root\": \"0xa02307154090a55a259144c9782a14786e565773f297609af9b4b42f0abe2ebc\", \"vectors_sha256\": \"8e11b45d9a4eb9869aaf94eb007700d926a83e57336bd531d7ab35b213e217bd\"}",
+   "deliverable": "0xb0ed1583ec967de70aea44fbc3dca5729e44e0bbf3d0bf6e65710e4fedec6a7a",
+   "verdict": "approve",
+   "confidence": 0.99,
+   "decision_ref": "sha256:dfade631d8dfd79bf0fd00fa2409174a8b43f158915e8b13d87027475719cd0e",
+   "reason": "0xdfade631d8dfd79bf0fd00fa2409174a8b43f158915e8b13d87027475719cd0e",
+   "verdict_event": {
+    "id": "c5ef739e79271ea5f292afe8aad72ae6ad250df02906a2f1775edbf990c0631c",
+    "pubkey": "6786e18a864893a900bd9858e650f67ccc3513f248fed374b591e2ff6922fbb7",
+    "created_at": 1796253464,
+    "kind": 30078,
+    "tags": [
+     [
+      "d",
+      "invinoveritas-proof-b0ed1583ec967de70aea44fbc3dca5729e44e0bbf3d0bf6e65710e4fedec6a7a-1796253464-9425d5af"
+     ],
+     [
+      "t",
+      "invinoveritas"
+     ],
+     [
+      "t",
+      "proof"
+     ],
+     [
+      "schema",
+      "invinoveritas.verdict_proof.v1"
+     ]
+    ],
+    "content": "{\"artifact_hash\":\"b0ed1583ec967de70aea44fbc3dca5729e44e0bbf3d0bf6e65710e4fedec6a7a\",\"artifact_type\":\"agent_output\",\"canonicalization_version\":\"rfc8785.v1\",\"confidence\":0.99,\"conformance_suite\":\"https://github.com/babyblueviper1/preaction-governance-conformance\",\"context_provenance\":\"caller_asserted_unverified\",\"decision_ref\":\"sha256:dfade631d8dfd79bf0fd00fa2409174a8b43f158915e8b13d87027475719cd0e\",\"decision_ref_preimage_fields\":[\"artifact_hash\",\"artifact_type\",\"policy_version\",\"verdict\",\"source_class\",\"vantage_limitation\",\"related_decision_ref\",\"intended_audience\",\"confidentiality_tier\",\"disclosed_summary\",\"intended_verifier\",\"policy_commitment\",\"verified_at\",\"registry_as_of\",\"registry_snapshot_sha256\",\"action_binding_tool_hash\",\"action_binding_args_hash\",\"action_binding_agent_id\",\"action_binding_nonce\",\"freshness_beacon_hash\",\"epistemic_basis\",\"external_evidence_hash\",\"canonicalization_version\",\"related_claims_hash\",\"related_claims_result\",\"related_claims_comparison_version\",\"mediator_attestation_hash\"],\"decision_ref_preimage_rule\":\"every name in decision_ref_preimage_fields is a key in the hashed preimage object, always -- absent fields (e.g. vantage_limitation when not applicable) are present as JSON null, never omitted from the object.\",\"engine_generation\":1,\"epistemic_basis\":null,\"freshness_beacon\":{\"block_time\":1796253045,\"hash\":\"000000000000000000005d6c9a568046892ce156042ffcf3c9b21dbff433aad9\",\"height\":978535,\"source\":\"bitcoin\"},\"freshness_beacon_hash\":\"sha256:e20af1abceba0d1f2e5d71c6d8c3212fd9e7189a4b39776ec5ab5b439c1acb00\",\"independent_nodes\":[\"https://invinoveritas-castra.babyblueviper.workers.dev/verify\",\"https://babyblueviper1--2aba75da693711f185891607ee4eb77e.web.val.run\"],\"key_id\":\"6786e18a864893a900bd9858e650f67ccc3513f248fed374b591e2ff6922fbb7\",\"platform\":\"invinoveritas\",\"policy_commitment\":\"sha256:ce58857dea9f9851394bd3126f9aca28b8ef7cc95cc3562ab0e4a863f8be73fe\",\"policy_commitment_inputs\":{\"conformance_suite_commit\":\"e90948ed3eb9d36eb1d0997ea4d02045e28a405a\",\"conformance_suite_repo\":\"babyblueviper1/preaction-governance-conformance\",\"rubric_doc_path\":\"docs/policy_spec/invinoveritas.review.v12.md\",\"rubric_sha256\":\"bb74afa68bd5e8b1ca1038d8f0c8cd9a0d1f83888a7ea7df7c551f579a974180\"},\"policy_version\":\"invinoveritas.review.v22\",\"registry_as_of\":null,\"registry_snapshot_sha256\":null,\"related_claims_result\":\"not_supplied\",\"review_model_hash\":\"deda3dc02a1d1575f15d5c9f9b3e31cf0c768a55508c31e7ff0f4fc8f33fc669\",\"review_prompt_template_hash\":\"13a72a4c1e3a99b969ac46b724eceef6620716292f2b730f19915cdd469c1e31\",\"schema\":\"invinoveritas.verdict_proof.v1\",\"source_class\":\"agent_reported\",\"summary_hash\":\"b1e8f36477fe5b11caaeb4a57ccecd3b68eb744b3fd51fd66ec1ce7d11dd5b0a\",\"verdict\":\"approve\",\"verified_at\":1796253463,\"verifier_keys\":\"https://api.babyblueviper.com/.well-known/verifier-keys.json\",\"verifier_pubkey\":\"6786e18a864893a900bd9858e650f67ccc3513f248fed374b591e2ff6922fbb7\",\"verify_how\":\"Easiest: install the offline verifier above and recompute locally. Or POST this proof's signed `event` to verify_url (or an independent_node), OR run NIP-01 yourself: recompute the Nostr event id = sha256([0,pubkey,created_at,kind,tags,content]), verify the schnorr signature against verifier_pubkey. valid \u21d2 invinoveritas issued this, untampered. No trust required.\",\"verify_offline\":\"npm i invinoveritas-verify  \u00b7  pip install invinoveritas-verify  \u2014 recompute this proof on your own machine against verifier_pubkey; you never have to call us.\",\"verify_url\":\"https://api.babyblueviper.com/verify-proof\"}",
+    "sig": "16c234b788c093c984f97382478a8ce61a14ab70a875fa25d89c2b35405dd27af6b9fb22935a870f10dbb6b3a64ae84c870fbd4877e88311057f0d62314317a6"
+   },
+   "steps": [
+    {
+     "step": "createJob",
+     "from": "0xD9e148bE0BF20948084190e4730130BcCd4b688a",
+     "tx": "0x410d9aa0a6436deb3f5e90975bf0ef20bd421199c7aea93c9c00953cd542c04c",
+     "status": 1
+    },
+    {
+     "step": "setBudget",
+     "from": "0xdfa1B959A1a651aeEdCFc9649C6e2F5F7Dc78576",
+     "tx": "0x3c2d1106359d4781f1cc989fe1afb2bf5e40993a4e92bea0cc7f2b6b1afb4e0d",
+     "status": 1
+    },
+    {
+     "step": "approve",
+     "from": "0xD9e148bE0BF20948084190e4730130BcCd4b688a",
+     "tx": "0x6b7b5c29443667ca2633040c1c53fdbf0349dfb9ab7c9beaa43989f629385a27",
+     "status": 1
+    },
+    {
+     "step": "fund",
+     "from": "0xD9e148bE0BF20948084190e4730130BcCd4b688a",
+     "tx": "0xac85308a650ee58f04a683554a21c0bc24826ebb724c954f0a2dc4773fead236",
+     "status": 1
+    },
+    {
+     "step": "submit",
+     "from": "0xdfa1B959A1a651aeEdCFc9649C6e2F5F7Dc78576",
+     "tx": "0x3ce8884c1fea523890bda30b49c183234dfd7735332a11280db729a86df6b46b",
+     "status": 1
+    },
+    {
+     "step": "complete",
+     "from": "0x5716BeDB68F9F8ED4D70C392224d37ce64d16531",
+     "tx": "0x90b801fa513bf24cc2d6dfc8b40af86ec9b25918156088a4d9787c5c0685269d",
+     "status": 1,
+     "block": 66657982
+    }
+   ]
+  },
+  {
+   "label": "B (wrong root)",
+   "jobId": 4,
+   "deliverable_text": "{\"leaf_proofs\": \"all verify\", \"root\": \"0xabababababababababababababababababababababababababababababababab\", \"vectors_sha256\": \"8e11b45d9a4eb9869aaf94eb007700d926a83e57336bd531d7ab35b213e217bd\"}",
+   "deliverable": "0x954d0b1fdd004ad8d36e479b21068433a6a26c96710c96becdd7adbbfeeaa42b",
+   "verdict": "reject",
+   "confidence": 0.99,
+   "decision_ref": "sha256:68065e24b040d1fed8441452b9c3740d66ae0de6662176ea7a6107e283c0d9d7",
+   "reason": "0x68065e24b040d1fed8441452b9c3740d66ae0de6662176ea7a6107e283c0d9d7",
+   "verdict_event": {
+    "id": "8412ce98d7ba89b1a3b8cdc32eee1960f0901ca5869103a5a32888d340bfe991",
+    "pubkey": "6786e18a864893a900bd9858e650f67ccc3513f248fed374b591e2ff6922fbb7",
+    "created_at": 1796253474,
+    "kind": 30078,
+    "tags": [
+     [
+      "d",
+      "invinoveritas-proof-954d0b1fdd004ad8d36e479b21068433a6a26c96710c96becdd7adbbfeeaa42b-1796253474-d36cc903"
+     ],
+     [
+      "t",
+      "invinoveritas"
+     ],
+     [
+      "t",
+      "proof"
+     ],
+     [
+      "schema",
+      "invinoveritas.verdict_proof.v1"
+     ]
+    ],
+    "content": "{\"artifact_hash\":\"954d0b1fdd004ad8d36e479b21068433a6a26c96710c96becdd7adbbfeeaa42b\",\"artifact_type\":\"agent_output\",\"canonicalization_version\":\"rfc8785.v1\",\"confidence\":0.99,\"conformance_suite\":\"https://github.com/babyblueviper1/preaction-governance-conformance\",\"context_provenance\":\"caller_asserted_unverified\",\"decision_ref\":\"sha256:68065e24b040d1fed8441452b9c3740d66ae0de6662176ea7a6107e283c0d9d7\",\"decision_ref_preimage_fields\":[\"artifact_hash\",\"artifact_type\",\"policy_version\",\"verdict\",\"source_class\",\"vantage_limitation\",\"related_decision_ref\",\"intended_audience\",\"confidentiality_tier\",\"disclosed_summary\",\"intended_verifier\",\"policy_commitment\",\"verified_at\",\"registry_as_of\",\"registry_snapshot_sha256\",\"action_binding_tool_hash\",\"action_binding_args_hash\",\"action_binding_agent_id\",\"action_binding_nonce\",\"freshness_beacon_hash\",\"epistemic_basis\",\"external_evidence_hash\",\"canonicalization_version\",\"related_claims_hash\",\"related_claims_result\",\"related_claims_comparison_version\",\"mediator_attestation_hash\"],\"decision_ref_preimage_rule\":\"every name in decision_ref_preimage_fields is a key in the hashed preimage object, always -- absent fields (e.g. vantage_limitation when not applicable) are present as JSON null, never omitted from the object.\",\"engine_generation\":1,\"epistemic_basis\":null,\"freshness_beacon\":{\"block_time\":1796253045,\"hash\":\"000000000000000000005d6c9a568046892ce156042ffcf3c9b21dbff433aad9\",\"height\":978535,\"source\":\"bitcoin\"},\"freshness_beacon_hash\":\"sha256:e20af1abceba0d1f2e5d71c6d8c3212fd9e7189a4b39776ec5ab5b439c1acb00\",\"independent_nodes\":[\"https://invinoveritas-castra.babyblueviper.workers.dev/verify\",\"https://babyblueviper1--2aba75da693711f185891607ee4eb77e.web.val.run\"],\"key_id\":\"6786e18a864893a900bd9858e650f67ccc3513f248fed374b591e2ff6922fbb7\",\"platform\":\"invinoveritas\",\"policy_commitment\":\"sha256:ce58857dea9f9851394bd3126f9aca28b8ef7cc95cc3562ab0e4a863f8be73fe\",\"policy_commitment_inputs\":{\"conformance_suite_commit\":\"e90948ed3eb9d36eb1d0997ea4d02045e28a405a\",\"conformance_suite_repo\":\"babyblueviper1/preaction-governance-conformance\",\"rubric_doc_path\":\"docs/policy_spec/invinoveritas.review.v12.md\",\"rubric_sha256\":\"bb74afa68bd5e8b1ca1038d8f0c8cd9a0d1f83888a7ea7df7c551f579a974180\"},\"policy_version\":\"invinoveritas.review.v22\",\"registry_as_of\":null,\"registry_snapshot_sha256\":null,\"related_claims_result\":\"not_supplied\",\"review_model_hash\":\"deda3dc02a1d1575f15d5c9f9b3e31cf0c768a55508c31e7ff0f4fc8f33fc669\",\"review_prompt_template_hash\":\"13a72a4c1e3a99b969ac46b724eceef6620716292f2b730f19915cdd469c1e31\",\"schema\":\"invinoveritas.verdict_proof.v1\",\"source_class\":\"agent_reported\",\"summary_hash\":\"070562d3ef0a1df6947c4961094a5f76d677964c43fad3ea144face962cff52a\",\"verdict\":\"reject\",\"verified_at\":1796253474,\"verifier_keys\":\"https://api.babyblueviper.com/.well-known/verifier-keys.json\",\"verifier_pubkey\":\"6786e18a864893a900bd9858e650f67ccc3513f248fed374b591e2ff6922fbb7\",\"verify_how\":\"Easiest: install the offline verifier above and recompute locally. Or POST this proof's signed `event` to verify_url (or an independent_node), OR run NIP-01 yourself: recompute the Nostr event id = sha256([0,pubkey,created_at,kind,tags,content]), verify the schnorr signature against verifier_pubkey. valid \u21d2 invinoveritas issued this, untampered. No trust required.\",\"verify_offline\":\"npm i invinoveritas-verify  \u00b7  pip install invinoveritas-verify  \u2014 recompute this proof on your own machine against verifier_pubkey; you never have to call us.\",\"verify_url\":\"https://api.babyblueviper.com/verify-proof\"}",
+    "sig": "bccf81a625acc98bab60515dfe9b3c22d6a825949b4399e48896f3c9da1f8951db56ab206b155b976a9e56f8704fd9edd8e5e82f671083ca64aae27c893b3f59"
+   },
+   "steps": [
+    {
+     "step": "createJob",
+     "from": "0xD9e148bE0BF20948084190e4730130BcCd4b688a",
+     "tx": "0xf0603324ab63da41aaad905904cd2091cffe90e8697afec55401754dd58fe55c",
+     "status": 1,
+     "block": 66657987
+    },
+    {
+     "step": "setBudget",
+     "from": "0xdfa1B959A1a651aeEdCFc9649C6e2F5F7Dc78576",
+     "tx": "0x658094a1ab63f0c611004becc0ab5ca65d4e09cbfc0cdecfb8725d3359ec8d55",
+     "status": 1,
+     "block": 66657993
+    },
+    {
+     "step": "approve",
+     "from": "0xD9e148bE0BF20948084190e4730130BcCd4b688a",
+     "tx": "0x6f1c944f354e19151949fc1060b1458484b47165646ef1a093601df10a343ef1",
+     "status": 1,
+     "block": 66657998
+    },
+    {
+     "step": "fund",
+     "from": "0xD9e148bE0BF20948084190e4730130BcCd4b688a",
+     "tx": "0x19cd2eeea8401eca21e8dd8f0a99bccc9cb39036c48348d8619af5f6bc3b1d14",
+     "status": 1,
+     "block": 66658003
+    },
+    {
+     "step": "submit",
+     "from": "0xdfa1B959A1a651aeEdCFc9649C6e2F5F7Dc78576",
+     "tx": "0xb2aedba51c392c19cce7c55336ff5f3f4990ba539716e65669821eb7b56ba7af",
+     "status": 1,
+     "block": 66658008
+    },
+    {
+     "step": "reject",
+     "from": "0x5716BeDB68F9F8ED4D70C392224d37ce64d16531",
+     "tx": "0x0137acab680eb6435ae0e0bb66404650f10ee4c185daba499770a4256a188e0e",
+     "status": 1,
+     "block": 66658036
+    }
+   ]
+  }
+ ],
+ "setup": [
+  {
+   "step": "client mint T8183",
+   "tx": "0x4311b0a21c6aee2fa9f39736d44ab664eb10eed419277765865c4c672ea7fe08",
+   "status": 1
+  }
+ ]
+}

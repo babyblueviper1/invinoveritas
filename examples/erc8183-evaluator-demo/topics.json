@@ -1,0 +1,7 @@
+{
+ "JobSubmitted(uint256,address,bytes32)": "0x80c17db79857f338a6a6df68a6883ecc0ce78e2202fe61ed979733573f40538e",
+ "JobCompleted(uint256,address,bytes32)": "0x0fd54bd364fa9e67f17b091aefe930932c09fe7651cf5ad02c71a418f3341444",
+ "JobRejected(uint256,address,bytes32)": "0xae7362b1af91f4492868987b9c73990d780060811551b58728fbe96fd1bab275",
+ "PaymentReleased(uint256,address,uint256)": "0x21d71db5be59bb9fa133895586b7404307dd33fb93b16db09dc6f1d9d7d231b0",
+ "Refunded(uint256,address,uint256)": "0x7ca5472b7ea78c2c0141c5a12ee6d170cf4ce8ed06be3d22c8252ddfc7a6a2c4"
+}
