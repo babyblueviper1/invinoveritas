@@ -15,7 +15,9 @@ runs/3-free-first-call: an authorization was signed (nonce = decision_ref) and n
 first-call free. With --rpc the nonce is shown unused on chain.
 
 With --rpc <Base JSON-RPC URL>: for each paid run, AuthorizationUsed(payer, decision_ref) and Transfer(payer -> payTo, amount)
-in the settlement tx; for the free call, USDC authorizationState(payer, nonce) == 0.
+in the settlement tx; for the free call, USDC authorizationState(payer, nonce) == 0; and the credit chain replayed in chain
+order (settlement block, log index), naming the first divergent receipt and whether the offset closes (local reorder) or
+persists (a settlement never credited, or a credit with no on-chain transfer).
 
 usage: python3 check.py [--rpc https://base-rpc.publicnode.com]
 """
@@ -29,6 +31,7 @@ sha = lambda b: "sha256:" + hashlib.sha256(b).hexdigest()
 RPC = sys.argv[sys.argv.index("--rpc") + 1] if "--rpc" in sys.argv else None
 AU = "0x98de503528ee59b575ef0c0a2576a82497bfc029a5685b209e9ec333479b10a5"  # AuthorizationUsed(address,bytes32)
 TR = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"  # Transfer(address,address,uint256)
+CHAINPOS = {}  # run -> (block, logIndex) of its settlement Transfer (--rpc); the chain order a third party can recompute
 
 
 def check(name, cond, detail=""):
@@ -103,6 +106,9 @@ for run, req_file in (("4-short", "request-short.json"), ("5-long", "request-lon
         check("rpc Transfer(payer -> payTo, amount)", any(l["address"].lower() == usdc and l["topics"][0] == TR
               and l["topics"][1][-40:] == args["from"].lower()[2:] and l["topics"][2][-40:] == args["to"].lower()[2:]
               and int(l["data"], 16) == int(args["amount_atomic"]) for l in r["logs"]))
+        for l in r["logs"]:
+            if l["address"].lower() == usdc and l["topics"][0] == TR and int(l["data"], 16) == int(args["amount_atomic"]):
+                CHAINPOS[run] = (int(r["blockNumber"], 16), int(l["logIndex"], 16))
 
 print("== across runs")
 s, l = amounts["4-short"], amounts["5-long"]
@@ -160,6 +166,69 @@ _twin = {"a": {"creditsGranted": 5, "creditsCharged": 5, "creditsRemaining": 0},
          "b": {"creditsGranted": 7, "creditsCharged": 7, "creditsRemaining": 0}}
 check("ordering rule: reversed arrival -> same single order; tampered balance -> no order; ambiguous pair -> 2 orders",
       credit_order(_rev) == orders and credit_order(_bad) == [] and len(credit_order(_twin)) == 2)
+
+# 2026-12-05 (Linkrra): when the chain does not close, say WHICH receipt diverges and WHAT KIND of divergence it is. Walk the
+# receipts in CHAIN order (settlement block, then log index: recomputable without trusting buyer or seller), keep our own
+# running balance from the grants and charges, and compare it with each receipt's stated remaining balance.
+#   offset 0 everywhere                      -> consistent
+#   offset appears, then returns to 0        -> local reorder: the seller applied adjacent calls in another order; their
+#                                               combined change matches and the replay lines up again (no money missing)
+#   offset appears and never returns to 0    -> persistent offset: a settlement never credited, or a credit with no
+#                                               on-chain transfer -- money is unaccounted for from that receipt on
+#   offset appears at one of the last two     -> open: a reorder of the last pair and a missing credit look the same until
+#   receipts and has not returned to 0           the next receipt; it decides (reported as such, never as either)
+def replay(pays, order, opening=0):
+    """-> (kind, first divergent run or None, run where it closes or None, final offset)."""
+    bal, first, closed, off, pos = opening, None, None, 0, {}
+    for i, r in enumerate(order):
+        pos[r] = i
+        p = pays[r]
+        bal += p["creditsGranted"] - p["creditsCharged"]
+        off = p["creditsRemaining"] - bal
+        if off and first is None:
+            first = r
+        if not off and first is not None and closed is None:
+            closed = r
+        if off and closed is not None:            # diverged again after closing: report the persistent part
+            closed = None
+    if first is None:
+        return "consistent", None, None, 0
+    if off == 0 and closed is not None:
+        return "local reorder", first, closed, 0
+    if pos[first] >= len(order) - 2:
+        return "open", first, None, off
+    return "persistent offset", first, None, off
+
+# self-test on synthetic receipts (seller-stated remaining computed in the seller's own order)
+def _seller(rows, seller_order, extra=None, skip=None):
+    out, bal = {}, 0
+    for k in seller_order:
+        g, c = rows[k]
+        if k == skip: g = 0                      # settlement never credited
+        bal += g - c + (extra.get(k, 0) if extra else 0)
+        out[k] = {"creditsGranted": rows[k][0], "creditsCharged": c, "creditsRemaining": bal}
+    return out
+_rows = {"r1": (1000, 400), "r2": (1367, 900), "r3": (1000, 700), "r4": (1200, 1100)}
+_chain = ["r1", "r2", "r3", "r4"]
+_t = {"honest": replay(_seller(_rows, _chain), _chain),
+      "reorder": replay(_seller(_rows, ["r1", "r3", "r2", "r4"]), _chain),
+      "missing": replay(_seller(_rows, _chain, skip="r2"), _chain),
+      "extra":   replay(_seller(_rows, _chain, extra={"r3": 250}), _chain),
+      "tail":    replay(_seller(_rows, ["r1", "r2", "r4", "r3"]), _chain)}
+check("divergence rule: honest -> consistent; adjacent reorder -> local reorder, lines up after the pair; uncredited "
+      "settlement -> persistent offset from that receipt; a divergence in the last two receipts -> open (next receipt decides)",
+      _t["honest"][0] == "consistent" and _t["reorder"][:3] == ("local reorder", "r2", "r4")
+      and _t["missing"][:2] == ("persistent offset", "r2") and _t["missing"][3] == -1367
+      and _t["extra"][:2] == ("open", "r3") and _t["extra"][3] == 250 and _t["tail"][:2] == ("open", "r3"), json.dumps(_t))
+if CHAINPOS and len(CHAINPOS) == len(paid):
+    chain = sorted(paid, key=lambda r: CHAINPOS[r])
+    kind, first, closed, off = replay(paid, chain)
+    print(f"     chain order (block, logIndex): {[(r, CHAINPOS[r]) for r in chain]} -> {kind}"
+          + (f", first divergent receipt {first}" if first else "") + (f", closes at {closed}" if closed else "")
+          + (f", offset {off}" if off else ""))
+    check("credits replayed in chain order: no persistent offset", kind != "persistent offset", kind)
+else:
+    print("     chain-order replay needs --rpc (settlement block + log index); the order-search above runs without it")
 
 print("== 3-free-first-call")
 d, terms, verdict, step = load("3-free-first-call")
