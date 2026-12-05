@@ -1,0 +1,34 @@
+# The delivered-resource receipt, graded on every change by a reader this repository does not maintain (#10).
+#
+# TSUNAGI's corpus x402-delivered-resource-v0 (ogasurfproject-jpg/horizon-shield, tools/x402_receipt): the five files of
+# examples/payment-receipt/delivered-resource as recorded, which check.py must accept, and eleven copies changed one way
+# each, which it must refuse. The answers are HORIZON SHIELD's reader's, not this repository's, and the board's referee
+# compares them with check.py's exit codes, at the horizon-shield commit pinned below by its full sha. check.py runs
+# unchanged and offline (no --rpc), once per case, in a fresh copy of its directory. Nothing is sent anywhere, no secret
+# is read, and the token is read only. To take newer cases, move the pin.
+name: delivered-resource receipt vectors
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "examples/payment-receipt/delivered-resource/**"
+      - ".github/workflows/delivered-resource-receipt-vectors.yml"
+  pull_request:
+    paths:
+      - "examples/payment-receipt/delivered-resource/**"
+      - ".github/workflows/delivered-resource-receipt-vectors.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  vectors:
+    uses: ogasurfproject-jpg/horizon-shield/.github/workflows/tsunagi-conformance.yml@9639b9e4b95ca655eebcbfd59916c121af76607a
+    with:
+      corpus: x402-delivered-resource-v0
+      command: python3 -I {board}/adapters/receipt_dir_batch.py {in} {out}
+      working-directory: examples/payment-receipt/delivered-resource
+      sparse-checkout: |
+        /examples/payment-receipt/delivered-resource/
