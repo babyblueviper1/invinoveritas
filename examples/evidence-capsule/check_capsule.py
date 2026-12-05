@@ -6,12 +6,21 @@ Every case gets ONE outcome per layer, and the layers stay separate (they fail f
   2. recompute  -- artifact_hash == sha256(deliverable bytes); decision_ref == sha256(JCS(signed preimage)); the action_binding args
                    hash == sha256(JCS(chain id, contract, jobId, description hash, deliverable)) taken from the chain observation.
   3. settlement -- the terminal event's reason == decision_ref, and it matches the verdict (approve <-> JobCompleted,
-                   reject <-> JobRejected), and the evaluator it names == the verdict's agent_id.
+                   reject <-> JobRejected); the evaluator it names == the job's evaluator == the verdict's agent_id; and the money
+                   followed it: approve -> PaymentReleased to the job's provider, reject -> Refunded to the job's client, for the
+                   funded amount, with a token Transfer from the jobs contract to that party for that amount in the same transaction
+                   (12-05, Pavlo Tvardovskyi: money_event was recorded but not checked).
+  observation (--rpc only) -- every recorded chain field is read again from an RPC and compared. Without --rpc the chain
+                   observation is RECORDED, not authenticated: a case can only be as true as its capsule_base.json.
 Outcomes: VERIFIED; INVALID (the bytes presented do not verify -- evidence against these bytes, not proof the claim is false);
 UNVERIFIABLE (the check was attempted and could not be completed: an input it needs is missing). A layer is only run when the
 layers before it are VERIFIED. Not checkable here, by design: whether the verdict was RIGHT (a judgment, not a recomputation).
-The chain observation is recorded in the file; check.py in ../erc8183-evaluator-demo reads the same fields from a live RPC."""
-import hashlib, json, os, sys
+Not shown by any layer: that the jobs contract made complete()/reject() depend on the verdict. The reference ERC-8183 contract accepts
+any reason from the evaluator (Pavlo's eth_call controls: complete() with a reject decision_ref succeeds), so authorization rests on
+the evaluator account acting only on a verdict; a contract evaluator that checks the verdict closes it.
+usage: python3 check_capsule.py [vectors.json]          offline, recorded observation
+       python3 check_capsule.py --rpc [URL] [vectors]   also re-reads every recorded field for the two real jobs"""
+import hashlib, json, os, sys, urllib.request
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import bip340
 
@@ -60,7 +69,86 @@ def settlement(c, obs):
     if obs["terminal_event"] != want: return "INVALID", f"verdict {c.get('verdict')} settled as {obs['terminal_event']}"
     if (obs.get("terminal_evaluator") or "").lower() != (c.get("action_binding_agent_id") or "").lower():
         return "INVALID", "evaluator in the terminal event != the verdict's agent_id"
+    job, pay = obs.get("job") or {}, obs.get("payment") or {}
+    if not job or not pay: return "UNVERIFIABLE", "job parties or payment not observed"
+    if job.get("evaluator", "").lower() != obs["terminal_evaluator"].lower(): return "INVALID", "terminal evaluator != the job's evaluator"
+    want_ev, want_to = {"JobCompleted": ("PaymentReleased", job.get("provider")), "JobRejected": ("Refunded", job.get("client"))}[want]
+    if pay.get("event") != want_ev: return "INVALID", f"{want} settled with {pay.get('event')}, expected {want_ev}"
+    if (pay.get("to") or "").lower() != (want_to or "").lower(): return "INVALID", f"{want_ev} paid {pay.get('to')}, not the job's {'provider' if want_ev == 'PaymentReleased' else 'client'}"
+    if pay.get("amount") != job.get("funded_amount"): return "INVALID", "amount paid != amount funded"
+    tr = pay.get("transfer") or {}
+    if not (tr.get("token", "").lower() == job.get("token", "").lower() and tr.get("from", "").lower() == job.get("contract", "").lower()
+            and tr.get("to", "").lower() == (want_to or "").lower() and tr.get("amount") == pay["amount"]):
+        return "INVALID", "no matching token Transfer from the jobs contract to that party in the terminal transaction"
     return "VERIFIED", ""
+
+
+# ---- chain observation: the same function builds capsule_base.json and re-checks it under --rpc ----
+T_COMPLETED = "0x0fd54bd364fa9e67f17b091aefe930932c09fe7651cf5ad02c71a418f3341444"
+T_REJECTED = "0xae7362b1af91f4492868987b9c73990d780060811551b58728fbe96fd1bab275"
+T_PAID = "0x21d71db5be59bb9fa133895586b7404307dd33fb93b16db09dc6f1d9d7d231b0"
+T_REFUND = "0x7ca5472b7ea78c2c0141c5a12ee6d170cf4ce8ed06be3d22c8252ddfc7a6a2c4"
+T_SUBMIT = "0x80c17db79857f338a6a6df68a6883ecc0ce78e2202fe61ed979733573f40538e"
+T_TRANSFER = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"   # ERC-20 Transfer(address,address,uint256)
+
+
+def rpc_fn(urls):
+    def call(m, p):
+        q = json.dumps({"jsonrpc": "2.0", "id": 1, "method": m, "params": p}).encode(); err = None
+        for u in urls:
+            try:
+                r = json.loads(urllib.request.urlopen(urllib.request.Request(u, data=q, headers={"Content-Type": "application/json", "User-Agent": "c/1"}), timeout=30).read())
+                if r.get("result") is not None: return r["result"]
+                err = r.get("error") or "null result"
+            except Exception as e:  # noqa: BLE001
+                err = e
+        raise RuntimeError(f"no RPC returned {m}: {err}")
+    return call
+
+
+def _addr(word): return "0x" + word[-40:].lower()
+
+
+def observe(rpc, txs):
+    """txs = {createJob_tx, fund_tx, submit_tx, terminal_tx}. Reads parties from the jobs contract's creation log (topics jobId, client,
+    provider; data word 0 = evaluator), the funded amount and token from the fund tx's Transfer into the jobs contract, the terminal
+    event, the payment event and its token Transfer, and the binding args."""
+    cj = rpc("eth_getTransactionReceipt", [txs["createJob_tx"]]); term = rpc("eth_getTransactionReceipt", [txs["terminal_tx"]])
+    tl = [l for l in term["logs"] if l["topics"][0] in (T_COMPLETED, T_REJECTED)][0]; contract = tl["address"].lower(); job_id = int(tl["topics"][1], 16)
+    cl = [l for l in cj["logs"] if l["address"].lower() == contract and len(l["topics"]) >= 4 and int(l["topics"][1], 16) == job_id][0]
+    fund = rpc("eth_getTransactionReceipt", [txs["fund_tx"]])
+    ft = [l for l in fund["logs"] if l["topics"][0] == T_TRANSFER and _addr(l["topics"][2]) == contract][0]
+    pl = [l for l in term["logs"] if l["topics"][0] in (T_PAID, T_REFUND)]
+    pay = None
+    if pl:
+        to = _addr(pl[0]["topics"][2]); amt = str(int(pl[0]["data"][2:66], 16))
+        trs = [l for l in term["logs"] if l["topics"][0] == T_TRANSFER and _addr(l["topics"][1]) == contract and _addr(l["topics"][2]) == to]
+        tr = {"token": trs[0]["address"].lower(), "from": contract, "to": to, "amount": str(int(trs[0]["data"][2:66], 16))} if trs else {}
+        pay = {"event": "PaymentReleased" if pl[0]["topics"][0] == T_PAID else "Refunded", "to": to, "amount": amt, "transfer": tr}
+    sub = rpc("eth_getTransactionReceipt", [txs["submit_tx"]]); sl = [l for l in sub["logs"] if l["topics"][0] == T_SUBMIT][0]
+    cjt = rpc("eth_getTransactionByHash", [txs["createJob_tx"]]); h = cjt["input"][10:]
+    off = int(h[64 * 3:64 * 3 + 64], 16) * 2; n = int(h[off:off + 64], 16); desc = bytes.fromhex(h[off + 64:off + 64 + 2 * n]).decode()
+    return {"binding_args": {"chain_id": int(rpc("eth_chainId", []), 16), "contract": contract, "job_id": job_id,
+                             "description_sha256": hashlib.sha256(desc.encode()).hexdigest(), "deliverable": "0x" + sl["data"][-64:]},
+            "job": {"contract": contract, "client": _addr(cl["topics"][2]), "provider": _addr(cl["topics"][3]), "evaluator": _addr(cl["data"][2:66]),
+                    "token": ft["address"].lower(), "funded_amount": str(int(ft["data"][2:66], 16))},
+            "terminal_event": "JobCompleted" if tl["topics"][0] == T_COMPLETED else "JobRejected", "terminal_reason": "0x" + tl["data"][2:66],
+            "terminal_evaluator": _addr(tl["topics"][2]), "payment": pay, **txs}
+
+
+def rpc_recheck(urls, base_path):
+    """observation layer: re-read every recorded field of the two real jobs and compare with capsule_base.json."""
+    base = json.load(open(base_path)); rpc = rpc_fn(urls); bad = 0
+    for j in base["jobs"]:
+        rec = j["chain_observation"]; txs = {k: rec[k] for k in ("createJob_tx", "fund_tx", "submit_tx", "terminal_tx")}
+        try:
+            live = observe(rpc, txs)
+        except Exception as e:  # noqa: BLE001
+            print(f"job {j['job_id']}: observation=UNVERIFIABLE ({e})"); bad += 1; continue
+        diff = [k for k in live if live[k] != rec.get(k)]
+        print(f"job {j['job_id']}: observation={'VERIFIED' if not diff else 'INVALID'}" + (f" (differs: {diff})" if diff else " (every recorded field matches the chain)"))
+        bad += bool(diff)
+    return bad
 
 
 def run_case(case):
@@ -75,7 +163,13 @@ def run_case(case):
 
 
 if __name__ == "__main__":
-    vec = json.load(open(sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "vectors.json")))
+    argv = sys.argv[1:]; rpc_bad = 0
+    if "--rpc" in argv:
+        i = argv.index("--rpc"); argv.pop(i)
+        urls = ([argv.pop(i)] if i < len(argv) and argv[i].startswith("http") else []) + [
+            "https://sepolia.base.org", "https://base-sepolia-rpc.publicnode.com", "https://base-sepolia.gateway.tenderly.co"]
+        rpc_bad = rpc_recheck(urls, os.path.join(HERE, "capsule_base.json"))
+    vec = json.load(open(argv[0] if argv else os.path.join(HERE, "vectors.json")))
     bad = 0
     for case in vec["cases"]:
         got = run_case(case)
@@ -83,4 +177,4 @@ if __name__ == "__main__":
         ok = flat == case["expect"]; bad += not ok
         why = "; ".join(f"{k}: {v[1]}" for k, v in got.items() if v[1])
         print(f"{'PASS' if ok else 'FAIL'} {case['name']:<28} " + " ".join(f"{k}={v}" for k, v in flat.items()) + (f"   ({why})" if why else ""))
-    print(f"{len(vec['cases']) - bad}/{len(vec['cases'])} cases match their expected outcome"); sys.exit(1 if bad else 0)
+    print(f"{len(vec['cases']) - bad}/{len(vec['cases'])} cases match their expected outcome"); sys.exit(1 if bad or rpc_bad else 0)

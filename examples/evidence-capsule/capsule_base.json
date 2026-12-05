@@ -1,6 +1,6 @@
 {
  "chain": "Base Sepolia (84532)",
- "source": "examples/erc8183-evaluator-demo/run.json jobs 7 and 8, chain fields read 2026-12-05",
+ "source": "examples/erc8183-evaluator-demo/run.json jobs 7 and 8; chain fields read by observe() 2026-12-05",
  "jobs": [
   {
    "job_id": 7,
@@ -39,13 +39,32 @@
      "description_sha256": "74f0ab2724ee942966a11af2e4a31ecbeb4889f84b3ef666f049d5800fb6a255",
      "deliverable": "0xb31829d146c996597a291b9cd59d13f0c86adb01bd31945fd0fc7cf1dc9e1eef"
     },
+    "job": {
+     "contract": "0x0bea95653d2145b326c5b835f9bf3e5ccb705ad1",
+     "client": "0xd9e148be0bf20948084190e4730130bccd4b688a",
+     "provider": "0xdfa1b959a1a651aeedcfc9649c6e2f5f7dc78576",
+     "evaluator": "0x5716bedb68f9f8ed4d70c392224d37ce64d16531",
+     "token": "0x140543bbbe8b74b8482379e54c1e345f7b6213a9",
+     "funded_amount": "1000000000000000000"
+    },
     "terminal_event": "JobCompleted",
     "terminal_reason": "0xe42826d28a90528176b16b2af592d7975d3ba95616a077d65402ab035fdad031",
     "terminal_evaluator": "0x5716bedb68f9f8ed4d70c392224d37ce64d16531",
-    "money_event": "PaymentReleased",
-    "terminal_tx": "0x5e2c2fdaf0f311497a7951833e57aa2ecf4caf9192bd8abf102f2872a2009e24",
+    "payment": {
+     "event": "PaymentReleased",
+     "to": "0xdfa1b959a1a651aeedcfc9649c6e2f5f7dc78576",
+     "amount": "1000000000000000000",
+     "transfer": {
+      "token": "0x140543bbbe8b74b8482379e54c1e345f7b6213a9",
+      "from": "0x0bea95653d2145b326c5b835f9bf3e5ccb705ad1",
+      "to": "0xdfa1b959a1a651aeedcfc9649c6e2f5f7dc78576",
+      "amount": "1000000000000000000"
+     }
+    },
+    "createJob_tx": "0x5171868e472aa8270e2a49017b78ccc05113cf8be6287f3bfad294ba47bcacd4",
+    "fund_tx": "0x604521d23c4c37b7adc45c0a598d9255fedfb130038e545d6ae1fe22cef7fd20",
     "submit_tx": "0xa7a9b89ae163ae53d45317bf49b4196c32ccaf9bcf67e13cdb894b5e4ed83315",
-    "createJob_tx": "0x5171868e472aa8270e2a49017b78ccc05113cf8be6287f3bfad294ba47bcacd4"
+    "terminal_tx": "0x5e2c2fdaf0f311497a7951833e57aa2ecf4caf9192bd8abf102f2872a2009e24"
    }
   },
   {
@@ -85,13 +104,32 @@
      "description_sha256": "74f0ab2724ee942966a11af2e4a31ecbeb4889f84b3ef666f049d5800fb6a255",
      "deliverable": "0x954d0b1fdd004ad8d36e479b21068433a6a26c96710c96becdd7adbbfeeaa42b"
     },
+    "job": {
+     "contract": "0x0bea95653d2145b326c5b835f9bf3e5ccb705ad1",
+     "client": "0xd9e148be0bf20948084190e4730130bccd4b688a",
+     "provider": "0xdfa1b959a1a651aeedcfc9649c6e2f5f7dc78576",
+     "evaluator": "0x5716bedb68f9f8ed4d70c392224d37ce64d16531",
+     "token": "0x140543bbbe8b74b8482379e54c1e345f7b6213a9",
+     "funded_amount": "1000000000000000000"
+    },
     "terminal_event": "JobRejected",
     "terminal_reason": "0x3b362393e04ec1d3526a9b663de11843cd8541ed4175b7c6e6dc5351cfa24505",
     "terminal_evaluator": "0x5716bedb68f9f8ed4d70c392224d37ce64d16531",
-    "money_event": "Refunded",
-    "terminal_tx": "0x7c735dde8b1c982a47a51e7ca38ac882becd33a5adff42af47ea2b3f76df8cc8",
+    "payment": {
+     "event": "Refunded",
+     "to": "0xd9e148be0bf20948084190e4730130bccd4b688a",
+     "amount": "1000000000000000000",
+     "transfer": {
+      "token": "0x140543bbbe8b74b8482379e54c1e345f7b6213a9",
+      "from": "0x0bea95653d2145b326c5b835f9bf3e5ccb705ad1",
+      "to": "0xd9e148be0bf20948084190e4730130bccd4b688a",
+      "amount": "1000000000000000000"
+     }
+    },
+    "createJob_tx": "0x206a77a8c028511ef4876b92d83da5184649d2a3f55d2c18a38ff887be74564c",
+    "fund_tx": "0x3c37e7b170f9b33a938a3b69b52205dc48202423681662e490a90949680c6e54",
     "submit_tx": "0x840e8c46998a035158cabd363241b2d5d4b5f7a8357155304df69d8487b2b476",
-    "createJob_tx": "0x206a77a8c028511ef4876b92d83da5184649d2a3f55d2c18a38ff887be74564c"
+    "terminal_tx": "0x7c735dde8b1c982a47a51e7ca38ac882becd33a5adff42af47ea2b3f76df8cc8"
    }
   }
  ]
