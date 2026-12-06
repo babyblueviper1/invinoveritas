@@ -230,6 +230,7 @@ if CHAINPOS and len(CHAINPOS) == len(paid):
 else:
     print("     chain-order replay needs --rpc (settlement block + log index); the order-search above runs without it")
 
+OPEN = []
 print("== 3-free-first-call")
 d, terms, verdict, step = load("3-free-first-call")
 free = json.loads((d / "delivered_body.json").read_text()).get("payment", {})
@@ -252,8 +253,10 @@ if RPC:
         check("rpc authorizationState(payer, nonce) == 0 and validBefore passed: never used, final", True,
               f"block time {now} >= validBefore {vb}")
     else:
+        OPEN.append("free-call authorization unused but still valid")
         print(f"  OPEN rpc authorizationState(payer, nonce) == 0 at block time {now}, but validBefore {vb} has not passed: "
               f"unused so far, still spendable for {vb - now} s; not a final result")
 
-print("ALL PASS" if ok else "SOME CHECKS FAILED")
-sys.exit(0 if ok else 1)
+OPEN = globals().get("OPEN", [])
+print(("ALL PASS" + (f", {len(OPEN)} OPEN (re-run after validBefore)" if OPEN else "")) if ok else "SOME CHECKS FAILED")
+sys.exit((3 if OPEN else 0) if ok else 1)   # 3 = everything checked passes but a result is still open
