@@ -15,7 +15,7 @@ runs/3-free-first-call: an authorization was signed (nonce = decision_ref) and n
 first-call free. With --rpc the nonce is shown unused on chain.
 
 With --rpc <Base JSON-RPC URL>: for each paid run, AuthorizationUsed(payer, decision_ref) and Transfer(payer -> payTo, amount)
-in the settlement tx; for the free call, USDC authorizationState(payer, nonce) == 0; and the credit chain replayed in chain
+in the settlement tx; for the free call, USDC authorizationState(payer, nonce) == 0 after validBefore (inside the window it is OPEN: still spendable); and the credit chain replayed in chain
 order (settlement block, log index), naming the first divergent receipt and whether the offset closes (local reorder) or
 persists (a settlement never credited, or a credit with no on-chain transfer).
 
@@ -242,7 +242,18 @@ if RPC:
     usdc = verdict["action_binding"]["args"]["token"]
     data = "0xe94a0102" + auth["from"].lower()[2:].rjust(64, "0") + dref
     st = rpc("eth_call", [{"to": usdc, "data": data}, "latest"])
-    check("rpc authorizationState(payer, nonce) == 0 (never used)", int(st, 16) == 0)
+    # authorizationState == 0 is a snapshot: until validBefore passes, a signed unsettled authorization can still be
+    # submitted by whoever holds it. Only after validBefore (read against the chain's own clock) is "never used" final.
+    now = int(rpc("eth_getBlockByNumber", ["latest", False])["timestamp"], 16)
+    vb = int(auth["validBefore"])
+    if int(st, 16) != 0:
+        check("rpc authorizationState(payer, nonce) == 0", False, "used on chain")
+    elif now >= vb:
+        check("rpc authorizationState(payer, nonce) == 0 and validBefore passed: never used, final", True,
+              f"block time {now} >= validBefore {vb}")
+    else:
+        print(f"  OPEN rpc authorizationState(payer, nonce) == 0 at block time {now}, but validBefore {vb} has not passed: "
+              f"unused so far, still spendable for {vb - now} s; not a final result")
 
 print("ALL PASS" if ok else "SOME CHECKS FAILED")
 sys.exit(0 if ok else 1)
