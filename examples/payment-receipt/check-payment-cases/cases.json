@@ -1,5 +1,5 @@
 {
- "corpus": "check-payment-v0",
+ "corpus": "check-payment-v1",
  "cases": [
   "accept-onesource-reviewed-with-args",
   "accept-variable-price-reviewed",

@@ -1,5 +1,5 @@
 {
  "settled": "VERIFIED",
- "reviewed": "VERIFIED",
- "why": "real Synap402 per-request payment; its verdict (from the by-decision-ref lookup) governs it"
+ "reviewed": "UNSCOPED",
+ "why": "real Synap402 per-request payment; its verdict (from the by-decision-ref lookup) came first and is trusted, but no bound args are given, so it is ordered but not shown to be for these terms (v1: was VERIFIED in v0)"
 }

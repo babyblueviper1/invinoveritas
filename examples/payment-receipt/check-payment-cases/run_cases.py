@@ -12,7 +12,7 @@ for name in cases:
     for f, flag in (("verdict.json", "--verdict"), ("args.json", "--args")):
         if os.path.exists(os.path.join(d, f)): cmd += [flag, os.path.join(d, f)]
     out = subprocess.run(cmd, capture_output=True, text=True).stdout
-    got = {k: (re.search(rf"^{k.upper()}\s+(NOT REVIEWED|VERIFIED|INVALID|UNVERIFIABLE)", out, re.M) or [None, None])[1] for k in ("settled", "reviewed")}
+    got = {k: (re.search(rf"^{k.upper()}\s+(NOT REVIEWED|VERIFIED|UNSCOPED|INVALID|UNVERIFIABLE)", out, re.M) or [None, None])[1] for k in ("settled", "reviewed")}
     ok = got["settled"] == exp["settled"] and got["reviewed"] == exp["reviewed"]; bad += not ok
     print(f"{'PASS' if ok else 'FAIL'} {name:<40} settled {got['settled']}  reviewed {got['reviewed']}" + ("" if ok else f"   (expected {exp['settled']} / {exp['reviewed']})"))
 print(f"{len(cases) - bad}/{len(cases)} cases as expected"); sys.exit(1 if bad else 0)

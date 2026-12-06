@@ -13,8 +13,10 @@ answers three questions separately:
 | **REVIEWED** | a signed verdict existed **before** the payment: its `decision_ref` is the payment's EIP-3009 nonce, so the authorization cannot have been signed earlier. The checker verifies the event id, the BIP-340 signature, `decision_ref` from its signed preimage, nonce = `decision_ref`, not `reject`, settlement after the verdict. With `--args` it also checks payer, payee and amount against the signed args hash | `--verdict` file, or the free lookup `GET /verdict-proofs/by-decision-ref/<nonce>` (`--offline` skips it) |
 | **SIGNER** | the verdict is signed by a trusted checker key: the published invinoveritas key by default, or keys you add with `--trusted-key`. A self-signed "verdict" is reported as INVALID | the event |
 
-Exit code 0 means settled and reviewed, 2 means settled but **not reviewed** (nothing shows a check before the money moved), and 1 means
-something presented does not verify. "Settled" and "reviewed" are different claims, and most payments today are only the first.
+Exit code 0 means settled, reviewed and **scoped** (with `--args`: the verdict was for this payer, payee and amount); 3 means settled and
+reviewed but **unscoped** (REVIEWED UNSCOPED: a trusted verdict came first, but the verdict commits only to a hash of the bound args, so
+without them nothing shows it was for these terms rather than spent as the nonce of a different payment); 2 means settled but **not
+reviewed** (nothing shows a check before the money moved); and 1 means something presented does not verify. "Settled" and "reviewed" are different claims, and most payments today are only the first.
 
 To make a payment come out reviewed: `POST https://api.babyblueviper.com/review` with `sign=true` over the exact payment (payer,
 payee, amount, validity window, resource), then sign the EIP-3009 authorization with nonce = the verdict's `decision_ref`. The first

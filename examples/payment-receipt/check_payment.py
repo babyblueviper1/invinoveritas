@@ -12,8 +12,11 @@ plus bip340.py. Three questions, each answered separately:
   3. SIGNER      whose key signed the verdict: a trusted checker key (the published invinoveritas verdict key by default; add others
                  with --trusted-key) or an untrusted one. A self-signed "verdict" is reported, not accepted.
 
-Outcomes: VERIFIED / INVALID (what was presented does not verify) / NOT REVIEWED (no verdict carries this nonce) / UNVERIFIABLE (a
-read failed). Exit code: 0 settled + reviewed, 2 settled + not reviewed, 1 anything invalid or unverifiable.
+Outcomes: VERIFIED / UNSCOPED / INVALID (what was presented does not verify) / NOT REVIEWED (no verdict carries this nonce) /
+UNVERIFIABLE (a read failed). UNSCOPED (12-06): the verdict is genuine, trusted and came first (nonce = decision_ref), but without --args
+nothing shows it was issued for THIS payment's payer / payee / amount -- the verdict commits only to a hash of the bound args, so a
+verdict issued for other terms could be spent as the nonce of a different payment. VERIFIED needs --args.
+Exit code: 0 settled + reviewed and scoped, 3 settled + reviewed but unscoped, 2 settled + not reviewed, 1 anything invalid or unverifiable.
 
 usage: python3 check_payment.py --tx 0x... --rpc https://mainnet.base.org [--verdict verdict.json] [--args args.json]
                                 [--trusted-key <hex>]... [--offline]   (--offline: no lookup; needs --verdict to show a review)
@@ -108,12 +111,13 @@ def review(s, verdict_ev, args, trusted):
         if args.get("token") and args["token"].lower() != s["token"]: return "INVALID", ["bound token != the token that moved"]
         if args.get("chain") and args["chain"].split(":")[-1] != str(s["chain_id"]): return "INVALID", ["bound chain != this chain"]
         out.append("bound payer / payee / amount (and token / chain where bound) match the chain and the signed args hash")
-    else:
-        out.append("payer / payee / amount binding not checked (pass --args with the bound args to check them against the signed hash)")
     who = ("the published invinoveritas verdict key" if ev["pubkey"] == PUBLISHED_KEY else
            "a key you passed with --trusted-key" if ev["pubkey"] in trusted else None)
     if who is None: return "INVALID", out + [f"signed by {ev['pubkey'][:16]}..., which is not a trusted checker key (self-signed verdicts are not accepted)"]
     out.append(f"signer: {who} ({ev['pubkey'][:16]}...)")
+    if args is None:
+        return "UNSCOPED", out + ["ordered but unscoped: the verdict existed before the authorization, but nothing here shows it was for this "
+                                  "payment's payer / payee / amount (it commits only to their hash). Pass --args with the bound args to scope it"]
     return "VERIFIED", out
 
 
@@ -148,7 +152,7 @@ def main(argv=None):
     outcome, lines = review(s, ev, args, set(a.trusted_key))
     print(f"REVIEWED     {outcome}")
     for ln in lines: print("             " + ln)
-    return 0 if outcome == "VERIFIED" else 2 if outcome == "NOT REVIEWED" else 1
+    return {"VERIFIED": 0, "UNSCOPED": 3, "NOT REVIEWED": 2}.get(outcome, 1)
 
 
 if __name__ == "__main__":

@@ -18,14 +18,14 @@ def resign(ev, content, key=b"test-checker-key-not-ours"):
     ev["id"] = hashlib.sha256(json.dumps([0, ev["pubkey"], ev["created_at"], ev["kind"], ev["tags"], ev["content"]], separators=(",", ":"), ensure_ascii=False).encode()).hexdigest()
     ev["sig"] = bip340.sign(sk, bytes.fromhex(ev["id"])).hex(); return ev
 
-t("real payment, verdict", cp.review(S, EV, None, set())[0], "VERIFIED")
+t("real payment, verdict, no args -> ordered but unscoped", cp.review(S, EV, None, set())[0], "UNSCOPED")
 t("real payment, verdict + bound args", cp.review(S, EV, ARGS, set())[0], "VERIFIED")
 t("no verdict", cp.review(S, None, None, set())[0], "NOT REVIEWED")
 c = json.loads(EV["content"]); ev = dict(EV, content=json.dumps(dict(c, verdict="approve"), separators=(",", ":")))
 t("verdict edited after signing", cp.review(S, ev, None, set())[0], "INVALID")
 ev = resign(EV, c)
 t("same verdict re-signed by an untrusted key (self-signed)", cp.review(S, ev, None, set())[0], "INVALID")
-t("...accepted only when that key is passed as trusted", cp.review(S, ev, None, {ev["pubkey"]})[0], "VERIFIED")
+t("...accepted only when that key is passed as trusted", cp.review(S, ev, None, {ev["pubkey"]})[0], "UNSCOPED")
 t("a different payment's nonce", cp.review(dict(S, nonce="0x" + "11" * 32), EV, None, set())[0], "INVALID")
 t("settled before the verdict", cp.review(dict(S, block_time=EV["created_at"] - 5), EV, None, set())[0], "INVALID")
 t("bound args vs a different payee on chain", cp.review(dict(S, payee="0x" + "22" * 20), EV, ARGS, set())[0], "INVALID")
