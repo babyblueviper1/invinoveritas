@@ -21,7 +21,7 @@ persists (a settlement never credited, or a credit with no on-chain transfer).
 
 usage: python3 check.py [--rpc https://base-rpc.publicnode.com]
 """
-import hashlib, json, sys, urllib.request
+import hashlib, json, sys, time, urllib.request
 from pathlib import Path
 
 H = Path(__file__).resolve().parent
@@ -43,7 +43,12 @@ def check(name, cond, detail=""):
 def rpc(method, params):
     q = json.dumps({"jsonrpc": "2.0", "id": 1, "method": method, "params": params}).encode()
     req = urllib.request.Request(RPC, data=q, headers={"Content-Type": "application/json", "User-Agent": "receipt-check/1"})
-    return json.loads(urllib.request.urlopen(req, timeout=30).read())["result"]
+    for attempt in (1, 2):          # a public RPC can drop a call; one retry, then say what failed instead of a KeyError
+        out = json.loads(urllib.request.urlopen(req, timeout=30).read())
+        if "result" in out:
+            return out["result"]
+        time.sleep(1.5)
+    raise SystemExit(f"RPC error on {method}: {out.get('error')} -- cannot check against the chain, re-run (nothing was concluded)")
 
 
 def nip01(e):
@@ -242,20 +247,28 @@ check("no settlement recorded", not step["delivered"].get("settlement"))
 if RPC:
     usdc = verdict["action_binding"]["args"]["token"]
     data = "0xe94a0102" + auth["from"].lower()[2:].rjust(64, "0") + dref
-    st = rpc("eth_call", [{"to": usdc, "data": data}, "latest"])
-    # authorizationState == 0 is a snapshot: until validBefore passes, a signed unsettled authorization can still be
-    # submitted by whoever holds it. Only after validBefore (read against the chain's own clock) is "never used" final.
-    now = int(rpc("eth_getBlockByNumber", ["latest", False])["timestamp"], 16)
+    # authorizationState == 0 is a snapshot: until validBefore passes, a signed unsettled authorization can still be submitted by
+    # whoever holds it (EIP-3009 requires block.timestamp < validBefore, so at equality it is dead). Both facts must describe the SAME
+    # state: read ONE block, keep its number and timestamp, and run the eth_call at that number (two "latest" reads can straddle a new
+    # head, or hit different backends behind a load-balanced RPC -- Linkrra, 12-06). "final" is claimed only at the FINALIZED block,
+    # so a reorg cannot undo it; if only the head is past validBefore, the result stays OPEN until finality catches up.
     vb = int(auth["validBefore"])
-    if int(st, 16) != 0:
-        check("rpc authorizationState(payer, nonce) == 0", False, "used on chain")
-    elif now >= vb:
-        check("rpc authorizationState(payer, nonce) == 0 and validBefore passed: never used, final", True,
-              f"block time {now} >= validBefore {vb}")
+    def state_at(tag):
+        blk = rpc("eth_getBlockByNumber", [tag, False])
+        return int(rpc("eth_call", [{"to": usdc, "data": data}, blk["number"]]), 16), int(blk["number"], 16), int(blk["timestamp"], 16)
+    st_f, n_f, t_f = state_at("finalized")
+    st_h, n_h, t_h = state_at("latest")
+    if st_f != 0 or st_h != 0:
+        check("rpc authorizationState(payer, nonce) == 0", False, f"used on chain (finalized block {n_f}: {st_f}, head {n_h}: {st_h})")
+    elif t_f >= vb:
+        check("rpc authorizationState(payer, nonce) == 0 at a finalized block past validBefore: never used, final", True,
+              f"block {n_f} time {t_f} >= validBefore {vb}")
     else:
-        OPEN.append("free-call authorization unused but still valid")
-        print(f"  OPEN rpc authorizationState(payer, nonce) == 0 at block time {now}, but validBefore {vb} has not passed: "
-              f"unused so far, still spendable for {vb - now} s; not a final result")
+        OPEN.append("free-call authorization unused, not yet final")
+        why = (f"head block {n_h} is past validBefore but finalized block {n_f} (time {t_f}) is not yet" if t_h >= vb
+               else f"still spendable for {vb - t_h} s")
+        print(f"  OPEN rpc authorizationState(payer, nonce) == 0 at finalized block {n_f} and head {n_h}, validBefore {vb}: {why}; "
+              f"not a final result")
 
 OPEN = globals().get("OPEN", [])
 print(("ALL PASS" + (f", {len(OPEN)} OPEN (re-run after validBefore)" if OPEN else "")) if ok else "SOME CHECKS FAILED")
