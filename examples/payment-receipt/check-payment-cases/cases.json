@@ -1,0 +1,12 @@
+{
+ "corpus": "check-payment-v0",
+ "cases": [
+  "accept-onesource-reviewed-with-args",
+  "accept-variable-price-reviewed",
+  "accept-unreviewed-random-payment",
+  "refuse-verdict-of-another-payment",
+  "refuse-untrusted-key",
+  "refuse-one-byte-changed-in-verdict",
+  "refuse-bound-args-edited"
+ ]
+}

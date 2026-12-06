@@ -1,0 +1,5 @@
+{
+ "settled": "VERIFIED",
+ "reviewed": "INVALID",
+ "why": "one byte of the verdict content changed, id and signature kept"
+}

@@ -1,0 +1,5 @@
+{
+ "settled": "VERIFIED",
+ "reviewed": "VERIFIED",
+ "why": "real OneSource purchase; nonce = the verdict's decision_ref; bound payer/payee/amount match the chain and the signed args hash"
+}

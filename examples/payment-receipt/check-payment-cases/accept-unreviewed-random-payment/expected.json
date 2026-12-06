@@ -1,0 +1,5 @@
+{
+ "settled": "VERIFIED",
+ "reviewed": "NOT REVIEWED",
+ "why": "a random live EIP-3009 payment on Base: settled, no verdict carries its nonce"
+}

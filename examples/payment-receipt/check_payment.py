@@ -17,6 +17,7 @@ read failed). Exit code: 0 settled + reviewed, 2 settled + not reviewed, 1 anyth
 
 usage: python3 check_payment.py --tx 0x... --rpc https://mainnet.base.org [--verdict verdict.json] [--args args.json]
                                 [--trusted-key <hex>]... [--offline]   (--offline: no lookup; needs --verdict to show a review)
+       --record rpc.json saves every RPC answer the check read; --replay rpc.json reruns it with no network (corpus cases)
 """
 import argparse, hashlib, json, os, sys, urllib.request
 
@@ -45,10 +46,20 @@ def jcs(obj):
     return json.dumps(obj, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()
 
 
+RECORD, REPLAY = {}, None   # 12-06 (TSUNAGI corpus): --record saves every RPC answer read; --replay answers from that file, no network
+
+
+def _key(method, params): return method + " " + json.dumps(params, separators=(",", ":"))
+
+
 def rpc(url, method, params):
+    if REPLAY is not None:
+        if _key(method, params) not in REPLAY: raise RuntimeError(f"{method}: not in the replay file")
+        return REPLAY[_key(method, params)]
     q = json.dumps({"jsonrpc": "2.0", "id": 1, "method": method, "params": params}).encode()
     r = json.loads(urllib.request.urlopen(urllib.request.Request(url, data=q, headers=UA), timeout=30).read())
     if r.get("result") is None: raise RuntimeError(f"{method}: {r.get('error') or 'null result'}")
+    RECORD[_key(method, params)] = r["result"]
     return r["result"]
 
 
@@ -107,11 +118,16 @@ def review(s, verdict_ev, args, trusted):
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0]); ap.add_argument("--tx", required=True); ap.add_argument("--rpc", required=True)
+    global REPLAY
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0]); ap.add_argument("--tx", required=True); ap.add_argument("--rpc", default="")
+    ap.add_argument("--record", help="save every RPC answer read to this JSON file"); ap.add_argument("--replay", help="answer RPC reads from this JSON file (no network)")
     ap.add_argument("--verdict"); ap.add_argument("--args"); ap.add_argument("--trusted-key", action="append", default=[]); ap.add_argument("--offline", action="store_true")
     a = ap.parse_args(argv)
+    if a.replay: REPLAY = json.load(open(a.replay))
+    elif not a.rpc: ap.error("--rpc or --replay is required")
     try:
         s, _ = settlement(a.rpc, a.tx)
+        if a.record: json.dump(RECORD, open(a.record, "w"), indent=1, sort_keys=True)
     except Exception as e:  # noqa: BLE001
         print(f"SETTLED      UNVERIFIABLE  (chain read failed: {e})"); return 1
     if not s:

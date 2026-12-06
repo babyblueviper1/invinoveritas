@@ -1,0 +1,12 @@
+{
+ "chain": "eip155:8453",
+ "token": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+ "from": "0x161DbdD73D025E9aEdd4918a67c28e5bf9A87Fb9",
+ "to": "0x52E29e0d2Aa49bfBfC548C0A9F2196F4aa51f3ea",
+ "amount_atomic": "999",
+ "valid_after": "0",
+ "valid_before": "1795919608",
+ "nonce_rule": "eip3009_nonce = this verdict's decision_ref",
+ "resource_url": "https://api.onesource.io/api/chain/block-number",
+ "terms_hash": "sha256:c1046f4fa9289e00e8525fae7bc7a6cb68ef0c68dcc3d3ea8e84c36f6c3e7a2e"
+}

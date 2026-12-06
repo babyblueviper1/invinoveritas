@@ -1,0 +1,5 @@
+{
+ "settled": "VERIFIED",
+ "reviewed": "INVALID",
+ "why": "the same verdict content re-signed under a valid key that is not the published checker key"
+}

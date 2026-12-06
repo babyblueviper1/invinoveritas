@@ -1,0 +1,5 @@
+{
+ "settled": "VERIFIED",
+ "reviewed": "INVALID",
+ "why": "the OneSource verdict presented for the Synap402 payment: decision_ref != this payment's nonce"
+}

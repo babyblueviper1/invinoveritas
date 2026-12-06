@@ -1,0 +1,5 @@
+{
+ "settled": "VERIFIED",
+ "reviewed": "INVALID",
+ "why": "bound args with the amount edited: no longer hash to the signed action_binding_args_hash"
+}
