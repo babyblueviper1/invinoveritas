@@ -85,6 +85,9 @@ for j in run["jobs"]:
     eid = hashlib.sha256(ser.encode()).hexdigest()
     check("verdict event id == NIP-01 hash", eid == ev["id"])
     check("verdict BIP-340 signature verifies", bip340.verify(bytes.fromhex(ev["pubkey"]), bytes.fromhex(eid), bytes.fromhex(ev["sig"])))
+    # 12-06: a valid signature says nothing about WHO reviewed -- the signer must be the published checker key, not a self-chosen one
+    check("verdict signed by the published checker key (api.babyblueviper.com/.well-known/pq-key-binding.json)",
+          ev["pubkey"] == "6786e18a864893a900bd9858e650f67ccc3513f248fed374b591e2ff6922fbb7", ev["pubkey"][:16])
     pf = content["decision_ref_preimage_fields"]
     check("decision_ref recomputes from the signed preimage",
           "sha256:" + hashlib.sha256(jcs({k: content.get(k) for k in pf})).hexdigest() == content["decision_ref"])
