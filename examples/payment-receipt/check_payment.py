@@ -8,7 +8,7 @@ plus bip340.py. Three questions, each answered separately:
                  or (default) from the free lookup GET /verdict-proofs/by-decision-ref/<nonce>; either way it is verified HERE:
                  NIP-01 event id, BIP-340 signature, decision_ref recomputed from its signed preimage, decision_ref == the on-chain
                  nonce, verdict not "reject", settlement block time >= verdict time. With --args FILE (the buyer's bound args) it also
-                 checks payer / payee / amount / validity against the chain and against the signed action_binding_args_hash.
+                 checks payer / payee / amount / token / chain and the validity window (valid_after < block time < valid_before) against the chain and against the signed action_binding_args_hash.
   3. SIGNER      whose key signed the verdict: a trusted checker key (the published invinoveritas verdict key by default; add others
                  with --trusted-key) or an untrusted one. A self-signed "verdict" is reported, not accepted.
 
@@ -70,15 +70,18 @@ def addr(word): return "0x" + word[-40:].lower()
 
 
 def settlement(url, tx):
+    """-> (settlement dict, None) or (None, why). Exactly one AuthorizationUsed and exactly one Transfer from its payer on that token:
+    with more than one of either, which pair is "the payment" would depend on log order, so the tx is refused (12-06, raised by T. Oga)."""
     rc = rpc(url, "eth_getTransactionReceipt", [tx])
-    au = [l for l in rc["logs"] if l["topics"][0] == T_AUTH_USED and len(l["topics"]) >= 3]
-    if rc["status"] != "0x1" or not au: return None, rc
+    if rc["status"] != "0x1": return None, "the transaction failed"
+    au = [l for l in rc["logs"] if l["topics"] and l["topics"][0] == T_AUTH_USED and len(l["topics"]) >= 3]
+    if len(au) != 1: return None, f"{len(au)} AuthorizationUsed logs (exactly one required)"
     a = au[0]; token = a["address"].lower(); payer = addr(a["topics"][1]); nonce = a["topics"][2].lower()
-    tr = [l for l in rc["logs"] if l["topics"][0] == T_TRANSFER and l["address"].lower() == token and addr(l["topics"][1]) == payer]
-    if not tr: return None, rc
+    tr = [l for l in rc["logs"] if l["topics"] and l["topics"][0] == T_TRANSFER and l["address"].lower() == token and addr(l["topics"][1]) == payer]
+    if len(tr) != 1: return None, f"{len(tr)} Transfer logs from the payer on that token (exactly one required)"
     blk = rpc(url, "eth_getBlockByNumber", [rc["blockNumber"], False])
     return {"token": token, "payer": payer, "payee": addr(tr[0]["topics"][2]), "amount": int(tr[0]["data"], 16), "nonce": nonce,
-            "block": int(rc["blockNumber"], 16), "block_time": int(blk["timestamp"], 16), "chain_id": int(rpc(url, "eth_chainId", []), 16)}, rc
+            "block": int(rc["blockNumber"], 16), "block_time": int(blk["timestamp"], 16), "chain_id": int(rpc(url, "eth_chainId", []), 16)}, None
 
 
 def review(s, verdict_ev, args, trusted):
@@ -110,7 +113,14 @@ def review(s, verdict_ev, args, trusted):
         if got != want: return "INVALID", [f"bound args {got} != chain {want}"]
         if args.get("token") and args["token"].lower() != s["token"]: return "INVALID", ["bound token != the token that moved"]
         if args.get("chain") and args["chain"].split(":")[-1] != str(s["chain_id"]): return "INVALID", ["bound chain != this chain"]
-        out.append("bound payer / payee / amount (and token / chain where bound) match the chain and the signed args hash")
+        if args.get("valid_after") is not None or args.get("valid_before") is not None:   # EIP-3009: validAfter < block.timestamp < validBefore
+            va, vb = int(args.get("valid_after") or 0), int(args.get("valid_before") or 2 ** 256)
+            if not va < s["block_time"] < vb:
+                return "INVALID", [f"settlement block time {s['block_time']} is outside the bound validity window ({va}, {vb})"]
+            window = " / validity window"
+        else:
+            window = ""; out.append("validity window not bound in --args (valid_after / valid_before absent): not checked")
+        out.append(f"bound payer / payee / amount{window} (and token / chain where bound) match the chain and the signed args hash")
     who = ("the published invinoveritas verdict key" if ev["pubkey"] == PUBLISHED_KEY else
            "a key you passed with --trusted-key" if ev["pubkey"] in trusted else None)
     if who is None: return "INVALID", out + [f"signed by {ev['pubkey'][:16]}..., which is not a trusted checker key (self-signed verdicts are not accepted)"]
@@ -130,12 +140,12 @@ def main(argv=None):
     if a.replay: REPLAY = json.load(open(a.replay))
     elif not a.rpc: ap.error("--rpc or --replay is required")
     try:
-        s, _ = settlement(a.rpc, a.tx)
+        s, why = settlement(a.rpc, a.tx)
         if a.record: json.dump(RECORD, open(a.record, "w"), indent=1, sort_keys=True)
     except Exception as e:  # noqa: BLE001
         print(f"SETTLED      UNVERIFIABLE  (chain read failed: {e})"); return 1
     if not s:
-        print("SETTLED      INVALID  (tx failed, or no EIP-3009 AuthorizationUsed + Transfer pair in its logs)"); return 1
+        print(f"SETTLED      INVALID  ({why})"); return 1
     print(f"SETTLED      VERIFIED  {s['amount']} atomic of {s['token']} from {s['payer']} to {s['payee']}, block {s['block']} (chain {s['chain_id']}), nonce {s['nonce']}")
     ev = None
     if a.verdict:

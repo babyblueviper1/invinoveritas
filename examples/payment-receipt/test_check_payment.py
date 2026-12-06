@@ -33,4 +33,20 @@ t("bound args edited (amount)", cp.review(S, EV, dict(ARGS, amount_atomic="999")
 c2 = dict(c, verdict="reject"); pre = {f: c2.get(f) for f in c2["decision_ref_preimage_fields"]}; c2["decision_ref"] = cp.sha(cp.jcs(pre))
 ev = resign(EV, c2); S2 = dict(S, nonce="0x" + c2["decision_ref"].split(":", 1)[1])
 t("a REJECT verdict that was paid anyway (trusted key)", cp.review(S2, ev, None, {ev["pubkey"]})[0], "INVALID")
-print(f"{11 - bad}/11 pass"); sys.exit(1 if bad else 0)
+# 12-06 (T. Oga, TSUNAGI review): the validity window and exactly-one-log rules
+a3 = dict(ARGS, valid_before=str(S["block_time"])); c3 = dict(c, action_binding_args_hash=cp.sha(cp.jcs(a3)))
+c3["decision_ref"] = cp.sha(cp.jcs({f: c3.get(f) for f in c3["decision_ref_preimage_fields"]})); ev3 = resign(EV, c3)
+S3 = dict(S, nonce="0x" + c3["decision_ref"].split(":", 1)[1])
+t("bound args signed, but settled at/after valid_before (trusted key)", cp.review(S3, ev3, a3, {ev3["pubkey"]})[0], "INVALID")
+t("...the same args inside the window verify", cp.review(dict(S3, block_time=S["block_time"] - 1), ev3, a3, {ev3["pubkey"]})[0], "VERIFIED")
+def receipt(n_au, n_tr):
+    w = lambda a: "0x" + "00" * 12 + a[2:]
+    au = {"address": S["token"], "topics": [cp.T_AUTH_USED, w(S["payer"]), S["nonce"]], "data": "0x"}
+    tr = {"address": S["token"], "topics": [cp.T_TRANSFER, w(S["payer"]), w(S["payee"])], "data": hex(1000)}
+    return {"status": "0x1", "blockNumber": hex(S["block"]), "logs": [au] * n_au + [tr] * n_tr}
+for n_au, n_tr, want in ((1, 1, True), (2, 1, False), (1, 2, False)):
+    cp.REPLAY = {cp._key("eth_getTransactionReceipt", ["0xtx"]): receipt(n_au, n_tr), cp._key("eth_getBlockByNumber", [hex(S["block"]), False]): {"timestamp": hex(S["block_time"])},
+                 cp._key("eth_chainId", []): hex(8453)}
+    t(f"receipt with {n_au} AuthorizationUsed + {n_tr} Transfer -> settled", cp.settlement("", "0xtx")[0] is not None, want)
+cp.REPLAY = None
+print(f"{16 - bad}/16 pass"); sys.exit(1 if bad else 0)

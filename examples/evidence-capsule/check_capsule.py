@@ -109,23 +109,31 @@ def rpc_fn(urls):
 def _addr(word): return "0x" + word[-40:].lower()
 
 
+def _one(logs, what):
+    """Exactly one matching log, else refuse: with several, which one is "the" event would depend on log order (12-06, T. Oga)."""
+    if len(logs) != 1: raise ValueError(f"{len(logs)} {what} logs (exactly one required)")
+    return logs[0]
+
+
 def observe(rpc, txs):
     """txs = {createJob_tx, fund_tx, submit_tx, terminal_tx}. Reads parties from the jobs contract's creation log (topics jobId, client,
     provider; data word 0 = evaluator), the funded amount and token from the fund tx's Transfer into the jobs contract, the terminal
     event, the payment event and its token Transfer, and the binding args."""
     cj = rpc("eth_getTransactionReceipt", [txs["createJob_tx"]]); term = rpc("eth_getTransactionReceipt", [txs["terminal_tx"]])
-    tl = [l for l in term["logs"] if l["topics"][0] in (T_COMPLETED, T_REJECTED)][0]; contract = tl["address"].lower(); job_id = int(tl["topics"][1], 16)
-    cl = [l for l in cj["logs"] if l["address"].lower() == contract and len(l["topics"]) >= 4 and int(l["topics"][1], 16) == job_id][0]
+    tl = _one([l for l in term["logs"] if l["topics"] and l["topics"][0] in (T_COMPLETED, T_REJECTED)], "terminal JobCompleted/JobRejected"); contract = tl["address"].lower(); job_id = int(tl["topics"][1], 16)
+    cl = _one([l for l in cj["logs"] if l["address"].lower() == contract and len(l["topics"]) >= 4 and int(l["topics"][1], 16) == job_id], "job creation")
     fund = rpc("eth_getTransactionReceipt", [txs["fund_tx"]])
-    ft = [l for l in fund["logs"] if l["topics"][0] == T_TRANSFER and _addr(l["topics"][2]) == contract][0]
+    ft = _one([l for l in fund["logs"] if l["topics"] and l["topics"][0] == T_TRANSFER and len(l["topics"]) >= 3 and _addr(l["topics"][2]) == contract], "funding Transfer into the jobs contract")
     pl = [l for l in term["logs"] if l["topics"][0] in (T_PAID, T_REFUND)]
     pay = None
+    if len(pl) > 1: raise ValueError(f"{len(pl)} PaymentReleased/Refunded logs (at most one)")
     if pl:
         to = _addr(pl[0]["topics"][2]); amt = str(int(pl[0]["data"][2:66], 16))
         trs = [l for l in term["logs"] if l["topics"][0] == T_TRANSFER and _addr(l["topics"][1]) == contract and _addr(l["topics"][2]) == to]
+        if len(trs) > 1: raise ValueError(f"{len(trs)} payout Transfer logs (at most one)")
         tr = {"token": trs[0]["address"].lower(), "from": contract, "to": to, "amount": str(int(trs[0]["data"][2:66], 16))} if trs else {}
         pay = {"event": "PaymentReleased" if pl[0]["topics"][0] == T_PAID else "Refunded", "to": to, "amount": amt, "transfer": tr}
-    sub = rpc("eth_getTransactionReceipt", [txs["submit_tx"]]); sl = [l for l in sub["logs"] if l["topics"][0] == T_SUBMIT][0]
+    sub = rpc("eth_getTransactionReceipt", [txs["submit_tx"]]); sl = _one([l for l in sub["logs"] if l["topics"] and l["topics"][0] == T_SUBMIT], "submit")
     cjt = rpc("eth_getTransactionByHash", [txs["createJob_tx"]]); h = cjt["input"][10:]
     off = int(h[64 * 3:64 * 3 + 64], 16) * 2; n = int(h[off:off + 64], 16); desc = bytes.fromhex(h[off + 64:off + 64 + 2 * n]).decode()
     return {"binding_args": {"chain_id": int(rpc("eth_chainId", []), 16), "contract": contract, "job_id": job_id,
