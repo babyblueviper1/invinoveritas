@@ -1,0 +1,39 @@
+# check_payment.py, graded on every change by a reader this repository does not maintain.
+#
+# TSUNAGI's corpus check-payment-v1 (ogasurfproject-jpg/horizon-shield, tools/x402_check_payment): the seven cases of
+# examples/payment-receipt/check-payment-cases as published at b2f7257, each one EIP-3009 payment on Base with every RPC
+# answer check_payment.py reads for it, and where the case has them the verdict that reviewed the payment and the
+# buyer's bound args. In v1 a verdict checked without the bound args is reviewed UNSCOPED (exit 3). The answers are
+# HORIZON SHIELD's reader's, not this repository's, and the board's referee compares them with check_payment.py's
+# SETTLED and REVIEWED lines and its exit code, at the horizon-shield commit pinned below by its full sha.
+# check_payment.py runs unchanged and offline (--replay rpc.json --offline), once per case, with the case's files in a
+# temporary directory. Nothing is sent anywhere, no secret is read, and the token is read only. To take newer cases,
+# move the pin.
+name: check_payment vectors
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "examples/payment-receipt/check_payment.py"
+      - "examples/payment-receipt/bip340.py"
+      - ".github/workflows/check-payment-vectors.yml"
+  pull_request:
+    paths:
+      - "examples/payment-receipt/check_payment.py"
+      - "examples/payment-receipt/bip340.py"
+      - ".github/workflows/check-payment-vectors.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  vectors:
+    uses: ogasurfproject-jpg/horizon-shield/.github/workflows/tsunagi-conformance.yml@5d061d7f326e32aee8c2e2d7cb5fca9391152e9e
+    with:
+      corpus: check-payment-v1
+      command: python3 -I {board}/adapters/check_payment_batch.py {in} {out}
+      working-directory: examples/payment-receipt
+      sparse-checkout: |
+        /examples/payment-receipt/
