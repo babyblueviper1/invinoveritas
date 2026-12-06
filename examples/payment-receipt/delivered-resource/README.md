@@ -20,13 +20,13 @@ One real purchase from an outside x402 seller, governed by a verdict and closed 
 ## Check it
 
 ```
-python3 check.py                               # offline: hashes, bindings, both events (NIP-01 id + BIP-340) signed under our published key, the signed args/tool hashes, decision_ref recomputed, the receipt read from its signed content, the EIP-3009 signature recovering the payer
+python3 check.py                               # offline: hashes, bindings, both events (NIP-01 id + BIP-340), the signed args/tool hashes, decision_ref recomputed, the receipt read from its signed content
 python3 check.py --rpc https://mainnet.base.org   # also reads the chain: chain id, tx target and its six transferWithAuthorization arguments, block 63,628,318 after the verdict's time, AuthorizationUsed(payer, decision_ref), Transfer(payer -> payTo, 1000)
 ```
 
-`python3 test_check.py` tests the checker itself: it must pass the recorded files and fail twelve tampered copies (one byte of the delivered body, the offer amount, the authorization nonce, the unsigned receipt beside the signed one, the verdict's resource URL, the receipt event's content, the verdict event's content and its signature, and bound args that are not the signed ones), plus two from TSUNAGI's corpus: both events validly re-signed under another key that their content also names, and one byte changed in the EIP-3009 signature.
+`python3 test_check.py` tests the checker itself: it must pass the recorded files and fail ten tampered copies (one byte of the delivered body, the offer amount, the authorization nonce, the unsigned receipt beside the signed one, the verdict's resource URL, the receipt event's content, the verdict event's content and its signature, and bound args that are not the signed ones).
 
-`check.py` uses the standard library only (BIP-340 from `bip340.py`, the BIP's reference code; Keccak-256 and secp256k1 signer recovery in `eip3009.py`, Keccak checked against pycryptodome on every padding boundary). The published key is pinned in `check.py` and compared with `keys/governance-pubkey.json` when the full repository is checked out. Its JCS covers the values these files hold (strings, null, safe integers) and fails on anything else. The checks on the verdict event, the signed hashes, `decision_ref` and the signed receipt, and the extra `--rpc` checks, were added on 2026-12-04 after an outside read by Toshikatsu Oga (HORIZON SHIELD) showed the README claimed more than `check.py` tested: babyblueviper1/invinoveritas#10.
+`check.py` uses the standard library only (BIP-340 from `bip340.py`, the BIP's reference code). Its JCS covers the values these files hold (strings, null, safe integers) and fails on anything else. The checks on the verdict event, the signed hashes, `decision_ref` and the signed receipt, and the extra `--rpc` checks, were added on 2026-12-04 after an outside read by Toshikatsu Oga (HORIZON SHIELD) showed the README claimed more than `check.py` tested: babyblueviper1/invinoveritas#10.
 
 ## What this does not show
 
@@ -44,5 +44,3 @@ Both gaps were pointed out in review on 2026-11-29. Our buyer script binds both 
 This fixture predates the change and is left as recorded.
 
 **Per-request prices.** For a seller that prices each request, the amount exists only after the seller has seen the body, so the review has to follow a body-specific 402: one verdict per call, bound to that call's `request_hash`. Because the buyer uses the verdict's `decision_ref` as the EIP-3009 nonce, a client that times out and re-signs with the same verdict cannot pay twice: the second transfer fails on-chain as an already-used authorization. This holds only while the client keeps nonce = `decision_ref`; nothing on-chain forces it to. Today the reviewer approves single calls. Approving a pricing rule that covers many calls (for example, a ceiling per 1k input tokens for one `payTo`) is not built.
-
-The key pin and the EIP-3009 signature check were added on 2026-12-05 for two cases built by TSUNAGI (HORIZON SHIELD), whose corpus `x402-delivered-resource-v0` runs against `check.py` on every change: babyblueviper1/invinoveritas#11.

@@ -1,0 +1,139 @@
+#!/usr/bin/env python3
+"""check_payment.py -- check ANY EIP-3009 payment on an EVM chain (x402 "exact" payments are EIP-3009) from public data. Standard library
+plus bip340.py. Three questions, each answered separately:
+
+  1. SETTLED     the tx succeeded and its logs carry AuthorizationUsed(payer, nonce) and Transfer(payer -> payee, amount) on one token.
+  2. REVIEWED    was a signed verdict issued BEFORE the payment? A verdict-bound payment uses the verdict's decision_ref as its EIP-3009
+                 nonce, so the authorization cannot have been signed before the verdict existed. The verdict comes from --verdict FILE
+                 or (default) from the free lookup GET /verdict-proofs/by-decision-ref/<nonce>; either way it is verified HERE:
+                 NIP-01 event id, BIP-340 signature, decision_ref recomputed from its signed preimage, decision_ref == the on-chain
+                 nonce, verdict not "reject", settlement block time >= verdict time. With --args FILE (the buyer's bound args) it also
+                 checks payer / payee / amount / validity against the chain and against the signed action_binding_args_hash.
+  3. SIGNER      whose key signed the verdict: a trusted checker key (the published invinoveritas verdict key by default; add others
+                 with --trusted-key) or an untrusted one. A self-signed "verdict" is reported, not accepted.
+
+Outcomes: VERIFIED / INVALID (what was presented does not verify) / NOT REVIEWED (no verdict carries this nonce) / UNVERIFIABLE (a
+read failed). Exit code: 0 settled + reviewed, 2 settled + not reviewed, 1 anything invalid or unverifiable.
+
+usage: python3 check_payment.py --tx 0x... --rpc https://mainnet.base.org [--verdict verdict.json] [--args args.json]
+                                [--trusted-key <hex>]... [--offline]   (--offline: no lookup; needs --verdict to show a review)
+"""
+import argparse, hashlib, json, os, sys, urllib.request
+
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
+import bip340
+
+PUBLISHED_KEY = "6786e18a864893a900bd9858e650f67ccc3513f248fed374b591e2ff6922fbb7"   # api.babyblueviper.com/.well-known/pq-key-binding.json
+LOOKUP = "https://api.babyblueviper.com/verdict-proofs/by-decision-ref/"
+T_AUTH_USED = "0x98de503528ee59b575ef0c0a2576a82497bfc029a5685b209e9ec333479b10a5"   # AuthorizationUsed(address,bytes32)
+T_TRANSFER = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"    # Transfer(address,address,uint256)
+UA = {"Content-Type": "application/json", "User-Agent": "check-payment/1"}
+
+
+def sha(b): return "sha256:" + hashlib.sha256(b).hexdigest()
+
+
+def jcs(obj):
+    """RFC 8785 for the value types verdict preimages hold (strings, null, booleans, safe integers, lists, objects); anything else fails."""
+    def ok(x):
+        if x is None or isinstance(x, (str, bool)): return True
+        if isinstance(x, int): return abs(x) <= 2 ** 53
+        if isinstance(x, list): return all(ok(i) for i in x)
+        if isinstance(x, dict): return all(isinstance(k, str) and ok(v) for k, v in x.items())
+        return False
+    if not ok(obj): raise ValueError("value outside the JCS subset this checker implements")
+    return json.dumps(obj, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()
+
+
+def rpc(url, method, params):
+    q = json.dumps({"jsonrpc": "2.0", "id": 1, "method": method, "params": params}).encode()
+    r = json.loads(urllib.request.urlopen(urllib.request.Request(url, data=q, headers=UA), timeout=30).read())
+    if r.get("result") is None: raise RuntimeError(f"{method}: {r.get('error') or 'null result'}")
+    return r["result"]
+
+
+def addr(word): return "0x" + word[-40:].lower()
+
+
+def settlement(url, tx):
+    rc = rpc(url, "eth_getTransactionReceipt", [tx])
+    au = [l for l in rc["logs"] if l["topics"][0] == T_AUTH_USED and len(l["topics"]) >= 3]
+    if rc["status"] != "0x1" or not au: return None, rc
+    a = au[0]; token = a["address"].lower(); payer = addr(a["topics"][1]); nonce = a["topics"][2].lower()
+    tr = [l for l in rc["logs"] if l["topics"][0] == T_TRANSFER and l["address"].lower() == token and addr(l["topics"][1]) == payer]
+    if not tr: return None, rc
+    blk = rpc(url, "eth_getBlockByNumber", [rc["blockNumber"], False])
+    return {"token": token, "payer": payer, "payee": addr(tr[0]["topics"][2]), "amount": int(tr[0]["data"], 16), "nonce": nonce,
+            "block": int(rc["blockNumber"], 16), "block_time": int(blk["timestamp"], 16), "chain_id": int(rpc(url, "eth_chainId", []), 16)}, rc
+
+
+def review(s, verdict_ev, args, trusted):
+    """-> (outcome, detail lines). verdict_ev: a Nostr event dict or None."""
+    if verdict_ev is None:
+        return "NOT REVIEWED", ["no signed verdict carries this payment's nonce: nothing shows the payment was checked before it was made",
+                                "settled is not reviewed. One call adds the review: POST https://api.babyblueviper.com/review with sign=true "
+                                "over the exact payment, then sign the EIP-3009 authorization with nonce = the verdict's decision_ref"]
+    out = []
+    ev = verdict_ev
+    eid = hashlib.sha256(json.dumps([0, ev["pubkey"], ev["created_at"], ev["kind"], ev["tags"], ev["content"]], separators=(",", ":"),
+                                    ensure_ascii=False).encode()).hexdigest()
+    if eid != ev.get("id"): return "INVALID", ["verdict event id is not the NIP-01 hash of the event"]
+    try: sig_ok = bip340.verify(bytes.fromhex(ev["pubkey"]), bytes.fromhex(eid), bytes.fromhex(ev["sig"]))
+    except ValueError: sig_ok = False
+    if not sig_ok: return "INVALID", ["verdict BIP-340 signature does not verify"]
+    c = json.loads(ev["content"])
+    pre = {f: c.get(f) for f in c.get("decision_ref_preimage_fields") or []}
+    if not pre or c.get("decision_ref") != sha(jcs(pre)): return "INVALID", ["decision_ref does not recompute from its signed preimage"]
+    if c["decision_ref"].split(":", 1)[1] != s["nonce"].removeprefix("0x"): return "INVALID", ["verdict decision_ref != the payment's on-chain nonce"]
+    if c.get("verdict") == "reject": return "INVALID", ["the verdict for this payment was REJECT, and it was paid anyway"]
+    if s["block_time"] < int(ev["created_at"]): return "INVALID", ["settlement block is earlier than the verdict"]
+    out.append(f"verdict {c.get('verdict')} (event {eid[:16]}...), {s['block_time'] - int(ev['created_at'])} s before settlement; "
+               f"nonce = decision_ref, so the authorization was signed after the verdict existed")
+    if args is not None:
+        if c.get("action_binding_args_hash") != sha(jcs(args)): return "INVALID", ["--args does not hash to the verdict's signed action_binding_args_hash"]
+        got = (args.get("from", "").lower(), args.get("to", "").lower(), str(args.get("amount_atomic")))
+        want = (s["payer"], s["payee"], str(s["amount"]))
+        if got != want: return "INVALID", [f"bound args {got} != chain {want}"]
+        if args.get("token") and args["token"].lower() != s["token"]: return "INVALID", ["bound token != the token that moved"]
+        if args.get("chain") and args["chain"].split(":")[-1] != str(s["chain_id"]): return "INVALID", ["bound chain != this chain"]
+        out.append("bound payer / payee / amount (and token / chain where bound) match the chain and the signed args hash")
+    else:
+        out.append("payer / payee / amount binding not checked (pass --args with the bound args to check them against the signed hash)")
+    who = ("the published invinoveritas verdict key" if ev["pubkey"] == PUBLISHED_KEY else
+           "a key you passed with --trusted-key" if ev["pubkey"] in trusted else None)
+    if who is None: return "INVALID", out + [f"signed by {ev['pubkey'][:16]}..., which is not a trusted checker key (self-signed verdicts are not accepted)"]
+    out.append(f"signer: {who} ({ev['pubkey'][:16]}...)")
+    return "VERIFIED", out
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0]); ap.add_argument("--tx", required=True); ap.add_argument("--rpc", required=True)
+    ap.add_argument("--verdict"); ap.add_argument("--args"); ap.add_argument("--trusted-key", action="append", default=[]); ap.add_argument("--offline", action="store_true")
+    a = ap.parse_args(argv)
+    try:
+        s, _ = settlement(a.rpc, a.tx)
+    except Exception as e:  # noqa: BLE001
+        print(f"SETTLED      UNVERIFIABLE  (chain read failed: {e})"); return 1
+    if not s:
+        print("SETTLED      INVALID  (tx failed, or no EIP-3009 AuthorizationUsed + Transfer pair in its logs)"); return 1
+    print(f"SETTLED      VERIFIED  {s['amount']} atomic of {s['token']} from {s['payer']} to {s['payee']}, block {s['block']} (chain {s['chain_id']}), nonce {s['nonce']}")
+    ev = None
+    if a.verdict:
+        d = json.load(open(a.verdict)); ev = d.get("proof_event") or d.get("event") or d
+    elif not a.offline:
+        try:
+            d = json.loads(urllib.request.urlopen(urllib.request.Request(LOOKUP + s["nonce"].removeprefix("0x"), headers=UA), timeout=30).read())
+            ev = (d.get("verdicts") or [{}])[0].get("event")
+        except urllib.error.HTTPError as e:
+            if e.code != 404: print(f"REVIEWED     UNVERIFIABLE  (verdict lookup failed: HTTP {e.code})"); return 1
+        except Exception as e:  # noqa: BLE001
+            print(f"REVIEWED     UNVERIFIABLE  (verdict lookup failed: {e}; pass --verdict to check offline)"); return 1
+    args = json.load(open(a.args)) if a.args else None
+    outcome, lines = review(s, ev, args, set(a.trusted_key))
+    print(f"REVIEWED     {outcome}")
+    for ln in lines: print("             " + ln)
+    return 0 if outcome == "VERIFIED" else 2 if outcome == "NOT REVIEWED" else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

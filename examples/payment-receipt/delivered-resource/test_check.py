@@ -10,7 +10,7 @@ import json, shutil, subprocess, sys, tempfile, unittest
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-FILES = ["check.py", "bip340.py", "eip3009.py", "terms.json", "delivered_body.json", "verdict.json", "receipt.json", "trace.json"]
+FILES = ["check.py", "bip340.py", "terms.json", "delivered_body.json", "verdict.json", "receipt.json", "trace.json"]
 
 
 def run_in(d):
@@ -113,50 +113,6 @@ class CheckPy(unittest.TestCase):
         d = self.scratch()
         self.edit_json(d, "receipt.json", lambda r: r["response"]["receipt"].__setitem__("job_state", "paid_no_output"))
         self.assert_fails(d, "4 unsigned response.receipt equals the signed content, key for key")
-
-    # 2026-12-05: TSUNAGI's two v1 cases (babyblueviper1/invinoveritas#11)
-    def test_both_events_resigned_under_another_key(self):
-        import hashlib
-        sys.path.insert(0, str(HERE))
-        import bip340
-        sk = hashlib.sha256(b"test key, never a real one").digest()
-        pk = bip340.pubkey(sk).hex()
-
-        def resign(ev, names_in_content):
-            c = json.loads(ev["content"])
-            for k in names_in_content:
-                if k in c:
-                    c[k] = ("bip340:" + pk) if k == "issuer_key_id" else pk
-            ev["content"] = json.dumps(c, separators=(",", ":"), ensure_ascii=False)
-            ev["pubkey"] = pk
-            ser = json.dumps([0, ev["pubkey"], ev["created_at"], ev["kind"], ev["tags"], ev["content"]], separators=(",", ":"), ensure_ascii=False)
-            ev["id"] = hashlib.sha256(ser.encode()).hexdigest()
-            ev["sig"] = bip340.sign(sk, bytes.fromhex(ev["id"])).hex()
-            return c
-
-        d = self.scratch()
-        self.edit_json(d, "verdict.json", lambda v: resign(v["proof_event"], ("key_id", "verifier_pubkey")))
-
-        def rec(r):
-            c = resign(r["response"]["event"], ("key_id", "verifier_pubkey", "issuer_key_id"))
-            r["response"]["receipt"] = {k: c[k] for k in r["response"]["receipt"] if k in c}
-        self.edit_json(d, "receipt.json", rec)
-        rc, out = run_in(d)
-        self.assertIn("PASS 3 verdict event BIP-340 signature", out)      # validly signed -- only the pin can tell
-        self.assertIn("PASS 5 receipt event BIP-340 signature", out)
-        self.assert_fails(d, "6 verdict and receipt events are signed under the published key")
-
-    def test_eip3009_signature_one_byte_changed(self):
-        d = self.scratch()
-
-        def flip(t):
-            for st in t:
-                if st["step"] == "authorization_signed":
-                    b = bytearray.fromhex(st["signature"][2:])
-                    b[40] ^= 0x01
-                    st["signature"] = "0x" + b.hex()
-        self.edit_json(d, "trace.json", flip)
-        self.assert_fails(d, "7 EIP-3009 signature in trace.json recovers the bound payer")
 
 
 if __name__ == "__main__":

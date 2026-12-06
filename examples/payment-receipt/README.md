@@ -1,4 +1,34 @@
-# Payment receipt fixture
+# Check any x402 payment: settled, and reviewed before it was made?
+
+```
+python3 check_payment.py --tx <Base tx hash> --rpc https://mainnet.base.org
+```
+
+Standard library plus `bip340.py`, no account, nothing to install. For any EIP-3009 payment (x402 `exact` payments are EIP-3009), it
+answers three questions separately:
+
+| | what it checks | from |
+|---|---|---|
+| **SETTLED** | the tx succeeded, with `AuthorizationUsed(payer, nonce)` and `Transfer(payer -> payee, amount)` on one token | the chain |
+| **REVIEWED** | a signed verdict existed **before** the payment: its `decision_ref` is the payment's EIP-3009 nonce, so the authorization cannot have been signed earlier. The checker verifies the event id, the BIP-340 signature, `decision_ref` from its signed preimage, nonce = `decision_ref`, not `reject`, settlement after the verdict. With `--args` it also checks payer, payee and amount against the signed args hash | `--verdict` file, or the free lookup `GET /verdict-proofs/by-decision-ref/<nonce>` (`--offline` skips it) |
+| **SIGNER** | the verdict is signed by a trusted checker key: the published invinoveritas key by default, or keys you add with `--trusted-key`. A self-signed "verdict" is reported as INVALID | the event |
+
+Exit code 0 means settled and reviewed, 2 means settled but **not reviewed** (nothing shows a check before the money moved), and 1 means
+something presented does not verify. "Settled" and "reviewed" are different claims, and most payments today are only the first.
+
+To make a payment come out reviewed: `POST https://api.babyblueviper.com/review` with `sign=true` over the exact payment (payer,
+payee, amount, validity window, resource), then sign the EIP-3009 authorization with nonce = the verdict's `decision_ref`. The first
+calls are free.
+
+`python3 test_check_payment.py` runs 11 offline cases on the real payment below: it must verify, and it must reject an edited verdict, a
+self-signed one, another payment's nonce, a settlement before the verdict, edited or mismatched bound args, and a paid `reject`.
+
+What it does not show: that the verdict was right, that the delivered output was correct (see `delivered-resource/` for output
+binding), or that the checker and the buyer are independent organisations. It shows the order of events and whose key signed.
+
+---
+
+## Payment receipt fixture
 
 `exhibit3_settled_receipt.json` is a signed `invinoveritas.payment_receipt.v1` for a real settled payment: pilot exhibit 3, a 1 USDC
 EIP-3009 transfer on Base (tx `0x2afb35e24a20fdee74c35937feb59b86358d45c8029a91d065d59825c3e7c4a7`) that a prior signed review verdict
