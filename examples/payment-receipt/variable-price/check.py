@@ -21,7 +21,7 @@ persists (a settlement never credited, or a credit with no on-chain transfer).
 
 usage: python3 check.py [--rpc https://base-rpc.publicnode.com]
 """
-import hashlib, json, sys, time, urllib.request
+import hashlib, json, sys, time, urllib.error, urllib.request
 from pathlib import Path
 
 H = Path(__file__).resolve().parent
@@ -40,15 +40,23 @@ def check(name, cond, detail=""):
     print(("PASS " if cond else "FAIL ") + name + (f"  ({detail})" if detail else ""))
 
 
-def rpc(method, params):
+def rpc(method, params, soft=False):
+    """One JSON-RPC call. A public RPC drops calls as HTTP 429/502 (urlopen raises) or as a JSON-RPC error: retry once either way
+    (Linkrra, 12-06: the first retry only caught the JSON error), then say what failed. soft=True returns None on a JSON-RPC error."""
     q = json.dumps({"jsonrpc": "2.0", "id": 1, "method": method, "params": params}).encode()
     req = urllib.request.Request(RPC, data=q, headers={"Content-Type": "application/json", "User-Agent": "receipt-check/1"})
-    for attempt in (1, 2):          # a public RPC can drop a call; one retry, then say what failed instead of a KeyError
-        out = json.loads(urllib.request.urlopen(req, timeout=30).read())
+    err = None
+    for attempt in (1, 2):
+        try:
+            out = json.loads(urllib.request.urlopen(req, timeout=30).read())
+        except (urllib.error.URLError, TimeoutError, ValueError) as e:      # HTTPError is a URLError
+            err = f"{type(e).__name__}: {str(e)[:120]}"; time.sleep(1.5); continue
         if "result" in out:
             return out["result"]
+        err = out.get("error")
+        if soft: return None
         time.sleep(1.5)
-    raise SystemExit(f"RPC error on {method}: {out.get('error')} -- cannot check against the chain, re-run (nothing was concluded)")
+    raise SystemExit(f"RPC error on {method}: {err} -- cannot check against the chain, re-run (nothing was concluded)")
 
 
 def nip01(e):
@@ -253,9 +261,17 @@ if RPC:
     # head, or hit different backends behind a load-balanced RPC -- Linkrra, 12-06). "final" is claimed only at the FINALIZED block,
     # so a reorg cannot undo it; if only the head is past validBefore, the result stays OPEN until finality catches up.
     vb = int(auth["validBefore"])
+    # The eth_call is pinned by block HASH (EIP-1898, requireCanonical): behind a load-balanced RPC, backends disagree on the head (and
+    # even on "finalized" -- Linkrra saw it step back 1,826 blocks between two calls), so a call by NUMBER can be answered for another
+    # block at that height. By hash, a backend without that exact block errors instead; then fetch the block again (up to 3 tries).
     def state_at(tag):
-        blk = rpc("eth_getBlockByNumber", [tag, False])
-        return int(rpc("eth_call", [{"to": usdc, "data": data}, blk["number"]]), 16), int(blk["number"], 16), int(blk["timestamp"], 16)
+        for _ in range(3):
+            blk = rpc("eth_getBlockByNumber", [tag, False])
+            st = rpc("eth_call", [{"to": usdc, "data": data}, {"blockHash": blk["hash"], "requireCanonical": True}], soft=True)
+            if st is not None:
+                return int(st, 16), int(blk["number"], 16), int(blk["timestamp"], 16)
+            time.sleep(1.0)
+        raise SystemExit(f"RPC could not answer authorizationState at a {tag} block by hash after 3 tries -- re-run (nothing was concluded)")
     st_f, n_f, t_f = state_at("finalized")
     st_h, n_h, t_h = state_at("latest")
     if st_f != 0 or st_h != 0:
