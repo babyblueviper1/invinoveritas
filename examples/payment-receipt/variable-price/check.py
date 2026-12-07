@@ -19,7 +19,7 @@ in the settlement tx; for the free call, USDC authorizationState(payer, nonce) =
 order (settlement block, log index), naming the first divergent receipt and whether the offset closes (local reorder) or
 persists (a settlement never credited, or a credit with no on-chain transfer).
 
-usage: python3 check.py [--rpc https://base-rpc.publicnode.com]
+usage: python3 check.py [--rpc https://base-rpc.publicnode.com] [--accept-safe | --accept-head-margin <seconds>]
 """
 import hashlib, json, sys, time, urllib.error, urllib.request
 from pathlib import Path
@@ -30,6 +30,10 @@ canon = lambda o: json.dumps(o, sort_keys=True, separators=(",", ":"), ensure_as
 sha = lambda b: "sha256:" + hashlib.sha256(b).hexdigest()
 RPC = sys.argv[sys.argv.index("--rpc") + 1] if "--rpc" in sys.argv else None
 ACCEPT_HEAD_S = int(sys.argv[sys.argv.index("--accept-head-margin") + 1]) if "--accept-head-margin" in sys.argv else None
+ACCEPT_SAFE = "--accept-safe" in sys.argv   # 12-07 (Linkrra): "safe" = the L2 batch is already posted on L1, ~1-2 min behind the head
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import bip340, eip3009   # standard library only, copied beside this script
+PUBLISHED_KEY = "6786e18a864893a900bd9858e650f67ccc3513f248fed374b591e2ff6922fbb7"   # keys/governance-pubkey.json, active since 2026-05-20
 AU = "0x98de503528ee59b575ef0c0a2576a82497bfc029a5685b209e9ec333479b10a5"  # AuthorizationUsed(address,bytes32)
 TR = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"  # Transfer(address,address,uint256)
 CHAINPOS = {}  # run -> (block, logIndex) of its settlement Transfer (--rpc); the chain order a third party can recompute
@@ -256,6 +260,29 @@ for _run in sorted(p.name for p in (H / "runs").iterdir() if (p / "verdict.json"
           _c.get("action_binding_args_hash") == "sha256:" + hashlib.sha256(json.dumps(_v["action_binding"]["args"], sort_keys=True,
           separators=(",", ":"), ensure_ascii=False).encode()).hexdigest())
     check(f"{_run}: verdict event id = sha256(NIP-01)", nip01(_v["proof_event"]) == _v["proof_event"]["id"])
+    # 12-07 (Linkrra): a CONSISTENT edit (args, args hash, event id and trace all changed, old signature kept) passed every hash check
+    # above. Only the signatures catch it, so both are verified here, offline: the verdict's BIP-340 signature under our published key,
+    # and the payer's EIP-3009 (EIP-712) signature, which must recover the payer the verdict bound.
+    _e = _v["proof_event"]
+    check(f"{_run}: verdict event BIP-340 signature under the published key", _e["pubkey"] == PUBLISHED_KEY
+          and bip340.verify(bytes.fromhex(_e["pubkey"]), bytes.fromhex(_e["id"]), bytes.fromhex(_e["sig"])), _e["pubkey"][:16] + "..")
+    check(f"{_run}: every key the signed content names is the published key",
+          all(k in (None, PUBLISHED_KEY) for k in (_c.get("key_id"), _c.get("verifier_pubkey"))))
+    _t = {x["step"]: x for x in json.loads((H / "runs" / _run / "trace.json").read_text())}
+    if "authorization_signed" in _t:
+        _a, _ba = _t["authorization_signed"]["authorization"], _v["action_binding"]["args"]
+        try:
+            _signer = eip3009.ecrecover(eip3009.transfer_with_authorization_digest(_a, int(_ba["chain"].split(":")[1]), _ba["token"]),
+                                        bytes.fromhex(_t["authorization_signed"]["signature"].lower().removeprefix("0x")))
+        except (ValueError, KeyError) as _err:
+            _signer = f"unrecoverable: {_err}"
+        check(f"{_run}: EIP-3009 signature recovers the bound payer (USDC EIP-712 domain, bound chain + token)",
+              _signer == _ba["from"].lower(), _signer)
+    _rf = H / "runs" / _run / "receipt.json"
+    if _rf.exists():
+        _re = json.loads(_rf.read_text())["response"]["event"]
+        check(f"{_run}: receipt event BIP-340 signature under the published key", _re["pubkey"] == PUBLISHED_KEY
+              and nip01(_re) == _re["id"] and bip340.verify(bytes.fromhex(_re["pubkey"]), bytes.fromhex(_re["id"]), bytes.fromhex(_re["sig"])))
 
 OPEN = []
 print("== 3-free-first-call")
@@ -300,25 +327,30 @@ if RPC:
         raise SystemExit(f"RPC never held the {tag} block it reported (3 x -32001 block not found: {last}) -- re-run (nothing was concluded)")
     st_f, n_f, t_f = state_at("finalized")
     st_h, n_h, t_h = state_at("latest")
-    if st_f != 0 or st_h != 0:
+    st_s, n_s, t_s = state_at("safe") if ACCEPT_SAFE else (None, None, None)
+    if st_f != 0 or st_h != 0 or st_s not in (None, 0):
         check("rpc authorizationState(payer, nonce) == 0", False, f"used on chain (finalized block {n_f}: {st_f}, head {n_h}: {st_h})")
     elif t_f >= vb:
         check("rpc authorizationState(payer, nonce) == 0 at a finalized block past validBefore: never used, final", True,
               f"block {n_f} time {t_f} >= validBefore {vb}")
+    elif ACCEPT_SAFE and t_s >= vb:
+        # Opt-in (--accept-safe): the "safe" block's batch is already on L1, so only an L1 reorg could undo it (Linkrra 12-07).
+        check(f"rpc authorizationState(payer, nonce) == 0 at the safe block (batch on L1), {t_s - vb} s past validBefore: never used at safe "
+              f"depth, NOT finalized (finalized lags the head by {t_h - t_f} s)", True, f"safe block {n_s} time {t_s}")
     elif ACCEPT_HEAD_S is not None and t_h >= vb + ACCEPT_HEAD_S:
         # Opt-in (--accept-head-margin S): a small authorization may not be worth hours of finality wait (Linkrra 12-07). Labelled as
         # what it is -- final at the head with a margin, NOT at a finalized block -- so a reader knows the reorg risk was accepted.
         check(f"rpc authorizationState(payer, nonce) == 0 at the head, {t_h - vb} s past validBefore (>= --accept-head-margin {ACCEPT_HEAD_S}): "
-              f"never used at head depth, NOT finalized (finalized block {n_f} lags the head by {n_h - n_f} blocks)", True,
+              f"never used at head depth, NOT finalized (finalized block {n_f} lags the head by {t_h - t_f} s)", True,
               f"head block {n_h} time {t_h}")
     else:
         OPEN.append("free-call authorization unused, not yet final")
         lag = n_h - n_f
         why = (f"head block {n_h} is past validBefore but finalized block {n_f} (time {t_f}) is not yet; finalized lags the head by "
-               f"{lag} blocks (~{lag * 2 / 3600:.1f} h at Base's 2 s blocks), so a re-run returns final only after that"
-               if t_h >= vb else f"still spendable for {vb - t_h} s, then final once finalized passes validBefore (now {lag} blocks behind the head)")
+               f"{t_h - t_f} s ({lag} blocks; measured from the two blocks' timestamps, no block time assumed), so a re-run returns final only after that"
+               if t_h >= vb else f"still spendable for {vb - t_h} s, then final once finalized passes validBefore (now {t_h - t_f} s behind the head)")
         print(f"  OPEN rpc authorizationState(payer, nonce) == 0 at finalized block {n_f} and head {n_h}, validBefore {vb}: {why}; "
-              f"not a final result (opt-in: --accept-head-margin <seconds> accepts a head-depth result, labelled as such)")
+              f"not a final result (opt-in: --accept-safe accepts the safe block, --accept-head-margin <seconds> a head-depth result; each labelled as such)")
 
 OPEN = globals().get("OPEN", [])
 print(("ALL PASS" + (f", {len(OPEN)} OPEN (re-run after validBefore)" if OPEN else "")) if ok else "SOME CHECKS FAILED")
