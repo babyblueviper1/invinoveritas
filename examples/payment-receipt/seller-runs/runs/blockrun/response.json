@@ -1,0 +1,12 @@
+{
+ "status": 200,
+ "content_type": "application/json",
+ "content_encoding": "gzip",
+ "body_sha256": "e1b54ecb403262e4fb7ad8423b7f368103b606638cde891f18d3d1d0e2dfcafa",
+ "request": {
+  "method": "POST",
+  "url": "https://blockrun.ai/api/v1/chat/completions",
+  "body_sha256": "1b3f46fb00e36f9a6f5d30527e02380e2510da5d846e0940330c6bbfe6a28f80"
+ },
+ "response_hash_rule": "sha256 over canonical JSON {status, content_type, content_encoding, body_sha256}; body_sha256 after Content-Encoding is undone"
+}

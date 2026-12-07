@@ -1,0 +1,32 @@
+{
+ "x402Version": 2,
+ "resource": {
+  "url": "https://api.bitrefill.com/x402/gift-cards/search?q=amazon&country=US",
+  "description": "Search 10,000+ gift card & voucher brands across 180+ countries by name and country. Pay in USDC via x402, no account.",
+  "mimeType": "application/json",
+  "serviceName": "Bitrefill",
+  "tags": [
+   "gift-cards",
+   "vouchers",
+   "search",
+   "usdc",
+   "base",
+   "solana"
+  ],
+  "iconUrl": "https://www.bitrefill.com/android-chrome-512x512.png"
+ },
+ "accepted": {
+  "scheme": "exact",
+  "network": "eip155:8453",
+  "amount": "2000",
+  "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+  "payTo": "0x480CD46E6faDe651a0437DeaddA53D5c8e7D846A",
+  "maxTimeoutSeconds": 300,
+  "extra": {
+   "name": "USD Coin",
+   "version": "2"
+  }
+ },
+ "terms_hash": "sha256:17fc713ae7ec844a484a7626357bf52078bf979ae824374a44483ba18cee6eee",
+ "terms_hash_rule": "sha256 over the accepted requirement as JSON with sorted keys and no whitespace"
+}

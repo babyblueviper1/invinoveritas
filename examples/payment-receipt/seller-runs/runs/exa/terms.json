@@ -1,0 +1,27 @@
+{
+ "x402Version": 2,
+ "resource": {
+  "url": "https://api.exa.ai/search",
+  "description": "Exa /search endpoint",
+  "mimeType": "application/json"
+ },
+ "accepted": {
+  "scheme": "exact",
+  "network": "eip155:8453",
+  "amount": "7000",
+  "payTo": "0x6d6E695b09861467c7d462f5AAF31cF3540B9192",
+  "maxTimeoutSeconds": 60,
+  "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+  "extra": {
+   "name": "USD Coin",
+   "version": "2",
+   "breakdown": {
+    "search": 0.006999999999999999
+   },
+   "totalUsd": 0.006999999999999999,
+   "acceptId": "legacy"
+  }
+ },
+ "terms_hash": "sha256:9b0ef0b6f177c8d47c5beb1f5b71e545e5abe07e9c62e1e56e68c24af30f172c",
+ "terms_hash_rule": "sha256 over the accepted requirement as JSON with sorted keys and no whitespace"
+}

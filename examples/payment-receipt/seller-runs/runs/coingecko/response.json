@@ -1,0 +1,12 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=utf-8",
+ "content_encoding": "gzip",
+ "body_sha256": "535b7c7dd172bc0632a4e96c8c8f87c75830c9671a04471bf07e054cef81a239",
+ "request": {
+  "method": "GET",
+  "url": "https://pro-api.coingecko.com/api/v3/x402/onchain/search/pools?query=weth&network=eth&include=base_token&page=1",
+  "body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+ },
+ "response_hash_rule": "sha256 over canonical JSON {status, content_type, content_encoding, body_sha256}; body_sha256 after Content-Encoding is undone"
+}

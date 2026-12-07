@@ -1,0 +1,32 @@
+# Five x402 sellers, one verdict-bound purchase each (2026-12-07)
+
+One minimum-price call to each of five live sellers listed in the Coinbase CDP x402 Bazaar, on Base. Each purchase was reviewed before anything was signed, paid with an EIP-3009 authorization whose nonce is the verdict's `decision_ref`, and closed by a signed receipt that ties the settlement to the bytes the seller returned.
+
+| seller | endpoint | price (USDC) | settlement tx |
+|---|---|---|---|
+| BlockRun | `POST blockrun.ai/api/v1/chat/completions` | 0.002 | `0x467b71290ac237832261544b660b354d3bbab697ae4a8c73d01273e0e8675e03` |
+| Exa | `POST api.exa.ai/search` | 0.007 | `0x67f051742282e27eff501e9fc1c4f9dff1ca20354f634807f2e5d6a48407d8c6` |
+| Telnyx | `POST x402.telnyx.com/v1/chat/completions/...` | 0.002 | `0x13d6adf60a31a1578e8e64cdffb92ee2340062f6cfad528ae30a19a6c312c790` |
+| CoinGecko | `GET pro-api.coingecko.com/api/v3/x402/onchain/search/pools` | 0.005 | `0xd0d7bb05c895d5a33230abf391e98b86b64a55f44f3997c164178a38f764673f` |
+| Bitrefill | `GET api.bitrefill.com/x402/gift-cards/search` | 0.002 | `0xa847a499666d4dcc0d46f3d53dfe416e072d8068d2f81de54dca8f956129912f` |
+
+All five settled, returned HTTP 200, and pass every check below. Payer: `0x161DbdD73D025E9aEdd4918a67c28e5bf9A87Fb9`.
+
+## Check it
+
+```
+python3 check_run.py runs/exa                                         # offline, standard library only
+python3 check_run.py runs/exa --rpc https://base-rpc.publicnode.com   # also reads the settlement on Base
+```
+
+It makes no call to us. Per run it recomputes the terms, request and output hashes; verifies the verdict's and receipt's BIP-340 signatures under our published key (`keys/governance-pubkey.json`); checks the authorization equals the signed args, carries the verdict's `decision_ref` as its nonce, and that its EIP-3009 signature recovers the bound payer; and, with `--rpc`, finds `Transfer(payer -> payTo, amount)` and `AuthorizationUsed(payer, decision_ref)` in the settlement tx.
+
+## Files per run (`runs/<seller>/`)
+
+`terms.json` (the seller's 402 requirement as served), `verdict.json` (the signed pre-payment review), `trace.json` (timestamped steps, including the signed authorization), `request.bin` (the exact request body; empty for GET), `response.json` + `delivered.bin` (status, headers that matter, and the delivered bytes after Content-Encoding), `receipt.json` (the signed receipt).
+
+## What this shows, and what it does not
+
+It shows that a payment happened, that it was the payment the verdict approved, which request priced it, and which bytes came back. It does not show the bytes were correct, and it does not make them attributable to the seller: today the receipt records what the buyer received. A seller signature over the response hash would close that second part. Recipient addresses were taken from the served 402 and matched against the Bazaar catalog's listing for each resource, a source off the seller's domain.
+
+Each seller's run is theirs to check. If you operate one of these endpoints and want receipts like this for your own buyers, the pilot is described at https://api.babyblueviper.com/llms.txt?src=seller_runs

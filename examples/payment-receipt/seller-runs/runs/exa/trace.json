@@ -1,0 +1,97 @@
+[
+ {
+  "step": "challenge",
+  "ts": 1796653969.725,
+  "ts_iso": "2026-12-07T14:32:49Z",
+  "resource": "https://api.exa.ai/search",
+  "pay_to": "0x6d6E695b09861467c7d462f5AAF31cF3540B9192",
+  "amount_atomic": 7000,
+  "x402_version": 2,
+  "terms_hash": "sha256:9b0ef0b6f177c8d47c5beb1f5b71e545e5abe07e9c62e1e56e68c24af30f172c",
+  "payer": "0x161DbdD73D025E9aEdd4918a67c28e5bf9A87Fb9",
+  "payer_usdc_atomic": 1765745
+ },
+ {
+  "step": "proposal",
+  "ts": 1796653969.725,
+  "ts_iso": "2026-12-07T14:32:49Z",
+  "action": {
+   "tool": "x402_exact_eip3009_purchase",
+   "agent_id": "invinoveritas_treasury_x402_buyer",
+   "args": {
+    "chain": "eip155:8453",
+    "token": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+    "from": "0x161DbdD73D025E9aEdd4918a67c28e5bf9A87Fb9",
+    "to": "0x6d6E695b09861467c7d462f5AAF31cF3540B9192",
+    "amount_atomic": "7000",
+    "valid_after": "0",
+    "valid_before": "1796654029",
+    "nonce_rule": "eip3009_nonce = this verdict's decision_ref",
+    "resource_url": "https://api.exa.ai/search",
+    "terms_hash": "sha256:9b0ef0b6f177c8d47c5beb1f5b71e545e5abe07e9c62e1e56e68c24af30f172c",
+    "request_hash": "sha256:7b80a064c369219145283cf4f8115ba43187bbb7758c138b30f9b367ba4f1539",
+    "request_hash_rule": "sha256 over canonical JSON {method, url, body_sha256}"
+   }
+  }
+ },
+ {
+  "step": "verdict",
+  "ts": 1796653994.508,
+  "ts_iso": "2026-12-07T14:33:14Z",
+  "verdict": "approve_with_concerns",
+  "event_id": "9f9d8d26c679c0aecd66bf80883a940d240c1721bd0eb8be137a203130752092",
+  "decision_ref": "sha256:7248bcbfa925f962e331d84024f3fb2b35b8875f544b0bf45670ce876e42daa3",
+  "args_hash": "sha256:94290eb1d1fd461faceb82dfcf0a99cb80cfcf65e79f21eca6cae492cb70b81e",
+  "summary": "The authorization is narrowly scoped to 7,000 Base-USDC atomic units, the independently cited recipient matches the stated seller, and the spend is within the 0.01 USD cap and well below the stated balance. However, the authorization itself is not bound to delivery of the specific POST request, and "
+ },
+ {
+  "step": "authorization_signed",
+  "ts": 1796653994.56,
+  "ts_iso": "2026-12-07T14:33:14Z",
+  "authorization": {
+   "from": "0x161DbdD73D025E9aEdd4918a67c28e5bf9A87Fb9",
+   "to": "0x6d6E695b09861467c7d462f5AAF31cF3540B9192",
+   "value": "7000",
+   "validAfter": "0",
+   "validBefore": "1796654029",
+   "nonce": "0x7248bcbfa925f962e331d84024f3fb2b35b8875f544b0bf45670ce876e42daa3"
+  },
+  "signature": "0x9971edb8c1980692d12a5306226bc8c686c36fe260dac7c6c48c2ca36d7ae289206230cde7b62fcbce51ee04607c6306a519451eef493c0fe3a986234f870ed61b"
+ },
+ {
+  "step": "delivered",
+  "ts": 1796653996.447,
+  "ts_iso": "2026-12-07T14:33:16Z",
+  "http_status": 200,
+  "bytes": 745,
+  "output_hash": "sha256:5a0096be39a7e842e791f3ba031901c9121992b0734f2a19ae19942011e4dced",
+  "content_type": "application/json; charset=utf-8",
+  "settlement": {
+   "success": true,
+   "transaction": "0x67f051742282e27eff501e9fc1c4f9dff1ca20354f634807f2e5d6a48407d8c6",
+   "network": "eip155:8453",
+   "payer": "0x161DbdD73D025E9aEdd4918a67c28e5bf9A87Fb9"
+  },
+  "body_preview": "{\"requestId\":\"96609f7f058911f42a4fd59d5e0313cf\",\"resolvedSearchType\":\"\",\"results\":[{\"id\":\"https://docs.x402.org/extensions/offer-receipt\",\"title\":\"Signed Offers & Receipts\",\"url\":\"https://docs.x402.or"
+ },
+ {
+  "step": "tx_confirmed",
+  "ts": 1796653999.557,
+  "ts_iso": "2026-12-07T14:33:19Z",
+  "tx": "0x67f051742282e27eff501e9fc1c4f9dff1ca20354f634807f2e5d6a48407d8c6",
+  "status": "0x1",
+  "block": 67318100
+ },
+ {
+  "step": "receipt",
+  "ts": 1796654002.916,
+  "ts_iso": "2026-12-07T14:33:22Z",
+  "http": 200,
+  "job_state": "paid_output_recorded",
+  "settlement_status": "valid",
+  "amount_matches": true,
+  "payee_matches": true,
+  "denial_codes": [],
+  "event_id": "8bc916711624fea63daa93972d520d8351c956ac4e009b64e6a1cc9bce454ae9"
+ }
+]

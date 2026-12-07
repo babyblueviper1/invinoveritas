@@ -1,0 +1,12 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=utf-8",
+ "content_encoding": "gzip",
+ "body_sha256": "d722680e81beb4aa12f4f43229112a42ca7fc07ac3a5d98b6e534a555e5acfe5",
+ "request": {
+  "method": "GET",
+  "url": "https://api.bitrefill.com/x402/gift-cards/search?q=amazon&country=US",
+  "body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+ },
+ "response_hash_rule": "sha256 over canonical JSON {status, content_type, content_encoding, body_sha256}; body_sha256 after Content-Encoding is undone"
+}

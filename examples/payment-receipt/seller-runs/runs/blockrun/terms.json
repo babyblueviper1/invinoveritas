@@ -1,0 +1,18 @@
+{
+ "x402Version": 2,
+ "resource": null,
+ "accepted": {
+  "scheme": "exact",
+  "network": "eip155:8453",
+  "amount": "2000",
+  "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+  "payTo": "0xe9030014F5DAe217d0A152f02A043567b16c1aBf",
+  "maxTimeoutSeconds": 300,
+  "extra": {
+   "name": "USD Coin",
+   "version": "2"
+  }
+ },
+ "terms_hash": "sha256:370aea2ddeb9cfe8ef787d79a50ac186b12285590db8972550a92eef3747b0f6",
+ "terms_hash_rule": "sha256 over the accepted requirement as JSON with sorted keys and no whitespace"
+}

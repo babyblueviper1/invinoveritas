@@ -1,0 +1,31 @@
+{
+ "x402Version": 2,
+ "resource": {
+  "url": "https://x402.telnyx.com/v1/chat/completions/_t/deepseek-v4.1-flash",
+  "description": "Chat completions via Telnyx Inference (deepseek-ai/DeepSeek-V4.1-Flash-1017). OpenAI-compatible. Up to $0.013389 USDC per call, quoted to your request (input + max_tokens at list rates, no markup).",
+  "mimeType": "application/json",
+  "serviceName": "DeepSeek V4.1 Flash chat",
+  "tags": [
+   "ai",
+   "llm",
+   "chat-completions",
+   "openai-compatible",
+   "telnyx"
+  ],
+  "iconUrl": "https://x402.telnyx.com/favicon.ico"
+ },
+ "accepted": {
+  "scheme": "exact",
+  "network": "eip155:8453",
+  "amount": "2000",
+  "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+  "payTo": "0x19a78B27a28eD93C3c914878bde7f2f843AfAEa8",
+  "maxTimeoutSeconds": 300,
+  "extra": {
+   "name": "USD Coin",
+   "version": "2"
+  }
+ },
+ "terms_hash": "sha256:16aaee1d87bda377c5d805a090176e53c306dbf67079ebf80b281d8aad3d2a82",
+ "terms_hash_rule": "sha256 over the accepted requirement as JSON with sorted keys and no whitespace"
+}

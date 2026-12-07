@@ -1,0 +1,22 @@
+{
+ "x402Version": 2,
+ "resource": {
+  "url": "https://pro-api.coingecko.com/api/v3/x402/onchain/search/pools",
+  "description": "Search onchain DEX pools and token, by contract address, name, or token symbol.",
+  "mimeType": "application/json"
+ },
+ "accepted": {
+  "scheme": "exact",
+  "network": "eip155:8453",
+  "amount": "5000",
+  "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+  "payTo": "0x110cdBba7FE6434Ec4CE3464CC523942ad6Fb784",
+  "maxTimeoutSeconds": 60,
+  "extra": {
+   "name": "USD Coin",
+   "version": "2"
+  }
+ },
+ "terms_hash": "sha256:c072126a9909ce47537d8091fbcc3614a82891b62b1557611999ffa9f3e5d56c",
+ "terms_hash_rule": "sha256 over the accepted requirement as JSON with sorted keys and no whitespace"
+}

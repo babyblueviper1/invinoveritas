@@ -1,0 +1,98 @@
+[
+ {
+  "step": "challenge",
+  "ts": 1796654052.603,
+  "ts_iso": "2026-12-07T14:34:12Z",
+  "resource": "https://pro-api.coingecko.com/api/v3/x402/onchain/search/pools?query=weth&network=eth&include=base_token&page=1",
+  "pay_to": "0x110cdBba7FE6434Ec4CE3464CC523942ad6Fb784",
+  "amount_atomic": 5000,
+  "x402_version": 2,
+  "terms_hash": "sha256:c072126a9909ce47537d8091fbcc3614a82891b62b1557611999ffa9f3e5d56c",
+  "payer": "0x161DbdD73D025E9aEdd4918a67c28e5bf9A87Fb9",
+  "payer_usdc_atomic": 1756745
+ },
+ {
+  "step": "proposal",
+  "ts": 1796654052.603,
+  "ts_iso": "2026-12-07T14:34:12Z",
+  "action": {
+   "tool": "x402_exact_eip3009_purchase",
+   "agent_id": "invinoveritas_treasury_x402_buyer",
+   "args": {
+    "chain": "eip155:8453",
+    "token": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+    "from": "0x161DbdD73D025E9aEdd4918a67c28e5bf9A87Fb9",
+    "to": "0x110cdBba7FE6434Ec4CE3464CC523942ad6Fb784",
+    "amount_atomic": "5000",
+    "valid_after": "0",
+    "valid_before": "1796654112",
+    "nonce_rule": "eip3009_nonce = this verdict's decision_ref",
+    "resource_url": "https://pro-api.coingecko.com/api/v3/x402/onchain/search/pools?query=weth&network=eth&include=base_token&page=1",
+    "terms_hash": "sha256:c072126a9909ce47537d8091fbcc3614a82891b62b1557611999ffa9f3e5d56c",
+    "request_hash": "sha256:10e2be47947cdf11acfe21f9c46f9f38fbc7ddd638c57ff27db2ed2d82dfceb4",
+    "request_hash_rule": "sha256 over canonical JSON {method, url, body_sha256}"
+   }
+  }
+ },
+ {
+  "step": "verdict",
+  "ts": 1796654088.165,
+  "ts_iso": "2026-12-07T14:34:48Z",
+  "verdict": "approve_with_concerns",
+  "event_id": "52ad419a9e6aa1432c1bcd9fd88ebea4cb731e72aa3d27138c6159f12270670e",
+  "decision_ref": "sha256:9a9acaa86671ba80cdf236e83ee9c15f22af3a1480e95d6cb2881a77cb4cf801",
+  "args_hash": "sha256:adef471b99d23d2ca50344c1e09d21094d2d371f591c11baaa4c550ef120d31c",
+  "summary": "The authorization is tightly bounded to 0.005 USDC, a specific Base-USDC recipient, and a one-time EIP-3009 nonce; it is within both the 0.01 USD cap and the stated balance. However, the authorization lifetime and executor timeout do not honor the seller's 60-second maximum timeout, leaving a signed"
+ },
+ {
+  "step": "authorization_signed",
+  "ts": 1796654088.229,
+  "ts_iso": "2026-12-07T14:34:48Z",
+  "authorization": {
+   "from": "0x161DbdD73D025E9aEdd4918a67c28e5bf9A87Fb9",
+   "to": "0x110cdBba7FE6434Ec4CE3464CC523942ad6Fb784",
+   "value": "5000",
+   "validAfter": "0",
+   "validBefore": "1796654112",
+   "nonce": "0x9a9acaa86671ba80cdf236e83ee9c15f22af3a1480e95d6cb2881a77cb4cf801"
+  },
+  "signature": "0x972ab4349777f20c3f95054c12667dc09e6fd61c3c2c2ed29f034e6d9a5003203c6bbc49eb42f5121e7da6c8b1ecde3d02a45d56a9aceb698eded34dc70a7b561c"
+ },
+ {
+  "step": "delivered",
+  "ts": 1796654089.887,
+  "ts_iso": "2026-12-07T14:34:49Z",
+  "http_status": 200,
+  "bytes": 33927,
+  "output_hash": "sha256:db9fc7c041309083b226968b2100717670a645b87ab38556eb7e6cdb9e4a5df7",
+  "content_type": "application/json; charset=utf-8",
+  "settlement": {
+   "success": true,
+   "transaction": "0xd0d7bb05c895d5a33230abf391e98b86b64a55f44f3997c164178a38f764673f",
+   "network": "eip155:8453",
+   "payer": "0x161DbdD73D025E9aEdd4918a67c28e5bf9A87Fb9",
+   "errorReason": null
+  },
+  "body_preview": "{\"data\":[{\"id\":\"eth_0x88e6a0c2ddd26feeb64f039a2c41296fcb3f5640\",\"type\":\"pool\",\"attributes\":{\"base_token_price_usd\":\"1444.14\",\"base_token_price_native_currency\":\"1.0\",\"quote_token_price_usd\":\"1.0030946"
+ },
+ {
+  "step": "tx_confirmed",
+  "ts": 1796654093.019,
+  "ts_iso": "2026-12-07T14:34:53Z",
+  "tx": "0xd0d7bb05c895d5a33230abf391e98b86b64a55f44f3997c164178a38f764673f",
+  "status": "0x1",
+  "block": 67318571
+ },
+ {
+  "step": "receipt",
+  "ts": 1796654096.373,
+  "ts_iso": "2026-12-07T14:34:56Z",
+  "http": 200,
+  "job_state": "paid_output_recorded",
+  "settlement_status": "valid",
+  "amount_matches": true,
+  "payee_matches": true,
+  "denial_codes": [],
+  "event_id": "aa59b0c0a01348f3f333980ae22ed6ee06a3e0a49005237168bcce6d320f1859"
+ }
+]

@@ -1,0 +1,1 @@
+{"model": "deepseek-ai/DeepSeek-V4.1-Flash-1017", "messages": [{"role": "user", "content": "Reply with exactly: receipt check"}], "max_tokens": 16}

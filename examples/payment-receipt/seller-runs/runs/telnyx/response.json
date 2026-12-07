@@ -1,0 +1,12 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=utf-8",
+ "content_encoding": "gzip",
+ "body_sha256": "801d142ef2aa782dc854041634203a394af80fad51cabdf1a9bb0b38f066bec1",
+ "request": {
+  "method": "POST",
+  "url": "https://x402.telnyx.com/v1/chat/completions/_t/deepseek-v4.1-flash",
+  "body_sha256": "1f058ad8c7de0fffe9f1b4e5fe11e4fdccb45414def280b06c0e29c649cbd3c6"
+ },
+ "response_hash_rule": "sha256 over canonical JSON {status, content_type, content_encoding, body_sha256}; body_sha256 after Content-Encoding is undone"
+}

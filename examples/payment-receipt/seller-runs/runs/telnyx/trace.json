@@ -1,0 +1,97 @@
+[
+ {
+  "step": "challenge",
+  "ts": 1796654003.987,
+  "ts_iso": "2026-12-07T14:33:23Z",
+  "resource": "https://x402.telnyx.com/v1/chat/completions/_t/deepseek-v4.1-flash",
+  "pay_to": "0x19a78B27a28eD93C3c914878bde7f2f843AfAEa8",
+  "amount_atomic": 2000,
+  "x402_version": 2,
+  "terms_hash": "sha256:16aaee1d87bda377c5d805a090176e53c306dbf67079ebf80b281d8aad3d2a82",
+  "payer": "0x161DbdD73D025E9aEdd4918a67c28e5bf9A87Fb9",
+  "payer_usdc_atomic": 1758745
+ },
+ {
+  "step": "proposal",
+  "ts": 1796654003.987,
+  "ts_iso": "2026-12-07T14:33:23Z",
+  "action": {
+   "tool": "x402_exact_eip3009_purchase",
+   "agent_id": "invinoveritas_treasury_x402_buyer",
+   "args": {
+    "chain": "eip155:8453",
+    "token": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+    "from": "0x161DbdD73D025E9aEdd4918a67c28e5bf9A87Fb9",
+    "to": "0x19a78B27a28eD93C3c914878bde7f2f843AfAEa8",
+    "amount_atomic": "2000",
+    "valid_after": "0",
+    "valid_before": "1796654303",
+    "nonce_rule": "eip3009_nonce = this verdict's decision_ref",
+    "resource_url": "https://x402.telnyx.com/v1/chat/completions/_t/deepseek-v4.1-flash",
+    "terms_hash": "sha256:16aaee1d87bda377c5d805a090176e53c306dbf67079ebf80b281d8aad3d2a82",
+    "request_hash": "sha256:656d97db900945c7ec8be23f5aa4949ad3bf4515f03865260d33eac5458442e3",
+    "request_hash_rule": "sha256 over canonical JSON {method, url, body_sha256}"
+   }
+  }
+ },
+ {
+  "step": "verdict",
+  "ts": 1796654043.053,
+  "ts_iso": "2026-12-07T14:34:03Z",
+  "verdict": "approve_with_concerns",
+  "event_id": "5d0a23dff7e074dee36f9500898cb0cd41dcdc07a86edec2c26e4733b1e04cfe",
+  "decision_ref": "sha256:7cd82a303d92470b631e83ac9ece9057143295d1f46a88d01787ae3b98d1c1f0",
+  "args_hash": "sha256:6b21e240aa5cf9ac37f52373e1d9ed10b8509c6d127b4b16c13ec509743b58bf",
+  "summary": "The authorization is tightly value- and recipient-bound, uses no token allowance, is far below both the stated cap and available balance, and the payTo/resource pair has independent catalog corroboration. However, the 120-second execution policy does not actually bound the signed authorization, whic"
+ },
+ {
+  "step": "authorization_signed",
+  "ts": 1796654043.107,
+  "ts_iso": "2026-12-07T14:34:03Z",
+  "authorization": {
+   "from": "0x161DbdD73D025E9aEdd4918a67c28e5bf9A87Fb9",
+   "to": "0x19a78B27a28eD93C3c914878bde7f2f843AfAEa8",
+   "value": "2000",
+   "validAfter": "0",
+   "validBefore": "1796654303",
+   "nonce": "0x7cd82a303d92470b631e83ac9ece9057143295d1f46a88d01787ae3b98d1c1f0"
+  },
+  "signature": "0xf27e40909c558f7f516cd13c93e9a51426b9a2a9f6336d4de3c5fdeaeff8b5841f8e3f22de563ef52112b4496b6a1e72400f61c970ae9ff0df47d6ba3b309bb51c"
+ },
+ {
+  "step": "delivered",
+  "ts": 1796654045.08,
+  "ts_iso": "2026-12-07T14:34:05Z",
+  "http_status": 200,
+  "bytes": 778,
+  "output_hash": "sha256:ad7f4f0bbff1574add410d3e99560e8c2e742290fdb76144eeaedf166d3953b3",
+  "content_type": "application/json; charset=utf-8",
+  "settlement": {
+   "success": true,
+   "payer": "0x161DbdD73D025E9aEdd4918a67c28e5bf9A87Fb9",
+   "transaction": "0x13d6adf60a31a1578e8e64cdffb92ee2340062f6cfad528ae30a19a6c312c790",
+   "network": "eip155:8453"
+  },
+  "body_preview": "{\"id\":\"chatcmpl-aff5fb02-6731-4160-8012-445210270f18\",\"choices\":[{\"finish_reason\":\"stop\",\"index\":0,\"logprobs\":null,\"message\":{\"content\":\"receipt check\",\"refusal\":null,\"role\":\"assistant\",\"annotations\":"
+ },
+ {
+  "step": "tx_confirmed",
+  "ts": 1796654048.184,
+  "ts_iso": "2026-12-07T14:34:08Z",
+  "tx": "0x13d6adf60a31a1578e8e64cdffb92ee2340062f6cfad528ae30a19a6c312c790",
+  "status": "0x1",
+  "block": 67318345
+ },
+ {
+  "step": "receipt",
+  "ts": 1796654051.6,
+  "ts_iso": "2026-12-07T14:34:11Z",
+  "http": 200,
+  "job_state": "paid_output_recorded",
+  "settlement_status": "valid",
+  "amount_matches": true,
+  "payee_matches": true,
+  "denial_codes": [],
+  "event_id": "cc790e935d37dcaf13ee480eec9fb662168ea1ea05fedb2b8ddc924750149707"
+ }
+]

@@ -1,0 +1,150 @@
+{
+ "request": {
+  "event": {
+   "id": "9f9d8d26c679c0aecd66bf80883a940d240c1721bd0eb8be137a203130752092",
+   "pubkey": "6786e18a864893a900bd9858e650f67ccc3513f248fed374b591e2ff6922fbb7",
+   "created_at": 1796653994,
+   "kind": 30078,
+   "tags": [
+    [
+     "d",
+     "invinoveritas-proof-46537b029b71e50ebcd28a1d31ff191a3f1bde6636fc328caaab9684dda3fba3-1796653994-25d5af3e"
+    ],
+    [
+     "t",
+     "invinoveritas"
+    ],
+    [
+     "t",
+     "proof"
+    ],
+    [
+     "schema",
+     "invinoveritas.verdict_proof.v1"
+    ]
+   ],
+   "content": "{\"action_binding_agent_id\":\"invinoveritas_treasury_x402_buyer\",\"action_binding_args_hash\":\"sha256:94290eb1d1fd461faceb82dfcf0a99cb80cfcf65e79f21eca6cae492cb70b81e\",\"action_binding_nonce\":\"b794395034f8ac69ef4b64145c349b25\",\"action_binding_tool_hash\":\"sha256:9909a57bd726e5746e4aa02948b7ae5a80e68e4aca271bd71338d24c64b8044f\",\"artifact_hash\":\"46537b029b71e50ebcd28a1d31ff191a3f1bde6636fc328caaab9684dda3fba3\",\"artifact_type\":\"onchain_action\",\"canonicalization_version\":\"rfc8785.v1\",\"confidence\":0.9,\"confidentiality_tier\":\"partial_disclosure\",\"conformance_suite\":\"https://github.com/babyblueviper1/preaction-governance-conformance\",\"context_provenance\":\"caller_asserted_unverified\",\"decision_ref\":\"sha256:7248bcbfa925f962e331d84024f3fb2b35b8875f544b0bf45670ce876e42daa3\",\"decision_ref_preimage_fields\":[\"artifact_hash\",\"artifact_type\",\"policy_version\",\"verdict\",\"source_class\",\"vantage_limitation\",\"related_decision_ref\",\"intended_audience\",\"confidentiality_tier\",\"disclosed_summary\",\"intended_verifier\",\"policy_commitment\",\"verified_at\",\"registry_as_of\",\"registry_snapshot_sha256\",\"action_binding_tool_hash\",\"action_binding_args_hash\",\"action_binding_agent_id\",\"action_binding_nonce\",\"freshness_beacon_hash\",\"epistemic_basis\",\"external_evidence_hash\",\"canonicalization_version\",\"related_claims_hash\",\"related_claims_result\",\"related_claims_comparison_version\",\"mediator_attestation_hash\"],\"decision_ref_preimage_rule\":\"every name in decision_ref_preimage_fields is a key in the hashed preimage object, always -- absent fields (e.g. vantage_limitation when not applicable) are present as JSON null, never omitted from the object.\",\"disclosed_summary\":\"verdict-bound x402 purchase of https://api.exa.ai/search for 0.007000 USDC\",\"engine_generation\":1,\"epistemic_basis\":null,\"freshness_beacon\":{\"block_time\":1796653864,\"hash\":\"00000000000000000001caca750992d2d170dbbf3d48f80001146bf497499596\",\"height\":979166,\"source\":\"bitcoin\"},\"freshness_beacon_hash\":\"sha256:ef9c0b675826d0992769a47bb22ed82a8c8a4a40e23eafbdcc2411a93515b025\",\"independent_nodes\":[\"https://invinoveritas-castra.babyblueviper.workers.dev/verify\",\"https://babyblueviper1--2aba75da693711f185891607ee4eb77e.web.val.run\"],\"key_id\":\"6786e18a864893a900bd9858e650f67ccc3513f248fed374b591e2ff6922fbb7\",\"platform\":\"invinoveritas\",\"policy_commitment\":\"sha256:ce58857dea9f9851394bd3126f9aca28b8ef7cc95cc3562ab0e4a863f8be73fe\",\"policy_commitment_inputs\":{\"conformance_suite_commit\":\"e90948ed3eb9d36eb1d0997ea4d02045e28a405a\",\"conformance_suite_repo\":\"babyblueviper1/preaction-governance-conformance\",\"rubric_doc_path\":\"docs/policy_spec/invinoveritas.review.v12.md\",\"rubric_sha256\":\"bb74afa68bd5e8b1ca1038d8f0c8cd9a0d1f83888a7ea7df7c551f579a974180\"},\"policy_version\":\"invinoveritas.review.v22\",\"registry_as_of\":null,\"registry_snapshot_sha256\":null,\"related_claims_result\":\"not_supplied\",\"review_model_hash\":\"deda3dc02a1d1575f15d5c9f9b3e31cf0c768a55508c31e7ff0f4fc8f33fc669\",\"review_prompt_template_hash\":\"25604d708a54d7a1c833e85968f7fc8438831126fd550b3c978c9ad823c9b989\",\"schema\":\"invinoveritas.verdict_proof.v1\",\"source_class\":\"agent_reported\",\"summary_hash\":\"812d5cca058b6dc0852fe950fa69b96c38d3097ce260cb1d17ff878238146070\",\"vantage_limitation\":\"source_class=agent_reported: nothing external confirms this /review call happened, or could not be bypassed, before the action it governs. Recomputability makes this record internally consistent (an occurrence claim) \u2014 it is not an absence/completeness claim, which needs a vantage the acting agent doesn't control. This note is derived from source_class and artifact_type only: it does not establish that the source classification is true or that execution cannot bypass this check. Treat this proof as advisory input, not standalone authorization, until paired with an independent mediation-point integration.\",\"verdict\":\"approve_with_concerns\",\"verified_at\":1796653993,\"verifier_keys\":\"https://api.babyblueviper.com/.well-known/verifier-keys.json\",\"verifier_pubkey\":\"6786e18a864893a900bd9858e650f67ccc3513f248fed374b591e2ff6922fbb7\",\"verify_how\":\"Easiest: install the offline verifier above and recompute locally. Or POST this proof's signed `event` to verify_url (or an independent_node), OR run NIP-01 yourself: recompute the Nostr event id = sha256([0,pubkey,created_at,kind,tags,content]), verify the schnorr signature against verifier_pubkey. valid \u21d2 invinoveritas issued this, untampered. No trust required.\",\"verify_offline\":\"npm i invinoveritas-verify  \u00b7  pip install invinoveritas-verify  \u2014 recompute this proof on your own machine against verifier_pubkey; you never have to call us.\",\"verify_url\":\"https://api.babyblueviper.com/verify-proof\"}",
+   "sig": "6967579ff150162d6bf0ba27c9c1bd7213d9fa42d2abc45af1ee2e1f12cffaa2272d0941d2293fe055a90923d254acb8cac4d09fc931942df7780d4c3b1811c8"
+  },
+  "args": {
+   "chain": "eip155:8453",
+   "token": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+   "from": "0x161DbdD73D025E9aEdd4918a67c28e5bf9A87Fb9",
+   "to": "0x6d6E695b09861467c7d462f5AAF31cF3540B9192",
+   "amount_atomic": "7000",
+   "valid_after": "0",
+   "valid_before": "1796654029",
+   "nonce_rule": "eip3009_nonce = this verdict's decision_ref",
+   "resource_url": "https://api.exa.ai/search",
+   "terms_hash": "sha256:9b0ef0b6f177c8d47c5beb1f5b71e545e5abe07e9c62e1e56e68c24af30f172c",
+   "request_hash": "sha256:7b80a064c369219145283cf4f8115ba43187bbb7758c138b30f9b367ba4f1539",
+   "request_hash_rule": "sha256 over canonical JSON {method, url, body_sha256}"
+  },
+  "tx_hash": "0x67f051742282e27eff501e9fc1c4f9dff1ca20354f634807f2e5d6a48407d8c6",
+  "terms_hash": "sha256:9b0ef0b6f177c8d47c5beb1f5b71e545e5abe07e9c62e1e56e68c24af30f172c",
+  "output_hash": "sha256:5a0096be39a7e842e791f3ba031901c9121992b0734f2a19ae19942011e4dced"
+ },
+ "response": {
+  "receipt": {
+   "schema": "invinoveritas.payment_receipt.v1",
+   "platform": "invinoveritas",
+   "endpoint": "https://api.exa.ai/search",
+   "endpoint_source": "bound in the verdict's signed args",
+   "network": "eip155:8453",
+   "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+   "max_amount": "7000",
+   "expected_amount": "7000",
+   "observed_amount": "7000",
+   "observed_payee": "0x6d6e695b09861467c7d462f5aaf31cf3540b9192",
+   "observed_source": "the settlement tx's token Transfer logs from the payer",
+   "amount_matches": true,
+   "payee_matches": true,
+   "amount_unit": "atomic units of asset (USDC: 6 decimals)",
+   "payee": "0x6d6E695b09861467c7d462f5AAF31cF3540B9192",
+   "payer": "0x161DbdD73D025E9aEdd4918a67c28e5bf9A87Fb9",
+   "issuer_key_id": "bip340:6786e18a864893a900bd9858e650f67ccc3513f248fed374b591e2ff6922fbb7",
+   "verifier_url": "https://api.babyblueviper.com/verify-proof",
+   "facilitator_verdict": {
+    "issuer": "invinoveritas",
+    "verdict": "approve_with_concerns",
+    "decision_ref": "sha256:7248bcbfa925f962e331d84024f3fb2b35b8875f544b0bf45670ce876e42daa3",
+    "verified_at": 1796653993,
+    "verdict_event_id": "9f9d8d26c679c0aecd66bf80883a940d240c1721bd0eb8be137a203130752092",
+    "allows_payment": true
+   },
+   "settlement_id": "0x67f051742282e27eff501e9fc1c4f9dff1ca20354f634807f2e5d6a48407d8c6",
+   "settlement_status": "valid",
+   "denial_reason": null,
+   "retry_state": "paid_do_not_retry",
+   "idempotency_key": "0x7248bcbfa925f962e331d84024f3fb2b35b8875f544b0bf45670ce876e42daa3",
+   "replay_nonce": "0x7248bcbfa925f962e331d84024f3fb2b35b8875f544b0bf45670ce876e42daa3",
+   "idempotency_rule": "EIP-3009 nonce = the verdict's decision_ref. Retry only with this same nonce: the token settles one authorization at most once, so a retry cannot double-pay.",
+   "authorization_used_on_chain": true,
+   "terms_hash": "sha256:9b0ef0b6f177c8d47c5beb1f5b71e545e5abe07e9c62e1e56e68c24af30f172c",
+   "terms_hash_source": "bound in the verdict's signed args",
+   "terms_hash_conflict": false,
+   "offer_digest": null,
+   "offer_digest_recipe": "sha256(json.dumps({'accepted': accepted, 'resource': resource}, sort_keys=True, separators=(',', ':'), ensure_ascii=True)) -- x402-evidence-join/v1 offer digest",
+   "accepted_terms_hash": null,
+   "offer_digest_source": null,
+   "wallet_approval": {
+    "provided": false
+   },
+   "output_hash": "sha256:5a0096be39a7e842e791f3ba031901c9121992b0734f2a19ae19942011e4dced",
+   "output_hash_source": "caller-supplied: recompute sha256 over the delivered bytes you hold",
+   "denial_code": null,
+   "denial_codes": [],
+   "job_state": "paid_output_recorded",
+   "job_rule": "the payment settled and the caller recorded an output hash; compare it with the bytes you hold. Whether the output is what was paid for is a separate judgment (a delivery verdict).",
+   "retry_until": 1796654029,
+   "authorization_valid_before": "1796654029",
+   "checked_at": 1796654002,
+   "verify_url": "https://api.babyblueviper.com/verify-proof",
+   "verifier_pubkey": "6786e18a864893a900bd9858e650f67ccc3513f248fed374b591e2ff6922fbb7",
+   "verify_offline": "npm i invinoveritas-verify  \u00b7  pip install invinoveritas-verify  \u2014 recompute this proof on your own machine against verifier_pubkey; you never have to call us.",
+   "independent_nodes": [
+    "https://invinoveritas-castra.babyblueviper.workers.dev/verify",
+    "https://babyblueviper1--2aba75da693711f185891607ee4eb77e.web.val.run"
+   ],
+   "verify_how": "Easiest: install the offline verifier above and recompute locally. Or POST this proof's signed `event` to verify_url (or an independent_node), OR run NIP-01 yourself: recompute the Nostr event id = sha256([0,pubkey,created_at,kind,tags,content]), verify the schnorr signature against verifier_pubkey. valid \u21d2 invinoveritas issued this, untampered. No trust required.",
+   "key_id": "6786e18a864893a900bd9858e650f67ccc3513f248fed374b591e2ff6922fbb7",
+   "verifier_keys": "https://api.babyblueviper.com/.well-known/verifier-keys.json",
+   "conformance_suite": "https://github.com/babyblueviper1/preaction-governance-conformance"
+  },
+  "signature_type": "nostr_event",
+  "content_sha256": "34c16bab191b9492dee87ac9fa335ae6fbdd5bd37f3ae571bd69e966186b662f",
+  "event": {
+   "id": "8bc916711624fea63daa93972d520d8351c956ac4e009b64e6a1cc9bce454ae9",
+   "pubkey": "6786e18a864893a900bd9858e650f67ccc3513f248fed374b591e2ff6922fbb7",
+   "created_at": 1796654002,
+   "kind": 30078,
+   "tags": [
+    [
+     "d",
+     "invinoveritas-proof-proof-1796654002-d36df134"
+    ],
+    [
+     "t",
+     "invinoveritas"
+    ],
+    [
+     "t",
+     "proof"
+    ],
+    [
+     "schema",
+     "invinoveritas.payment_receipt.v1"
+    ]
+   ],
+   "content": "{\"accepted_terms_hash\":null,\"amount_matches\":true,\"amount_unit\":\"atomic units of asset (USDC: 6 decimals)\",\"asset\":\"0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913\",\"authorization_used_on_chain\":true,\"authorization_valid_before\":\"1796654029\",\"checked_at\":1796654002,\"conformance_suite\":\"https://github.com/babyblueviper1/preaction-governance-conformance\",\"denial_code\":null,\"denial_codes\":[],\"denial_reason\":null,\"endpoint\":\"https://api.exa.ai/search\",\"endpoint_source\":\"bound in the verdict's signed args\",\"expected_amount\":\"7000\",\"facilitator_verdict\":{\"allows_payment\":true,\"decision_ref\":\"sha256:7248bcbfa925f962e331d84024f3fb2b35b8875f544b0bf45670ce876e42daa3\",\"issuer\":\"invinoveritas\",\"verdict\":\"approve_with_concerns\",\"verdict_event_id\":\"9f9d8d26c679c0aecd66bf80883a940d240c1721bd0eb8be137a203130752092\",\"verified_at\":1796653993},\"idempotency_key\":\"0x7248bcbfa925f962e331d84024f3fb2b35b8875f544b0bf45670ce876e42daa3\",\"idempotency_rule\":\"EIP-3009 nonce = the verdict's decision_ref. Retry only with this same nonce: the token settles one authorization at most once, so a retry cannot double-pay.\",\"independent_nodes\":[\"https://invinoveritas-castra.babyblueviper.workers.dev/verify\",\"https://babyblueviper1--2aba75da693711f185891607ee4eb77e.web.val.run\"],\"issuer_key_id\":\"bip340:6786e18a864893a900bd9858e650f67ccc3513f248fed374b591e2ff6922fbb7\",\"job_rule\":\"the payment settled and the caller recorded an output hash; compare it with the bytes you hold. Whether the output is what was paid for is a separate judgment (a delivery verdict).\",\"job_state\":\"paid_output_recorded\",\"key_id\":\"6786e18a864893a900bd9858e650f67ccc3513f248fed374b591e2ff6922fbb7\",\"max_amount\":\"7000\",\"network\":\"eip155:8453\",\"observed_amount\":\"7000\",\"observed_payee\":\"0x6d6e695b09861467c7d462f5aaf31cf3540b9192\",\"observed_source\":\"the settlement tx's token Transfer logs from the payer\",\"offer_digest\":null,\"offer_digest_recipe\":\"sha256(json.dumps({'accepted': accepted, 'resource': resource}, sort_keys=True, separators=(',', ':'), ensure_ascii=True)) -- x402-evidence-join/v1 offer digest\",\"offer_digest_source\":null,\"output_hash\":\"sha256:5a0096be39a7e842e791f3ba031901c9121992b0734f2a19ae19942011e4dced\",\"output_hash_source\":\"caller-supplied: recompute sha256 over the delivered bytes you hold\",\"payee\":\"0x6d6E695b09861467c7d462f5AAF31cF3540B9192\",\"payee_matches\":true,\"payer\":\"0x161DbdD73D025E9aEdd4918a67c28e5bf9A87Fb9\",\"platform\":\"invinoveritas\",\"replay_nonce\":\"0x7248bcbfa925f962e331d84024f3fb2b35b8875f544b0bf45670ce876e42daa3\",\"retry_state\":\"paid_do_not_retry\",\"retry_until\":1796654029,\"schema\":\"invinoveritas.payment_receipt.v1\",\"settlement_id\":\"0x67f051742282e27eff501e9fc1c4f9dff1ca20354f634807f2e5d6a48407d8c6\",\"settlement_status\":\"valid\",\"terms_hash\":\"sha256:9b0ef0b6f177c8d47c5beb1f5b71e545e5abe07e9c62e1e56e68c24af30f172c\",\"terms_hash_conflict\":false,\"terms_hash_source\":\"bound in the verdict's signed args\",\"verifier_keys\":\"https://api.babyblueviper.com/.well-known/verifier-keys.json\",\"verifier_pubkey\":\"6786e18a864893a900bd9858e650f67ccc3513f248fed374b591e2ff6922fbb7\",\"verifier_url\":\"https://api.babyblueviper.com/verify-proof\",\"verify_how\":\"Easiest: install the offline verifier above and recompute locally. Or POST this proof's signed `event` to verify_url (or an independent_node), OR run NIP-01 yourself: recompute the Nostr event id = sha256([0,pubkey,created_at,kind,tags,content]), verify the schnorr signature against verifier_pubkey. valid \u21d2 invinoveritas issued this, untampered. No trust required.\",\"verify_offline\":\"npm i invinoveritas-verify  \u00b7  pip install invinoveritas-verify  \u2014 recompute this proof on your own machine against verifier_pubkey; you never have to call us.\",\"verify_url\":\"https://api.babyblueviper.com/verify-proof\",\"wallet_approval\":{\"provided\":false}}",
+   "sig": "e1299d55970c6705c93eba1c9e051bee69873016a7bf2c39b39e6070df63c1de9b27f3b4ac84b1558cfc5d8baba8b16ef6d569f546855845c1023f711b573019"
+  },
+  "pq_companion_signature": {
+   "algorithm": "ML-DSA-65",
+   "signs": "event.id (hex-decoded to 32 raw bytes)",
+   "pq_pubkey": "336f2fd2cbc38f5eac4de77f1ae23cb917c95c74aab5b68e31b54fb973892872213afb844d623c9d546493ce63418969c7748772f7ca4005f49eb03cf4b6aa49f828744372a410a015170082622d6eb3ec3e585b5c8eed608c4302adfcfc80075a91dbfb73a44c59317279b974957ae4021cda18f2150530216482d2b1af791db0a79e2087c4230150bd2e2e39cbd9ce73601c7c6dcdf9a3b38360960f6e309870d4404abd57c729a6086bb963e4aa038c2dadd284c75aedb6ec170c4fd050b881079c97ee6b7016736dc5185434a7c9dd4dfaa46f13957b0aa5344b1aef2a9efa92c64dc01683e5c30a231ddd0ea49ec8a034ef25b32ae23e729ad5afcaa2a8c19b82dbbd0e78b6ffce388b5f958bed58b9ade7faaa532550a7a27113fcc931ac4907ed98bec04370872d580dd1743518d92dd7ec0843bd9c4efcf87f06f8577b86c34fec39e760685188910df1bb6bc894ec184cf4f6a651598e739a9a98e259b6b9735cccfa592d0991a75930d92de1a5e3f9c5140540d9c2d845cc96b522aa089dfcdb7c1c8af164020811fb47680e8f0b66ca77fb7dd0510a549d225456e69767ac22e8c42ed78989586946a9be44ca5a32ef563919061b5f577aa136878ebd4a6a31cf520a9b474923b9adf8978d4113839634b8df01a117974de143634214cf2d15a5d03b970576b638bc8cbe9e3c697e36d465a7be7feab8a2e0abe14b410cc50a152c8a6d550b4e302a5f9a032d33536c443661984e8f7ac017c47600b31b61f0100351ff54bfef9d2c88888a4336e6394b0e041963c9d840aa157b23268e56d72d890c889a8b081647a79658258e4d11583d54fb30f7d13fcda9dd502f0f0b2e9fc039df89b33e03170d1573375c269aab02053b8f502502b6e70469fc724b477a5dfd7b00610bcbd40e965130a91f70661bfe989d3e3381015acbd6c840254358d4d2c89a1a2b7c090d3601b6c9bb742b146ae8ecda0135639615033137281168c3647ee52e6ae77ad9fbe77fa01b6d10370b963c89f36a89f8f9193101b8ad199518a4f8f4433bc1013dbdaa31c0eedcf9e5b8f63114228955f3e7d0d9553f237c9bdc4b7b512ff644547b758809b017e8f61a62e30d2ed7d116fcf81a6cc8641c78e19c516363dc47b83dcda109fa19c7f9c20b15be214342ec0196449c55d12c8a51db1afd66f2f7e3ff315db18241b7f02e830efff2bb2a20f1dacb7284ad9f2a0abff9841961f4968b45690d1327877a991c6665f64539442e3a485529349b367945b3c0315eb0f8c7e14813172f6d34679cee5c12aadd41c3a1586d801ab3cace5154424fa923f7d92e5bd9640fafdb15b66c5726da0407d2ab0bac63d2b84ded1bf1518d69c3e590692da36f4dd9dfee83fbee8c157729d83f740bb33e98db9529e6a53e9087faf8a18d7b73f88f2eb370c0e274f0bcaeeb11660e50c3c6d60363782530b29825b0d0a5b6841f3c46ea921fd34f3b1bbbc13a0f2a79e0dd17172913b62f460485245373f147572b6a2036263af923835ba640db43072805d1509458262898182476234b686853b5ec2f91c143df64d2018185bc50409447d8d7c53549bdc2a4ca0885a90f825f8fcdf6aa09e25021331c8966e0829ae958a2ec5d35fcf747243dcee905df359970842e0fb830fb33d6f09b09e4d3efc9fb852254f6d814d3532a1e276751804dfbc49ecaf6ebd5c30b4ceac879041cd560b2c9e7e1067926a7fbee17c7fd2cb58bfb2bcfb83eb8af6187fa107f6f190d652206bb64e340d45c0268e286067b3551c705f9710ff09ce96ab1780fb0bb6d2cd98987e0a99537470f6a0c055c276e50524e63d39ba8f024b87a4ec9f8c3d3ac328f2df0ee4a3cdbc744c73c47b0e14600ea58cde14ea43f6b44cd45c5f8e94ccaa04449790e7f02c6cf957bb96f3382430fdbfb367c256be67147a00aa9a6aa4e9d5578148542617c63f6820760fe8a63dd016be6e8bba868081cfbcf39ae2a34f49a0952b4d677d79841246ffda1b64dab3f21fbb793e60712819b6a4ff863d049bcbd89b523fbb927176ea57cb3681c795e7787c5a08bce5fc478d373d320f583daf3c8ae97504d8eeb06651ee7f9de7870a72f64a90f2cc5d995925c388bf3aa447510279fb546e4666eb3a429e85df63e49daa222692b37df0847b7ff3f795bbf3c45089366c14a22c9b235fe66359d548dad162b1d3c56fb586c9139941d0e1ae206292666423c8507fe7d73b464a306dd2921ba34cebfd1ce7eda250a69685e72d8357ab341fc2713658112c875c98a9583891136f50821741daae28bd8f9ec1a23d1763d0b8b262bb609f76ab2667649fd0df841ea04134aad7015a8aaffe9f01f87d61bf117dd75b3e44c43a79b194ccf925c3d22683cb56ab416f8cc8999bfcff4e5504c2e6525a918ed24f50c32d8723e04a899a6094fd9bf3d881e8c35397f9d445878c3f8843f364d4fb1731e7b26910bd34ec2bfe375c1c73b270801716034aebfcd072af508c062651fcec60a95e652004bd05fab95ad8ac11d3023aace6f575fd2e33dfc13ee93fa3d1ed68771297cd21bcb45a5e7068ae99307e35bd04143a96bb17313908908c2ca2dafc11bf19a4c049a69d27720192635330c61223f9a08e6a4957b575be3cba96bf5961ab28ab58b0cac034991eb6dd3997cd2533ef7437c367c1643ff136bd1e7e161a93ca0efa0d32c50c1594c574d47efcaef88979af7d78335640ba7c82912a406373b089e92",
+   "signature_hex": "780f9687162b71d16a99e1449abd0938a2c1a1c659cc305d5b08e672dc6fc379067c57de55a6a1416bb83177d1e7df9789bdca2eb4b068f0b19cfd7f8279653d749988e296c9fa2aa3028787005fc54036a4e3cf2a5a997dc38f4c5feb08a9bd09a83c212e03181d28b62dae4ddac0bc7bb2854a6753045e34bf6042ba145597032721bdf43e31a2028bd00b94917e6b6e4020799c59b700a733a0c768c384682f075245c8341089d94fe8c3ec5659160b8ad9e7a9b7b3054cc6a25e8f3ac813f3a827a867718bdf21549482069e02258372f33c7f394f67df7d81106ae729375fc40d5862f626b2b08b4220076f04fe65ae29d838982c753e3462be5fdbb9495c19e550f7b2f75b0aab7007f0711b5aa59cd0746e891eeb0b582a2a8f2467dba926dff2fa8f991608f1014137593c2b75889b9ec869898b50af2ac507f550697498cbadefab57b84153cf414f006cce57bb256f66178bcefd8e4dd5ffe7e1eb7f7283c035c111f4a8084b9b57297c687e2d71b893bf412068de474b97af90c938a814df4e2d6099335a04612a337da712b9289d72ee55e93657fd60381032a97d9a194ca512385b913d7a3e28434cac29f073b0a3b8acfeb2d05577dc71185321bf9bfefdac9c677d8ad36c637b86130f0e269a407602dbdbd572f138a54d98fd2555d7056d50e299113f865c288071d114409e2980688bd799120249c3a48be8ed58fa5b90b84883820ec3af26256f3975723d7a186904088578c547925dfccfd0396db283a8597c4c086a89af72a346cc22c69d97554d8f21be614cca03298a19bac5f8ff1e2627423cd51a5d6ff7a3e0f6875579bf826c8ca712016e88ad44d939e18d8cdeda1756aba12b957827d3991ded618c57cb90100f7899a433c269d35aed5a5f755e8716f10fca3054c2c2333ddfd0de7bafbe5dac91e2f8a0d064a2921cb6f41473a93b79095524069e1d8c0167323b6b168eb49bfc0425e4a6bdd9fccd53774fe858ecb2c0a3db70ffc0000cc7fbcbedf7c64e4461ca409d9dd7cf21373a9dbdeeffec4029ceec1bc2511e73142d47eaa9d80e434820f8471566aaea1054549ede0533a246875c0a421f7ad2b2c9ced751637ed9351f9cb23bc7d0286d178d2baba0a0e9f3f364911685ff3d379085019a08db86d8ff8ed40ee01ad2bbc95a75536824cb60755bbf970c77c676b0f5d1143448efedf8289527e7645e3c74e73444c1306dab853c4816e3329681e725f2173026f3225b9006f73962db04469f02c2ffa5b74862a687ef3ae51dfb99b90111801e549a0dc893eeb2129b844dded98bf33e78ac603bff5c2be1f23abda8689f04a51497ccd186ccebe6d235afb851a7e346ea57b26fbdad60e0a667241c3a494adf754add4f4a36cfca7a88eb446830a98922deb7d47cbc88400ac22d9e8466360011e4b16a6c338a421c3441b005ec90fd22923c84bfd81cffdbbc984de02a9039fd8e6a53e8229d2fad885b07745443c686303ba01fe04c552a93a4b4598f1a697603542caad43f927e9307623e77190d2e714577b7fa5e04f914b365c552f52bbbe51423216615becd51d48da8cbd95fd7e8a9cb7381b384bff6ec55fc760c3b18aa08e0b89cb4c68bacf79bc183aad4326a425d194813bf877f2ea0cbf9d223e6ea3adf700014f31ef801f49858f46d0e0f09c4525de047af266c01d7771773b8109031d19f88b0cff0d941783bbd18b5ca4a6065076dad6601c16fb19fdff287fa522bc74d9bda22f0765c78e1412a022707a9e69e649e0bfa23fdd54b3290aff9d8e13fde4fd95201f4cb6eca2222e5d717209f4439062c95db48bf60fb793dc799d16c05fe28e1847388fab3d3be17855d232bec65f0693a1a67a527d4ae811e3d6aa2510e099c8bb4fdb7557e7ecb0d536599737f4127475ba5b8fb073e25e06784ca12ab7b58686d1dad0522f028d8da1ca71a17afb443fa2949451521c915ae943acd355a185b0d7baea021bfb359ad3950f87e2aa69555f9310ad416f292d0d399a5843cec0273c2bbb059196fb51cd6b23e534ebbdb911bfd8faa9ad87664c83f4640742a9ed2ad563eb51721b0c26ca81999add415b332cdd92109e8f7d875508090ac8da97e28e3e6180065304f22de589957c9f76395db6bdfd307387b80b9f3403d5bf39b1e565e2215cb6938677e9584e1b072b94b6437fbf1a3f9162b7ed31ee4845ba460e4022ae60c0bd61e104c733dbee182786c8fff716e40a8a72d128095b093f00fd7ea7713e73667eb645f4cf603939b212e12397e584cbce6768032b6dc8957dbde98791800de1344fe9c7db1c43901c8bf37d1a33525dfe85842284317a682ead75bef860037a458c69b42b6fbdb372bb61dad9009403a629dfc86019731e2c138263154e3498e32676fb0e21ca0ab7258ef4013f5ca9b2c48b7e9406f285808f84fc7a0d9228f9b8effaeb3c2c6912bc089f2f5ae0994895872d9a0bf28960a989c3f048c15b8d8e435ddf881e8b93dd8713b195c4c5ac63ad47da9551c992e79367be6b15ba4a2ac2c646f8707d49e074b4929585857920010e1b0a436b950fcd27585dcfaa1204776ed69ad5ab7ddfb81bf5b16441ec02102e3ec18fde0fcfc75be26efecb6fed4a86dbfe4a39661a0f170658e5c7719539f8664162fc20373845826292013072e2384059e00bd2394262a6180188f86f3229062765baa5f7151a91eaca91079d2217e390a769b8b8c22803386a095d4aa0bda70800b4434fdaacdf6803376ab2a027b8a7bae8a1432f7ddaa063c05e55f5c0ee78227eccd5f58d49f93eb8e637c77d17d137f5c0b8d8f3136b3f6c433c41e8322c4b45d2f27e162b49d9f022a199479c62cb4ead83ee6f19db3027e2149dc6319ac20c0571cf3a5421461381db327b7a8bff0ab9b1f5fb569889017d8445ab4ebe791db8659ada52954775674e3017e57d3a13e03e3d75907645cb1b1f2b975cf1fe3145639cdb128e6755bb2a30ef6a51134b10563341c4169e97a44d1ec6d7d31ceef448fa373150fe863f382d13823cafa209fde509f0ac99a364dd4371bd8372901ed114d3d17f73eda448be0cfa436652e793d4c27895afa57126a3a658b475c121d75fbe0d228412750a53f9e74f5d7f0d8e8e194bbcfb2344f4b1d35b924e131aaf04475c4020b6715b5430b30e21b848fa67daf5814cca2c721f89d2bf3e4ed9e45be4a37a855a5a17a29a867ebe443a4daecbba3fd62d177c65eee673a3d5d8c39d11da682d4fca2708d32a5e48269934c9facf91a67cb338f89f04f9554d2294b39dd59083830892b10ab3cab6598cc3b588d918873951e12422afd59d09e6719bf46bded557ecae6780313922d5da47b4169b11ea06ec01f1ca81da0a3bf1a440ba1ef8df45f8250d731025510cafff020035c1c018b4d5526f38ab673fbd1ffd34614977cb7d5ae5d0059d8428418b42e96084b7838973c1ae7995f7172c726c57c0e9c473de33f1dfe08ffef2b578f252207472e1c26d1c13b92c71e295bc443193a7b1031b9eac667289e62b90b7e7b18695f4ae806c1b951e429a2b3654ab3bfcde18858a80f69ace3f8eff09f8941aae6e3fff8f6670859178b724fcdec83637f62434dc191f9ce1f160d4e2e82e60d68b80d199c09c0175b237c1020acd9b4d9933efeb9455d34e66f7d3e4601dc2382b07e158161f5afb180bb632e7271bf53a4c4061625ac1e0b355b95112146815b8cd1209d845a0470f2767c97645df9de787115bcabcfbd6b18c46f785d3e3a6f12ccf20a19caf5ed8233a88f03d1edbf97b063764c26bc66a0a531537cd310ea95a355368af869d3ed6d83dc90c27de88c0efd8bb9383c3b7291af11d4ca34eb2afd4426a4abc4949fec5b2ddf82a63fafd8cba015ede87cdf063780aadc15048d409204034d9ea52a77929f049f4f0754ca1fe3d1fa094dd2de99877450fddc309da572eb56062afb8f4edc087d0006d86449cebcd001659596a4ded5a4f2bec4e8096f50dc34541151502a3134ae31b8667f7655aba49e50548e4e98f439d58b4ac79e32f69d57c78103423c49df958b0339680429d6a09ac6cfe7a471c7dc228acec059045ea43518f7f76c2a121e9f6aa67372acf04d1ba2f0f30b9000e4e8665ebe4458c43976b1dea7af7747588742a3e5d5e7095976e0d3843ddd38c5eecfb6e8f1f93be500512e723be1a208f71ed6198a00a63d8b82fa597bfde16a7e49a776ba67bbbdccb81cb1e330f2887015bcea28a2d9e0ea2871dbdf25f5d8e1af8046096183baf06e6a0363e739f5b5b2e071f3a24faad94be6e442eb8f098fc5c84f51839ee74d8ad88bd3496bd206de4c386c1eae4e35c52ce1ebae679680934ef95ce0542b0e86813c9812bec57fe04c235c067f6ab4a978d2308231386e65c08d8df04d82f407fd16dbe2e346281b00ca6c8e49e28770f566964536f86928d6741a6e211500458605d0cee9e624ed6d7f1380cc45189dbaea42fe38f65d5c1fd3374d1431c9d83ce449bb49e1a3761f058400a4c64f7c2ba6151b1d795abcf70383a54bb6fb20197562457fc30ddee6be228a1e234b4d8598a5cdf8233c86d9f0636c7781b2b6e6eb1630ab086579fdff0045477197d7f8fc0000000000000000000000000000000000090e16191e26"
+  },
+  "verify": "POST `event` to /verify-proof (free) or verify offline against verifier_pubkey (BIP-340, NIP-01)."
+ }
+}
