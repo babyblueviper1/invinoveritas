@@ -6,6 +6,6 @@ d = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "gen
 for c in d["cases"]:
     for prof in d["profiles_checked"]:
         r = ce.decide(c["bindings"], c["consumer_cutoff"], c["artifact"], prof)
-        ok = r["decision"] == c["current_rule_gives"]["decision"] and r["rule"] == c["current_rule_gives"]["rule"]; bad += not ok
+        ok = all(r.get(k) == v for k, v in c["current_rule_gives"].items()); bad += not ok
         print(f"{'OK ' if ok else 'DIFF'} {prof:18s} t={c['artifact']['anchor_time']} {r['decision']:6s} {r['rule']:32s} {c['name']}")
 print(f"{len(d['cases']) * len(d['profiles_checked']) - bad}/{len(d['cases']) * len(d['profiles_checked'])} match the current rule"); sys.exit(1 if bad else 0)

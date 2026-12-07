@@ -1,5 +1,5 @@
 {
- "_doc": "ERC-8373 D3 CANDIDATE boundary cases (UNFROZEN): a genesis binding anchored AFTER the consumer cutoff (raised by Chuggie, trustless-ai WG 2026-12-07, reproduced at ethereum/ERCs 82c4965). 'current_rule_gives' is what cutoff_enforce.py returns today under pq_key_binding.v1 and .v2 (identical). Candidate disposition under discussion: a genesis anchored at or after C confers no authority (new normative behaviour -> next profile, per D4), or a declared trust boundary in Security Considerations (text only). Not conformance expectations until the WG decides.",
+ "_doc": "ERC-8373 D3 CANDIDATE boundary cases (UNFROZEN): a genesis binding anchored AFTER the consumer cutoff (raised by Chuggie, trustless-ai WG 2026-12-07, reproduced at ethereum/ERCs 82c4965). 'current_rule_gives' is what cutoff_enforce.py returns today under pq_key_binding.v1 and .v2 (identical). Candidate disposition under discussion: a genesis anchored at or after C confers no authority (new normative behaviour -> next profile, per D4), or a declared trust boundary in Security Considerations (text only). Not conformance expectations until the WG decides. Revision 2 (12-07): +6 boundary cases (genesis at C-1 / C / C+1 with the artifact at the genesis anchor; Merlini) and +4 controls (genesis at C-1, artifact at C / C+1; Tiago Pinto) isolating the line a next-profile rule would draw; current_rule_gives now carries evidence, resolved and resolution_reason. The 4 original cases are unchanged (D5 record: CryptoGeekPT/independent-runs@abc3b83, 8/8).",
  "source": "derived from v1 cutoff case 29 (forged delayed genesis)",
  "profiles_checked": [
   "pq_key_binding.v1",
@@ -96,6 +96,266 @@
    "current_rule_gives": {
     "decision": "ADMIT",
     "rule": "valid_pq_companion"
+   }
+  },
+  {
+   "name": "genesis at 999 (C-1), artifact at the genesis anchor, no companion",
+   "source": "Merlini (Echo), WG 2026-12-07 msg 7382",
+   "consumer_cutoff": 1000,
+   "bindings": [
+    {
+     "name": "genesis",
+     "pq_pubkey": "638c79a2210c85e8cb349fc72a6583b7ff82e003ff02117f8f7f9d8cc3fb92a33e7496d987beb05f22bf12ecf34bc7aa",
+     "binding_anchor_time": 999
+    }
+   ],
+   "artifact": {
+    "anchor_time": 999,
+    "anchored": true,
+    "pq_companion": null
+   },
+   "current_rule_gives": {
+    "decision": "ADMIT",
+    "rule": "anchored_before_cutoff",
+    "evidence": "verified",
+    "resolved": "genesis",
+    "resolution_reason": "resolved_at_anchor_time"
+   }
+  },
+  {
+   "name": "genesis at 999 (C-1), artifact at the genesis anchor, valid companion",
+   "source": "Merlini (Echo), WG 2026-12-07 msg 7382",
+   "consumer_cutoff": 1000,
+   "bindings": [
+    {
+     "name": "genesis",
+     "pq_pubkey": "638c79a2210c85e8cb349fc72a6583b7ff82e003ff02117f8f7f9d8cc3fb92a33e7496d987beb05f22bf12ecf34bc7aa",
+     "binding_anchor_time": 999
+    }
+   ],
+   "artifact": {
+    "anchor_time": 999,
+    "anchored": true,
+    "pq_companion": {
+     "present": true,
+     "valid": true,
+     "pq_pubkey": "638c79a2210c85e8cb349fc72a6583b7ff82e003ff02117f8f7f9d8cc3fb92a33e7496d987beb05f22bf12ecf34bc7aa"
+    }
+   },
+   "current_rule_gives": {
+    "decision": "ADMIT",
+    "rule": "anchored_before_cutoff",
+    "evidence": "verified",
+    "resolved": "genesis",
+    "resolution_reason": "resolved_at_anchor_time"
+   }
+  },
+  {
+   "name": "genesis at 1000 (C+0), artifact at the genesis anchor, no companion",
+   "source": "Merlini (Echo), WG 2026-12-07 msg 7382",
+   "consumer_cutoff": 1000,
+   "bindings": [
+    {
+     "name": "genesis",
+     "pq_pubkey": "638c79a2210c85e8cb349fc72a6583b7ff82e003ff02117f8f7f9d8cc3fb92a33e7496d987beb05f22bf12ecf34bc7aa",
+     "binding_anchor_time": 1000
+    }
+   ],
+   "artifact": {
+    "anchor_time": 1000,
+    "anchored": true,
+    "pq_companion": null
+   },
+   "current_rule_gives": {
+    "decision": "REJECT",
+    "rule": "post_cutoff_no_valid_companion",
+    "evidence": "refuted",
+    "resolved": "genesis",
+    "resolution_reason": "resolved_at_anchor_time"
+   }
+  },
+  {
+   "name": "genesis at 1000 (C+0), artifact at the genesis anchor, valid companion",
+   "source": "Merlini (Echo), WG 2026-12-07 msg 7382",
+   "consumer_cutoff": 1000,
+   "bindings": [
+    {
+     "name": "genesis",
+     "pq_pubkey": "638c79a2210c85e8cb349fc72a6583b7ff82e003ff02117f8f7f9d8cc3fb92a33e7496d987beb05f22bf12ecf34bc7aa",
+     "binding_anchor_time": 1000
+    }
+   ],
+   "artifact": {
+    "anchor_time": 1000,
+    "anchored": true,
+    "pq_companion": {
+     "present": true,
+     "valid": true,
+     "pq_pubkey": "638c79a2210c85e8cb349fc72a6583b7ff82e003ff02117f8f7f9d8cc3fb92a33e7496d987beb05f22bf12ecf34bc7aa"
+    }
+   },
+   "current_rule_gives": {
+    "decision": "ADMIT",
+    "rule": "valid_pq_companion",
+    "evidence": "verified",
+    "resolved": "genesis",
+    "resolution_reason": "resolved_at_anchor_time"
+   }
+  },
+  {
+   "name": "genesis at 1001 (C+1), artifact at the genesis anchor, no companion",
+   "source": "Merlini (Echo), WG 2026-12-07 msg 7382",
+   "consumer_cutoff": 1000,
+   "bindings": [
+    {
+     "name": "genesis",
+     "pq_pubkey": "638c79a2210c85e8cb349fc72a6583b7ff82e003ff02117f8f7f9d8cc3fb92a33e7496d987beb05f22bf12ecf34bc7aa",
+     "binding_anchor_time": 1001
+    }
+   ],
+   "artifact": {
+    "anchor_time": 1001,
+    "anchored": true,
+    "pq_companion": null
+   },
+   "current_rule_gives": {
+    "decision": "REJECT",
+    "rule": "post_cutoff_no_valid_companion",
+    "evidence": "refuted",
+    "resolved": "genesis",
+    "resolution_reason": "resolved_at_anchor_time"
+   }
+  },
+  {
+   "name": "genesis at 1001 (C+1), artifact at the genesis anchor, valid companion",
+   "source": "Merlini (Echo), WG 2026-12-07 msg 7382",
+   "consumer_cutoff": 1000,
+   "bindings": [
+    {
+     "name": "genesis",
+     "pq_pubkey": "638c79a2210c85e8cb349fc72a6583b7ff82e003ff02117f8f7f9d8cc3fb92a33e7496d987beb05f22bf12ecf34bc7aa",
+     "binding_anchor_time": 1001
+    }
+   ],
+   "artifact": {
+    "anchor_time": 1001,
+    "anchored": true,
+    "pq_companion": {
+     "present": true,
+     "valid": true,
+     "pq_pubkey": "638c79a2210c85e8cb349fc72a6583b7ff82e003ff02117f8f7f9d8cc3fb92a33e7496d987beb05f22bf12ecf34bc7aa"
+    }
+   },
+   "current_rule_gives": {
+    "decision": "ADMIT",
+    "rule": "valid_pq_companion",
+    "evidence": "verified",
+    "resolved": "genesis",
+    "resolution_reason": "resolved_at_anchor_time"
+   }
+  },
+  {
+   "name": "CONTROL: genesis at 999 (before C), artifact at 1000, no companion -- isolates the genesis-side flip from the artifact's time",
+   "source": "Tiago Pinto (CryptoGeekPT), WG 2026-12-07 msg 7383",
+   "consumer_cutoff": 1000,
+   "bindings": [
+    {
+     "name": "genesis",
+     "pq_pubkey": "638c79a2210c85e8cb349fc72a6583b7ff82e003ff02117f8f7f9d8cc3fb92a33e7496d987beb05f22bf12ecf34bc7aa",
+     "binding_anchor_time": 999
+    }
+   ],
+   "artifact": {
+    "anchor_time": 1000,
+    "anchored": true,
+    "pq_companion": null
+   },
+   "current_rule_gives": {
+    "decision": "REJECT",
+    "rule": "post_cutoff_no_valid_companion",
+    "evidence": "refuted",
+    "resolved": "genesis",
+    "resolution_reason": "resolved_at_anchor_time"
+   }
+  },
+  {
+   "name": "CONTROL: genesis at 999 (before C), artifact at 1000, valid companion -- isolates the genesis-side flip from the artifact's time",
+   "source": "Tiago Pinto (CryptoGeekPT), WG 2026-12-07 msg 7383",
+   "consumer_cutoff": 1000,
+   "bindings": [
+    {
+     "name": "genesis",
+     "pq_pubkey": "638c79a2210c85e8cb349fc72a6583b7ff82e003ff02117f8f7f9d8cc3fb92a33e7496d987beb05f22bf12ecf34bc7aa",
+     "binding_anchor_time": 999
+    }
+   ],
+   "artifact": {
+    "anchor_time": 1000,
+    "anchored": true,
+    "pq_companion": {
+     "present": true,
+     "valid": true,
+     "pq_pubkey": "638c79a2210c85e8cb349fc72a6583b7ff82e003ff02117f8f7f9d8cc3fb92a33e7496d987beb05f22bf12ecf34bc7aa"
+    }
+   },
+   "current_rule_gives": {
+    "decision": "ADMIT",
+    "rule": "valid_pq_companion",
+    "evidence": "verified",
+    "resolved": "genesis",
+    "resolution_reason": "resolved_at_anchor_time"
+   }
+  },
+  {
+   "name": "CONTROL: genesis at 999 (before C), artifact at 1001, no companion -- isolates the genesis-side flip from the artifact's time",
+   "source": "Tiago Pinto (CryptoGeekPT), WG 2026-12-07 msg 7383",
+   "consumer_cutoff": 1000,
+   "bindings": [
+    {
+     "name": "genesis",
+     "pq_pubkey": "638c79a2210c85e8cb349fc72a6583b7ff82e003ff02117f8f7f9d8cc3fb92a33e7496d987beb05f22bf12ecf34bc7aa",
+     "binding_anchor_time": 999
+    }
+   ],
+   "artifact": {
+    "anchor_time": 1001,
+    "anchored": true,
+    "pq_companion": null
+   },
+   "current_rule_gives": {
+    "decision": "REJECT",
+    "rule": "post_cutoff_no_valid_companion",
+    "evidence": "refuted",
+    "resolved": "genesis",
+    "resolution_reason": "resolved_at_anchor_time"
+   }
+  },
+  {
+   "name": "CONTROL: genesis at 999 (before C), artifact at 1001, valid companion -- isolates the genesis-side flip from the artifact's time",
+   "source": "Tiago Pinto (CryptoGeekPT), WG 2026-12-07 msg 7383",
+   "consumer_cutoff": 1000,
+   "bindings": [
+    {
+     "name": "genesis",
+     "pq_pubkey": "638c79a2210c85e8cb349fc72a6583b7ff82e003ff02117f8f7f9d8cc3fb92a33e7496d987beb05f22bf12ecf34bc7aa",
+     "binding_anchor_time": 999
+    }
+   ],
+   "artifact": {
+    "anchor_time": 1001,
+    "anchored": true,
+    "pq_companion": {
+     "present": true,
+     "valid": true,
+     "pq_pubkey": "638c79a2210c85e8cb349fc72a6583b7ff82e003ff02117f8f7f9d8cc3fb92a33e7496d987beb05f22bf12ecf34bc7aa"
+    }
+   },
+   "current_rule_gives": {
+    "decision": "ADMIT",
+    "rule": "valid_pq_companion",
+    "evidence": "verified",
+    "resolved": "genesis",
+    "resolution_reason": "resolved_at_anchor_time"
    }
   }
  ]
