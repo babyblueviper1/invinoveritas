@@ -1,0 +1,102 @@
+{
+ "_doc": "ERC-8373 D3 CANDIDATE boundary cases (UNFROZEN): a genesis binding anchored AFTER the consumer cutoff (raised by Chuggie, trustless-ai WG 2026-12-07, reproduced at ethereum/ERCs 82c4965). 'current_rule_gives' is what cutoff_enforce.py returns today under pq_key_binding.v1 and .v2 (identical). Candidate disposition under discussion: a genesis anchored at or after C confers no authority (new normative behaviour -> next profile, per D4), or a declared trust boundary in Security Considerations (text only). Not conformance expectations until the WG decides.",
+ "source": "derived from v1 cutoff case 29 (forged delayed genesis)",
+ "profiles_checked": [
+  "pq_key_binding.v1",
+  "pq_key_binding.v2"
+ ],
+ "cases": [
+  {
+   "name": "before activation, no companion",
+   "consumer_cutoff": 1000,
+   "bindings": [
+    {
+     "name": "late-genesis",
+     "pq_pubkey": "638c79a2210c85e8cb349fc72a6583b7ff82e003ff02117f8f7f9d8cc3fb92a33e7496d987beb05f22bf12ecf34bc7aa",
+     "binding_anchor_time": 2000,
+     "activated_at": 6000
+    }
+   ],
+   "artifact": {
+    "anchor_time": 5999,
+    "anchored": true,
+    "pq_companion": null
+   },
+   "current_rule_gives": {
+    "decision": "REJECT",
+    "rule": "post_cutoff_no_valid_companion"
+   }
+  },
+  {
+   "name": "before activation, valid companion",
+   "consumer_cutoff": 1000,
+   "bindings": [
+    {
+     "name": "late-genesis",
+     "pq_pubkey": "638c79a2210c85e8cb349fc72a6583b7ff82e003ff02117f8f7f9d8cc3fb92a33e7496d987beb05f22bf12ecf34bc7aa",
+     "binding_anchor_time": 2000,
+     "activated_at": 6000
+    }
+   ],
+   "artifact": {
+    "anchor_time": 5999,
+    "anchored": true,
+    "pq_companion": {
+     "present": true,
+     "valid": true,
+     "pq_pubkey": "638c79a2210c85e8cb349fc72a6583b7ff82e003ff02117f8f7f9d8cc3fb92a33e7496d987beb05f22bf12ecf34bc7aa"
+    }
+   },
+   "current_rule_gives": {
+    "decision": "REJECT",
+    "rule": "post_cutoff_no_valid_companion"
+   }
+  },
+  {
+   "name": "at activation, no companion",
+   "consumer_cutoff": 1000,
+   "bindings": [
+    {
+     "name": "late-genesis",
+     "pq_pubkey": "638c79a2210c85e8cb349fc72a6583b7ff82e003ff02117f8f7f9d8cc3fb92a33e7496d987beb05f22bf12ecf34bc7aa",
+     "binding_anchor_time": 2000,
+     "activated_at": 6000
+    }
+   ],
+   "artifact": {
+    "anchor_time": 6000,
+    "anchored": true,
+    "pq_companion": null
+   },
+   "current_rule_gives": {
+    "decision": "REJECT",
+    "rule": "post_cutoff_no_valid_companion"
+   }
+  },
+  {
+   "name": "at activation, valid companion (the genesis anchored after C now governs)",
+   "consumer_cutoff": 1000,
+   "bindings": [
+    {
+     "name": "late-genesis",
+     "pq_pubkey": "638c79a2210c85e8cb349fc72a6583b7ff82e003ff02117f8f7f9d8cc3fb92a33e7496d987beb05f22bf12ecf34bc7aa",
+     "binding_anchor_time": 2000,
+     "activated_at": 6000
+    }
+   ],
+   "artifact": {
+    "anchor_time": 6000,
+    "anchored": true,
+    "pq_companion": {
+     "present": true,
+     "valid": true,
+     "pq_pubkey": "638c79a2210c85e8cb349fc72a6583b7ff82e003ff02117f8f7f9d8cc3fb92a33e7496d987beb05f22bf12ecf34bc7aa"
+    }
+   },
+   "current_rule_gives": {
+    "decision": "ADMIT",
+    "rule": "valid_pq_companion"
+   }
+  }
+ ]
+}
