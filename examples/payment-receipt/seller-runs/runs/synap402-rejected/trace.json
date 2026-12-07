@@ -1,0 +1,53 @@
+[
+ {
+  "step": "challenge",
+  "ts": 1796648100.735,
+  "ts_iso": "2026-12-07T12:55:00Z",
+  "resource": "https://synap402.com/api/billing/x402/chat/completions",
+  "pay_to": "0x1f291B5B41B6E5ffbDc4f2ad8b5F45811438184a",
+  "amount_atomic": 1000,
+  "x402_version": 2,
+  "terms_hash": "sha256:6bdc1908327076088cd153b2f60fbc6348ad8b5b9ca9e63b534f1b85a5fc0bc0",
+  "payer": "0x161DbdD73D025E9aEdd4918a67c28e5bf9A87Fb9",
+  "payer_usdc_atomic": 1768745
+ },
+ {
+  "step": "proposal",
+  "ts": 1796648100.735,
+  "ts_iso": "2026-12-07T12:55:00Z",
+  "action": {
+   "tool": "x402_exact_eip3009_purchase",
+   "agent_id": "invinoveritas_treasury_x402_buyer",
+   "args": {
+    "chain": "eip155:8453",
+    "token": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+    "from": "0x161DbdD73D025E9aEdd4918a67c28e5bf9A87Fb9",
+    "to": "0x1f291B5B41B6E5ffbDc4f2ad8b5F45811438184a",
+    "amount_atomic": "1000",
+    "valid_after": "0",
+    "valid_before": "1796648220",
+    "nonce_rule": "eip3009_nonce = this verdict's decision_ref",
+    "resource_url": "https://synap402.com/api/billing/x402/chat/completions",
+    "terms_hash": "sha256:6bdc1908327076088cd153b2f60fbc6348ad8b5b9ca9e63b534f1b85a5fc0bc0",
+    "request_hash": "sha256:a62d1a3d6ac5196c58c38577b51b8c8573c7b5434756ac46a2064322e18d7158",
+    "request_hash_rule": "sha256 over canonical JSON {method, url, body_sha256}"
+   }
+  }
+ },
+ {
+  "step": "verdict",
+  "ts": 1796648140.167,
+  "ts_iso": "2026-12-07T12:55:40Z",
+  "verdict": "reject",
+  "event_id": "f2f631972e331e842ba5b767e14f9aa3cb83614b434364359eedbb8565f88dbb",
+  "decision_ref": "sha256:b8a19a36ba9367f2a10daa3f5f4fee3d4d3db62f9a7ea8bb3c0299d38a510410",
+  "args_hash": "sha256:37d9ada0b1357c1e04e4958bedbc94d27bf16580351e6785bb365d595ca0b96f",
+  "summary": "Reject: this irrevocably authorizes payment to an address supplied by an unverified external endpoint, and the artifact explicitly provides no independent recipient evidence. The amount is within the stated cap and no allowance is involved, but the recipient-identity check required before signing is"
+ },
+ {
+  "step": "gate_blocked",
+  "ts": 1796648140.167,
+  "ts_iso": "2026-12-07T12:55:40Z",
+  "rule": "reject"
+ }
+]

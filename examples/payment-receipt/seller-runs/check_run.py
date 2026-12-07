@@ -47,10 +47,22 @@ def sig_ok(e):
 
 d = Path(sys.argv[1]).resolve()
 j = lambda f: json.loads((d / f).read_text())
-terms, resp, review, rec = j("terms.json"), j("response.json"), j("verdict.json"), j("receipt.json")
 step = {x["step"]: x for x in j("trace.json")}
+terms, review = j("terms.json"), j("verdict.json")
 args = step["proposal"]["action"]["args"]
 acc = terms["accepted"]
+if "authorization_signed" not in step:
+    # A refused purchase (e.g. runs/synap402-rejected): the verdict must be a valid signed reject bound to these terms, and the
+    # trace must show the gate stopped before any payment authorization was signed.
+    print(f"== {d.name}: refused purchase of {args['resource_url']}")
+    ve = review["proof"]["event"]; vc = json.loads(ve["content"])
+    check("1 terms_hash recomputes and the verdict bound it", sha(canon(acc)) == terms["terms_hash"] == args["terms_hash"])
+    check("5 verdict event: NIP-01 id + BIP-340 signature under the published key", sig_ok(ve), ve["pubkey"][:16] + "..")
+    check("5 signed action_binding_args_hash = sha256(canonical args)", vc["action_binding_args_hash"] == sha(canon(args)))
+    check("4 verdict is reject", review["verdict"] == "reject", review["verdict"])
+    check("6 gate stopped: no authorization was signed, nothing delivered", "gate_blocked" in step and not ({"authorization_signed", "delivered"} & set(step)))
+    print("ALL PASS" if ok else "SOME CHECKS FAILED"); sys.exit(0 if ok else 1)
+resp, rec = j("response.json"), j("receipt.json")
 print(f"== {d.name}: {resp['request']['method']} {resp['request']['url']}")
 
 th = sha(canon(acc))
