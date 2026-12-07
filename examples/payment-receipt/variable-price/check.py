@@ -29,6 +29,7 @@ ok = True
 canon = lambda o: json.dumps(o, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()
 sha = lambda b: "sha256:" + hashlib.sha256(b).hexdigest()
 RPC = sys.argv[sys.argv.index("--rpc") + 1] if "--rpc" in sys.argv else None
+ACCEPT_HEAD_S = int(sys.argv[sys.argv.index("--accept-head-margin") + 1]) if "--accept-head-margin" in sys.argv else None
 AU = "0x98de503528ee59b575ef0c0a2576a82497bfc029a5685b209e9ec333479b10a5"  # AuthorizationUsed(address,bytes32)
 TR = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"  # Transfer(address,address,uint256)
 CHAINPOS = {}  # run -> (block, logIndex) of its settlement Transfer (--rpc); the chain order a third party can recompute
@@ -42,7 +43,7 @@ def check(name, cond, detail=""):
 
 def rpc(method, params, soft=False):
     """One JSON-RPC call. A public RPC drops calls as HTTP 429/502 (urlopen raises) or as a JSON-RPC error: retry once either way
-    (Linkrra, 12-06: the first retry only caught the JSON error), then say what failed. soft=True returns None on a JSON-RPC error."""
+    (Linkrra, 12-06), then say what failed. soft=True returns (None, error) instead of exiting, for the caller to decide."""
     q = json.dumps({"jsonrpc": "2.0", "id": 1, "method": method, "params": params}).encode()
     req = urllib.request.Request(RPC, data=q, headers={"Content-Type": "application/json", "User-Agent": "receipt-check/1"})
     err = None
@@ -50,12 +51,13 @@ def rpc(method, params, soft=False):
         try:
             out = json.loads(urllib.request.urlopen(req, timeout=30).read())
         except (urllib.error.URLError, TimeoutError, ValueError) as e:      # HTTPError is a URLError
-            err = f"{type(e).__name__}: {str(e)[:120]}"; time.sleep(1.5); continue
+            err = {"http": f"{type(e).__name__}: {str(e)[:120]}"}; time.sleep(1.5); continue
         if "result" in out:
-            return out["result"]
-        err = out.get("error")
-        if soft: return None
+            return (out["result"], None) if soft else out["result"]
+        err = out.get("error") or {"message": "no result"}
+        if soft: return None, err
         time.sleep(1.5)
+    if soft: return None, err
     raise SystemExit(f"RPC error on {method}: {err} -- cannot check against the chain, re-run (nothing was concluded)")
 
 
@@ -243,6 +245,18 @@ if CHAINPOS and len(CHAINPOS) == len(paid):
 else:
     print("     chain-order replay needs --rpc (settlement block + log index); the order-search above runs without it")
 
+print("== verdict binding (all runs with a verdict)")
+for _run in sorted(p.name for p in (H / "runs").iterdir() if (p / "verdict.json").exists()):
+    _v = json.loads((H / "runs" / _run / "verdict.json").read_text())
+    if "action_binding" not in _v: continue
+    _c = json.loads(_v["proof_event"]["content"])
+    # 12-07: the args the authorization is compared with must themselves be the signed ones (found while testing Linkrra's case:
+    # an edited validBefore in trace.json passed). Canonical JSON = sorted keys, no whitespace, as the server hashes it.
+    check(f"{_run}: signed action_binding_args_hash = sha256(canonical args)",
+          _c.get("action_binding_args_hash") == "sha256:" + hashlib.sha256(json.dumps(_v["action_binding"]["args"], sort_keys=True,
+          separators=(",", ":"), ensure_ascii=False).encode()).hexdigest())
+    check(f"{_run}: verdict event id = sha256(NIP-01)", nip01(_v["proof_event"]) == _v["proof_event"]["id"])
+
 OPEN = []
 print("== 3-free-first-call")
 d, terms, verdict, step = load("3-free-first-call")
@@ -250,6 +264,11 @@ free = json.loads((d / "delivered_body.json").read_text()).get("payment", {})
 dref = step["verdict"]["decision_ref"].split(":", 1)[1]
 auth = step["authorization_signed"]["authorization"]
 check("authorization signed with nonce == decision_ref", auth["nonce"].lower().removeprefix("0x") == dref)
+_fa = verdict["action_binding"]["args"]
+check("authorization fields == the verdict's signed args (from, to, value, validAfter, validBefore)",
+      (auth["from"].lower(), auth["to"].lower(), str(auth["value"]), str(auth["validAfter"]), str(auth["validBefore"]))
+      == (_fa["from"].lower(), _fa["to"].lower(), _fa["amount_atomic"], _fa["valid_after"], _fa["valid_before"]))
+check("verdict event carries this decision_ref", dref in verdict["proof_event"]["content"])
 check("seller says free first call, not charged", free.get("free") is True and free.get("charged") is False, free.get("reason"))
 check("no settlement recorded", not step["delivered"].get("settlement"))
 if RPC:
@@ -265,13 +284,20 @@ if RPC:
     # even on "finalized" -- Linkrra saw it step back 1,826 blocks between two calls), so a call by NUMBER can be answered for another
     # block at that height. By hash, a backend without that exact block errors instead; then fetch the block again (up to 3 tries).
     def state_at(tag):
+        # Pinned by hash; refetch the block ONLY when the backend says it does not have it (-32001 "block not found", both public
+        # endpoints answer an unknown hash that way -- Linkrra 12-07). Any other error (HTTP 429/502 after rpc()'s own retry, a
+        # different JSON-RPC error) is named and the run stops: re-running is then the only remedy, and the message says so.
+        last = None
         for _ in range(3):
             blk = rpc("eth_getBlockByNumber", [tag, False])
-            st = rpc("eth_call", [{"to": usdc, "data": data}, {"blockHash": blk["hash"], "requireCanonical": True}], soft=True)
+            st, err = rpc("eth_call", [{"to": usdc, "data": data}, {"blockHash": blk["hash"], "requireCanonical": True}], soft=True)
             if st is not None:
                 return int(st, 16), int(blk["number"], 16), int(blk["timestamp"], 16)
+            last = err
+            if not (isinstance(err, dict) and err.get("code") == -32001):
+                raise SystemExit(f"RPC error on eth_call at the {tag} block {blk['number']}: {err} -- re-run (nothing was concluded)")
             time.sleep(1.0)
-        raise SystemExit(f"RPC could not answer authorizationState at a {tag} block by hash after 3 tries -- re-run (nothing was concluded)")
+        raise SystemExit(f"RPC never held the {tag} block it reported (3 x -32001 block not found: {last}) -- re-run (nothing was concluded)")
     st_f, n_f, t_f = state_at("finalized")
     st_h, n_h, t_h = state_at("latest")
     if st_f != 0 or st_h != 0:
@@ -279,12 +305,20 @@ if RPC:
     elif t_f >= vb:
         check("rpc authorizationState(payer, nonce) == 0 at a finalized block past validBefore: never used, final", True,
               f"block {n_f} time {t_f} >= validBefore {vb}")
+    elif ACCEPT_HEAD_S is not None and t_h >= vb + ACCEPT_HEAD_S:
+        # Opt-in (--accept-head-margin S): a small authorization may not be worth hours of finality wait (Linkrra 12-07). Labelled as
+        # what it is -- final at the head with a margin, NOT at a finalized block -- so a reader knows the reorg risk was accepted.
+        check(f"rpc authorizationState(payer, nonce) == 0 at the head, {t_h - vb} s past validBefore (>= --accept-head-margin {ACCEPT_HEAD_S}): "
+              f"never used at head depth, NOT finalized (finalized block {n_f} lags the head by {n_h - n_f} blocks)", True,
+              f"head block {n_h} time {t_h}")
     else:
         OPEN.append("free-call authorization unused, not yet final")
-        why = (f"head block {n_h} is past validBefore but finalized block {n_f} (time {t_f}) is not yet" if t_h >= vb
-               else f"still spendable for {vb - t_h} s")
+        lag = n_h - n_f
+        why = (f"head block {n_h} is past validBefore but finalized block {n_f} (time {t_f}) is not yet; finalized lags the head by "
+               f"{lag} blocks (~{lag * 2 / 3600:.1f} h at Base's 2 s blocks), so a re-run returns final only after that"
+               if t_h >= vb else f"still spendable for {vb - t_h} s, then final once finalized passes validBefore (now {lag} blocks behind the head)")
         print(f"  OPEN rpc authorizationState(payer, nonce) == 0 at finalized block {n_f} and head {n_h}, validBefore {vb}: {why}; "
-              f"not a final result")
+              f"not a final result (opt-in: --accept-head-margin <seconds> accepts a head-depth result, labelled as such)")
 
 OPEN = globals().get("OPEN", [])
 print(("ALL PASS" + (f", {len(OPEN)} OPEN (re-run after validBefore)" if OPEN else "")) if ok else "SOME CHECKS FAILED")
