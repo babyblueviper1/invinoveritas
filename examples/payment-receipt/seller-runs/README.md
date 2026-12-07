@@ -29,4 +29,4 @@ It makes no call to us. Per run it recomputes the terms, request and output hash
 
 It shows that a payment happened, that it was the payment the verdict approved, which request priced it, and which bytes came back. It does not show the bytes were correct, and it does not make them attributable to the seller: today the receipt records what the buyer received. A seller signature over the response hash would close that second part. Recipient addresses were taken from the served 402 and matched against the Bazaar catalog's listing for each resource, a source off the seller's domain.
 
-Each seller's run is theirs to check. If you operate one of these endpoints and want receipts like this for your own buyers, the pilot is described at https://api.babyblueviper.com/llms.txt?src=seller_runs
+Each seller's run is theirs to check. If you operate one of these endpoints and want signed receipts like this for your own buyers on every paid call, write to federico@invinoveritas.dev. To try the receipt endpoint yourself: `curl -X POST "https://api.babyblueviper.com/register?src=seller_runs"`, then `POST /payment-receipt` (free).
