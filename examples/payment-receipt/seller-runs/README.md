@@ -1,6 +1,6 @@
-# Five x402 sellers, one verdict-bound purchase each (2026-12-07)
+# Six x402 sellers, one verdict-bound purchase each (2026-12-07)
 
-One minimum-price call to each of five live sellers listed in the Coinbase CDP x402 Bazaar, on Base. Each purchase was reviewed before anything was signed, paid with an EIP-3009 authorization whose nonce is the verdict's `decision_ref`, and closed by a signed receipt that ties the settlement to the bytes the seller returned.
+One minimum-price call to each of six live sellers listed in the Coinbase CDP x402 Bazaar, on Base. Each purchase was reviewed before anything was signed, paid with an EIP-3009 authorization whose nonce is the verdict's `decision_ref`, and closed by a signed receipt that ties the settlement to the bytes the seller returned.
 
 | seller | endpoint | price (USDC) | settlement tx |
 |---|---|---|---|
@@ -9,6 +9,7 @@ One minimum-price call to each of five live sellers listed in the Coinbase CDP x
 | Telnyx | `POST x402.telnyx.com/v1/chat/completions/...` | 0.002 | `0x13d6adf60a31a1578e8e64cdffb92ee2340062f6cfad528ae30a19a6c312c790` |
 | CoinGecko | `GET pro-api.coingecko.com/api/v3/x402/onchain/search/pools` | 0.005 | `0xd0d7bb05c895d5a33230abf391e98b86b64a55f44f3997c164178a38f764673f` |
 | Bitrefill | `GET api.bitrefill.com/x402/gift-cards/search` | 0.002 | `0xa847a499666d4dcc0d46f3d53dfe416e072d8068d2f81de54dca8f956129912f` |
+| Grey Ridge (sigrunner) | `GET x402-data-api.sigrunner.workers.dev/gate/swap` (pre-swap go/hold/block) | 0.008 | `0xe83ab5772a3367f40674e2ee60efc44e4ca2335ee76501f0737984a269399970` |
 
 All five settled, returned HTTP 200, and pass every check below. Payer: `0x161DbdD73D025E9aEdd4918a67c28e5bf9A87Fb9`.
 

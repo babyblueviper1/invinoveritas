@@ -1,0 +1,12 @@
+{
+ "status": 200,
+ "content_type": "application/json",
+ "content_encoding": "gzip",
+ "body_sha256": "ae091970e86f3411836699598f32aa71912c151f6f3fe495378326a440f96722",
+ "request": {
+  "method": "GET",
+  "url": "https://x402-data-api.sigrunner.workers.dev/gate/swap?token=0x4200000000000000000000000000000000000006&side=buy&notional_usd=100",
+  "body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+ },
+ "response_hash_rule": "sha256 over canonical JSON {status, content_type, content_encoding, body_sha256}; body_sha256 after Content-Encoding is undone"
+}
