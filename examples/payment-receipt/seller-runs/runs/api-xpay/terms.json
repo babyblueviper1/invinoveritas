@@ -1,0 +1,32 @@
+{
+ "x402Version": 2,
+ "resource": {
+  "url": "https://www.api-xpay.com/x402/ping",
+  "description": "Health check ping",
+  "mimeType": "application/json",
+  "serviceName": "X Pay",
+  "iconUrl": "https://www.api-xpay.com/logo.png",
+  "tags": [
+   "health",
+   "ping",
+   "monitoring",
+   "uptime",
+   "latency"
+  ]
+ },
+ "accepted": {
+  "scheme": "exact",
+  "network": "eip155:8453",
+  "amount": "5000",
+  "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+  "payTo": "0x589a2314a2E05F45e40C4823Da3Ba58D421dB3d8",
+  "maxTimeoutSeconds": 60,
+  "resource": "https://www.api-xpay.com/x402/ping",
+  "extra": {
+   "name": "USD Coin",
+   "version": "2"
+  }
+ },
+ "terms_hash": "sha256:920fde99c7fd83d9d3bf78203123ce2a1134be0ebe37df488d07fed1f9f84b0a",
+ "terms_hash_rule": "sha256 over the accepted requirement as JSON with sorted keys and no whitespace"
+}

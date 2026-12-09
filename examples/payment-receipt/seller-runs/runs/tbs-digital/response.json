@@ -1,0 +1,12 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=utf-8",
+ "content_encoding": "gzip",
+ "body_sha256": "0189e91952afda8f24546a5cf9118d4545a468be73f92d441c4c974a2aaeba09",
+ "request": {
+  "method": "GET",
+  "url": "https://x402.tbs-digital.com/weather/current?city=Paris",
+  "body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+ },
+ "response_hash_rule": "sha256 over canonical JSON {status, content_type, content_encoding, body_sha256}; body_sha256 after Content-Encoding is undone"
+}

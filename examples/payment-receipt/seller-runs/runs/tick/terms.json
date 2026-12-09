@@ -1,0 +1,22 @@
+{
+ "x402Version": 2,
+ "resource": {
+  "url": "https://tick.hugen.tokyo/tick/all",
+  "description": "Get real-time Best Bid/Ask for ALL available FX pairs in a single call. Multi-source aggregated from multiple institutional LPs. Returns 29 FX pairs including majors, crosses, and XAUUSD gold. Each pair includes quality metadata and spread improvement vs single source. AI agent API for portfolio dashboards, multi-pair monitoring, and FX market overview. Accepts USDC payments on Base and Solana",
+  "mimeType": "application/json"
+ },
+ "accepted": {
+  "scheme": "exact",
+  "network": "eip155:8453",
+  "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+  "amount": "5000",
+  "payTo": "0x29322Ea7EcB34aA6164cb2ddeB9CE650902E4f60",
+  "maxTimeoutSeconds": 300,
+  "extra": {
+   "name": "USD Coin",
+   "version": "2"
+  }
+ },
+ "terms_hash": "sha256:b512498e4ebf27fcc114b25b14a873ed20051c799303d445d9f6d085cbbf22d7",
+ "terms_hash_rule": "sha256 over the accepted requirement as JSON with sorted keys and no whitespace"
+}

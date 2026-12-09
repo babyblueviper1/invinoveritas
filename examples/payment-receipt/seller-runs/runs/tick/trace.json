@@ -1,0 +1,97 @@
+[
+ {
+  "step": "challenge",
+  "ts": 1796829077.137,
+  "ts_iso": "2026-12-09T15:11:17Z",
+  "resource": "https://tick.hugen.tokyo/tick/all",
+  "pay_to": "0x29322Ea7EcB34aA6164cb2ddeB9CE650902E4f60",
+  "amount_atomic": 5000,
+  "x402_version": 2,
+  "terms_hash": "sha256:b512498e4ebf27fcc114b25b14a873ed20051c799303d445d9f6d085cbbf22d7",
+  "payer": "0x161DbdD73D025E9aEdd4918a67c28e5bf9A87Fb9",
+  "payer_usdc_atomic": 1732745
+ },
+ {
+  "step": "proposal",
+  "ts": 1796829077.137,
+  "ts_iso": "2026-12-09T15:11:17Z",
+  "action": {
+   "tool": "x402_exact_eip3009_purchase",
+   "agent_id": "invinoveritas_treasury_x402_buyer",
+   "args": {
+    "chain": "eip155:8453",
+    "token": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+    "from": "0x161DbdD73D025E9aEdd4918a67c28e5bf9A87Fb9",
+    "to": "0x29322Ea7EcB34aA6164cb2ddeB9CE650902E4f60",
+    "amount_atomic": "5000",
+    "valid_after": "0",
+    "valid_before": "1796829377",
+    "nonce_rule": "eip3009_nonce = this verdict's decision_ref",
+    "resource_url": "https://tick.hugen.tokyo/tick/all",
+    "terms_hash": "sha256:b512498e4ebf27fcc114b25b14a873ed20051c799303d445d9f6d085cbbf22d7",
+    "request_hash": "sha256:7de662d7660012307f58532dda6b040b93f674139cb9d8b092491d511a53c1e5",
+    "request_hash_rule": "sha256 over canonical JSON {method, url, body_sha256}"
+   }
+  }
+ },
+ {
+  "step": "verdict",
+  "ts": 1796829109.0,
+  "ts_iso": "2026-12-09T15:11:48Z",
+  "verdict": "approve_with_concerns",
+  "event_id": "9ce119f7e677882eaafaeae1ee15df41880b391ad9ff4b98f7911540fa041028",
+  "decision_ref": "sha256:c69b6465d595836fb14e0191728590de652c24f5c9a587e294138abe0114eac0",
+  "args_hash": "sha256:48aa966ee977c5dd7e86fd58b0d53ddf52d2170ae52e5f861f767fbceb5becfa",
+  "summary": "The authorization is tightly limited to 0.005 USDC, below the 0.01 USD cap and a negligible fraction of the stated 1.732745 USDC balance; it is not an unlimited allowance and binds the intended Base USDC recipient and amount. However, the 120-second executor timeout does not constrain a seller that "
+ },
+ {
+  "step": "authorization_signed",
+  "ts": 1796829109.058,
+  "ts_iso": "2026-12-09T15:11:49Z",
+  "authorization": {
+   "from": "0x161DbdD73D025E9aEdd4918a67c28e5bf9A87Fb9",
+   "to": "0x29322Ea7EcB34aA6164cb2ddeB9CE650902E4f60",
+   "value": "5000",
+   "validAfter": "0",
+   "validBefore": "1796829377",
+   "nonce": "0xc69b6465d595836fb14e0191728590de652c24f5c9a587e294138abe0114eac0"
+  },
+  "signature": "0xd31423bfebce474fbb5f51762376fe919852dd5db8d44a980bd8b3675cd7172c4e521967532a803b6aeb889af72346d8d9d28de878d7e155f140b973debb5d8c1c"
+ },
+ {
+  "step": "delivered",
+  "ts": 1796829110.288,
+  "ts_iso": "2026-12-09T15:11:50Z",
+  "http_status": 200,
+  "bytes": 12774,
+  "output_hash": "sha256:22320c52b626b63294f60a23c648388f5d7cee8dd7a941750ea4fc8f5b6dfeca",
+  "content_type": "application/json",
+  "settlement": {
+   "success": true,
+   "payer": "0x161DbdD73D025E9aEdd4918a67c28e5bf9A87Fb9",
+   "transaction": "0x347a5555b699bcb8b3bc0deef63b5b8ba9bb83f37d28c1319289443d97841a57",
+   "network": "eip155:8453"
+  },
+  "body_preview": "{\"ticks\":{\"EURUSD\":{\"symbol\":\"EURUSD\",\"best_bid\":\"1.08879\",\"best_ask\":\"1.08878\",\"best_spread\":\"-0.00001\",\"spread_vs_single_source\":\"N/A\",\"server_ts\":1796829109001,\"seq\":75450440,\"fresh_sources\":5,\"sta"
+ },
+ {
+  "step": "tx_confirmed",
+  "ts": 1796829113.391,
+  "ts_iso": "2026-12-09T15:11:53Z",
+  "tx": "0x347a5555b699bcb8b3bc0deef63b5b8ba9bb83f37d28c1319289443d97841a57",
+  "status": "0x1",
+  "block": 68193673
+ },
+ {
+  "step": "receipt",
+  "ts": 1796829116.847,
+  "ts_iso": "2026-12-09T15:11:56Z",
+  "http": 200,
+  "job_state": "paid_output_recorded",
+  "settlement_status": "valid",
+  "amount_matches": true,
+  "payee_matches": true,
+  "denial_codes": [],
+  "event_id": "bd36a4851018dc01272e75750f50113c370bc5d1cb4e31b3bb410db9d9fb0a46"
+ }
+]

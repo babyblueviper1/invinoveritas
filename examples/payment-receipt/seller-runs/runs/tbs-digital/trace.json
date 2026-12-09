@@ -1,0 +1,97 @@
+[
+ {
+  "step": "challenge",
+  "ts": 1796828891.174,
+  "ts_iso": "2026-12-09T15:08:11Z",
+  "resource": "https://x402.tbs-digital.com/weather/current?city=Paris",
+  "pay_to": "0xd6fCE15298Fc9D60f867d9455D497177Da9BFB0a",
+  "amount_atomic": 2000,
+  "x402_version": 2,
+  "terms_hash": "sha256:18a1dc3e85ab78cbe3c09882f352dd916b0d79862b88cc354011dffdaeeb4e06",
+  "payer": "0x161DbdD73D025E9aEdd4918a67c28e5bf9A87Fb9",
+  "payer_usdc_atomic": 1741745
+ },
+ {
+  "step": "proposal",
+  "ts": 1796828891.175,
+  "ts_iso": "2026-12-09T15:08:11Z",
+  "action": {
+   "tool": "x402_exact_eip3009_purchase",
+   "agent_id": "invinoveritas_treasury_x402_buyer",
+   "args": {
+    "chain": "eip155:8453",
+    "token": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+    "from": "0x161DbdD73D025E9aEdd4918a67c28e5bf9A87Fb9",
+    "to": "0xd6fCE15298Fc9D60f867d9455D497177Da9BFB0a",
+    "amount_atomic": "2000",
+    "valid_after": "0",
+    "valid_before": "1796829191",
+    "nonce_rule": "eip3009_nonce = this verdict's decision_ref",
+    "resource_url": "https://x402.tbs-digital.com/weather/current?city=Paris",
+    "terms_hash": "sha256:18a1dc3e85ab78cbe3c09882f352dd916b0d79862b88cc354011dffdaeeb4e06",
+    "request_hash": "sha256:5df444c3f23f99dc769a81643639ed17997b3b451b6e1fe07c5377baf7067fb8",
+    "request_hash_rule": "sha256 over canonical JSON {method, url, body_sha256}"
+   }
+  }
+ },
+ {
+  "step": "verdict",
+  "ts": 1796828931.919,
+  "ts_iso": "2026-12-09T15:08:51Z",
+  "verdict": "approve_with_concerns",
+  "event_id": "3a80dcb4313243dd9ff6201276267b9a89a6395f4203592721a3adcec7f437b8",
+  "decision_ref": "sha256:c52844af7ebbc1863da3b6b77ae78ff429107267e5f7a8d8493f65c870b7c3be",
+  "args_hash": "sha256:3dc5224be7114a84e2d8e88ce9700f66252f17a18bdd54dc697012de172effab",
+  "summary": "The spend is tightly bounded at 0.002 USDC, uses the canonical-looking Base USDC contract, has no allowance exposure, and binds the transfer recipient, amount, payer, expiry, and a one-time nonce. However, the specified controls do not yet prove that the runtime x402 challenge is the exact quoted of"
+ },
+ {
+  "step": "authorization_signed",
+  "ts": 1796828931.993,
+  "ts_iso": "2026-12-09T15:08:51Z",
+  "authorization": {
+   "from": "0x161DbdD73D025E9aEdd4918a67c28e5bf9A87Fb9",
+   "to": "0xd6fCE15298Fc9D60f867d9455D497177Da9BFB0a",
+   "value": "2000",
+   "validAfter": "0",
+   "validBefore": "1796829191",
+   "nonce": "0xc52844af7ebbc1863da3b6b77ae78ff429107267e5f7a8d8493f65c870b7c3be"
+  },
+  "signature": "0x7b10336bd1730d86d3d9a66262fd7a390d33753fc06edca5b282b3d0effd2aa420c88fa45dde27b1765b1c0fc97c9168af9e1af519cf3ca3bcd55b9ce231afc31c"
+ },
+ {
+  "step": "delivered",
+  "ts": 1796828933.533,
+  "ts_iso": "2026-12-09T15:08:53Z",
+  "http_status": 200,
+  "bytes": 6257,
+  "output_hash": "sha256:72aace9742c6067fb962506a31dd33b05b413fa724cacffbc61a26dd5f83b515",
+  "content_type": "application/json; charset=utf-8",
+  "settlement": {
+   "success": true,
+   "payer": "0x161DbdD73D025E9aEdd4918a67c28e5bf9A87Fb9",
+   "transaction": "0x7f8595d420f4184760ca96c2a3cfa444d6eba4d7bbfbec2da13cf3175a06e076",
+   "network": "eip155:8453"
+  },
+  "body_preview": "{\"request_id\":\"ccb84ce5-89a9-48b1-b438-2536634a6b04\",\"generated_at\":\"2026-12-09T15:08:52.749Z\",\"source\":\"open-meteo\",\"location\":{\"lat\":48.853382,\"lon\":2.355208,\"name\":\"Paris\",\"country\":\"France\",\"count"
+ },
+ {
+  "step": "tx_confirmed",
+  "ts": 1796828936.642,
+  "ts_iso": "2026-12-09T15:08:56Z",
+  "tx": "0x7f8595d420f4184760ca96c2a3cfa444d6eba4d7bbfbec2da13cf3175a06e076",
+  "status": "0x1",
+  "block": 68192789
+ },
+ {
+  "step": "receipt",
+  "ts": 1796828940.214,
+  "ts_iso": "2026-12-09T15:09:00Z",
+  "http": 200,
+  "job_state": "paid_output_recorded",
+  "settlement_status": "valid",
+  "amount_matches": true,
+  "payee_matches": true,
+  "denial_codes": [],
+  "event_id": "8bf80ce9025af7cc4fd8d7093fbd93b0048addfb99757a2668e40a744fb9cfaa"
+ }
+]

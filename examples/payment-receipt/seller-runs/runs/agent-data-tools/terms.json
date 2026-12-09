@@ -1,0 +1,31 @@
+{
+ "x402Version": 2,
+ "resource": {
+  "url": "https://agent-data-tools.revmesh2074.workers.dev/weather/forecast?city=London",
+  "description": "Weather forecast by city name or coordinates: current temperature, conditions, precipitation, wind, humidity, cloud cover and pressure, plus an hourly forecast up to 48 hours ahead, for any city on Earth (MET Norway data). Give a city such as London or Tokyo, or lat and lon. Use when an agent needs today's weather or tomorrow's forecast for travel, events, logistics or a daily brief.",
+  "mimeType": "application/json",
+  "serviceName": "Weather forecast by city",
+  "tags": [
+   "weather-forecast",
+   "weather",
+   "forecast",
+   "city-weather",
+   "temperature"
+  ],
+  "iconUrl": "https://glyphcall.com/logo.png"
+ },
+ "accepted": {
+  "scheme": "exact",
+  "network": "eip155:8453",
+  "amount": "2000",
+  "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+  "payTo": "0x6293ded2684F1A76E26bEcef87c137D691Fbf800",
+  "maxTimeoutSeconds": 300,
+  "extra": {
+   "name": "USD Coin",
+   "version": "2"
+  }
+ },
+ "terms_hash": "sha256:e8b8fb9203ba720fdc6ae41b3040f2392ea4b01f25996c882dfee738a04edf51",
+ "terms_hash_rule": "sha256 over the accepted requirement as JSON with sorted keys and no whitespace"
+}

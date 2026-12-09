@@ -1,0 +1,97 @@
+[
+ {
+  "step": "challenge",
+  "ts": 1796829039.697,
+  "ts_iso": "2026-12-09T15:10:39Z",
+  "resource": "https://www.api-xpay.com/x402/ping",
+  "pay_to": "0x589a2314a2E05F45e40C4823Da3Ba58D421dB3d8",
+  "amount_atomic": 5000,
+  "x402_version": 2,
+  "terms_hash": "sha256:920fde99c7fd83d9d3bf78203123ce2a1134be0ebe37df488d07fed1f9f84b0a",
+  "payer": "0x161DbdD73D025E9aEdd4918a67c28e5bf9A87Fb9",
+  "payer_usdc_atomic": 1737745
+ },
+ {
+  "step": "proposal",
+  "ts": 1796829039.697,
+  "ts_iso": "2026-12-09T15:10:39Z",
+  "action": {
+   "tool": "x402_exact_eip3009_purchase",
+   "agent_id": "invinoveritas_treasury_x402_buyer",
+   "args": {
+    "chain": "eip155:8453",
+    "token": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+    "from": "0x161DbdD73D025E9aEdd4918a67c28e5bf9A87Fb9",
+    "to": "0x589a2314a2E05F45e40C4823Da3Ba58D421dB3d8",
+    "amount_atomic": "5000",
+    "valid_after": "0",
+    "valid_before": "1796829099",
+    "nonce_rule": "eip3009_nonce = this verdict's decision_ref",
+    "resource_url": "https://www.api-xpay.com/x402/ping",
+    "terms_hash": "sha256:920fde99c7fd83d9d3bf78203123ce2a1134be0ebe37df488d07fed1f9f84b0a",
+    "request_hash": "sha256:2e9590175bc7acc9619c64d488716079574764098534cb7845fbe19db9accdfc",
+    "request_hash_rule": "sha256 over canonical JSON {method, url, body_sha256}"
+   }
+  }
+ },
+ {
+  "step": "verdict",
+  "ts": 1796829065.87,
+  "ts_iso": "2026-12-09T15:11:05Z",
+  "verdict": "approve_with_concerns",
+  "event_id": "e1821c97c486f487404d00133f02310fdf376d199a9ba2145ba65fea3dc7f0d7",
+  "decision_ref": "sha256:888fc59630921f6e4526f1961e2926e550fe3bba2c8b37b395c06fce79b066e0",
+  "args_hash": "sha256:fc979240fef65f5e91816fe4ed8426f7aa5b944a18065638d8ee98d00a1fa759",
+  "summary": "The authorized USDC spend is tightly bounded at 0.005 USDC, below the stated 0.01 USD cap and well within the stated 1.737745 USDC balance; it uses a fixed recipient, fixed value, and no token allowance. However, the execution criteria do not yet require a successful, payment-bound resource delivery"
+ },
+ {
+  "step": "authorization_signed",
+  "ts": 1796829065.93,
+  "ts_iso": "2026-12-09T15:11:05Z",
+  "authorization": {
+   "from": "0x161DbdD73D025E9aEdd4918a67c28e5bf9A87Fb9",
+   "to": "0x589a2314a2E05F45e40C4823Da3Ba58D421dB3d8",
+   "value": "5000",
+   "validAfter": "0",
+   "validBefore": "1796829099",
+   "nonce": "0x888fc59630921f6e4526f1961e2926e550fe3bba2c8b37b395c06fce79b066e0"
+  },
+  "signature": "0xee8f9204af849813f2c7a924eab080402257c532e32b1d80f62bc26b115d3f974f64f42133fab41e7b9ab5dd113de7abefaf9bc1a885a0cfe8b91962383c4e5c1c"
+ },
+ {
+  "step": "delivered",
+  "ts": 1796829068.63,
+  "ts_iso": "2026-12-09T15:11:08Z",
+  "http_status": 200,
+  "bytes": 83,
+  "output_hash": "sha256:c0792559fe068821853d084f66c18b395e300be2e3a328f723e6a6864e9528e1",
+  "content_type": "application/json; charset=utf-8",
+  "settlement": {
+   "success": true,
+   "transaction": "0x47f33dc8bea238c07fd821246c57129be12122981d83b1e3ad5f13dd0c409539",
+   "network": "eip155:8453",
+   "payer": "0x161DbdD73D025E9aEdd4918a67c28e5bf9A87Fb9"
+  },
+  "body_preview": "{\"success\":true,\"message\":\"pong\",\"network\":\"base\",\"asset\":\"USDC\",\"service\":\"X Pay\"}"
+ },
+ {
+  "step": "tx_confirmed",
+  "ts": 1796829071.732,
+  "ts_iso": "2026-12-09T15:11:11Z",
+  "tx": "0x47f33dc8bea238c07fd821246c57129be12122981d83b1e3ad5f13dd0c409539",
+  "status": "0x1",
+  "block": 68193461
+ },
+ {
+  "step": "receipt",
+  "ts": 1796829075.149,
+  "ts_iso": "2026-12-09T15:11:15Z",
+  "http": 200,
+  "job_state": "paid_output_recorded",
+  "settlement_status": "valid",
+  "amount_matches": true,
+  "payee_matches": true,
+  "denial_codes": [],
+  "event_id": "212ea7a72b43466f85a3b338aab2b010bd38c82594eb3391f518b53e12e8e46c"
+ }
+]

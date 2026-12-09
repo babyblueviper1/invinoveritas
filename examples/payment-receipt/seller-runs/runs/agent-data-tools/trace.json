@@ -1,0 +1,97 @@
+[
+ {
+  "step": "challenge",
+  "ts": 1796828987.547,
+  "ts_iso": "2026-12-09T15:09:47Z",
+  "resource": "https://agent-data-tools.revmesh2074.workers.dev/weather/forecast?city=London",
+  "pay_to": "0x6293ded2684F1A76E26bEcef87c137D691Fbf800",
+  "amount_atomic": 2000,
+  "x402_version": 2,
+  "terms_hash": "sha256:e8b8fb9203ba720fdc6ae41b3040f2392ea4b01f25996c882dfee738a04edf51",
+  "payer": "0x161DbdD73D025E9aEdd4918a67c28e5bf9A87Fb9",
+  "payer_usdc_atomic": 1739745
+ },
+ {
+  "step": "proposal",
+  "ts": 1796828987.547,
+  "ts_iso": "2026-12-09T15:09:47Z",
+  "action": {
+   "tool": "x402_exact_eip3009_purchase",
+   "agent_id": "invinoveritas_treasury_x402_buyer",
+   "args": {
+    "chain": "eip155:8453",
+    "token": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+    "from": "0x161DbdD73D025E9aEdd4918a67c28e5bf9A87Fb9",
+    "to": "0x6293ded2684F1A76E26bEcef87c137D691Fbf800",
+    "amount_atomic": "2000",
+    "valid_after": "0",
+    "valid_before": "1796829287",
+    "nonce_rule": "eip3009_nonce = this verdict's decision_ref",
+    "resource_url": "https://agent-data-tools.revmesh2074.workers.dev/weather/forecast?city=London",
+    "terms_hash": "sha256:e8b8fb9203ba720fdc6ae41b3040f2392ea4b01f25996c882dfee738a04edf51",
+    "request_hash": "sha256:9c8b514ff8e7be5171408bb66bae43edf274c5859327a14152a06aa7048c148d",
+    "request_hash_rule": "sha256 over canonical JSON {method, url, body_sha256}"
+   }
+  }
+ },
+ {
+  "step": "verdict",
+  "ts": 1796829027.644,
+  "ts_iso": "2026-12-09T15:10:27Z",
+  "verdict": "approve_with_concerns",
+  "event_id": "4c5cddec18caf93465a61af6a4ce08dd481279721a07e9aff0e33356145957e6",
+  "decision_ref": "sha256:92b6599af7f6460113a342568d2cbb43b5ef7d2694b1b922eff027c1be7dea94",
+  "args_hash": "sha256:fb209e4850c06dbc9c292a1c72ce9fa65db802998d31f18c19d07369b25c7fab",
+  "summary": "The authorization is exact-value, uses the stated Base USDC contract, has no token allowance, and the 0.002 USDC spend is safely below both the 0.01 USD cap and stated balance. Approval should be conditional on a fresh validity-window check and stronger settlement/delivery evidence, because the fixe"
+ },
+ {
+  "step": "authorization_signed",
+  "ts": 1796829027.706,
+  "ts_iso": "2026-12-09T15:10:27Z",
+  "authorization": {
+   "from": "0x161DbdD73D025E9aEdd4918a67c28e5bf9A87Fb9",
+   "to": "0x6293ded2684F1A76E26bEcef87c137D691Fbf800",
+   "value": "2000",
+   "validAfter": "0",
+   "validBefore": "1796829287",
+   "nonce": "0x92b6599af7f6460113a342568d2cbb43b5ef7d2694b1b922eff027c1be7dea94"
+  },
+  "signature": "0xe89b7510393f52caec96ec539a990f264fced1787afdac77269b7279497f215575374a23b19e6f1f821762b12bd396639848560b3b5b15f8020ca0b458daed5b1b"
+ },
+ {
+  "step": "delivered",
+  "ts": 1796829030.513,
+  "ts_iso": "2026-12-09T15:10:30Z",
+  "http_status": 200,
+  "bytes": 2887,
+  "output_hash": "sha256:658c7630568c4e8c0cec831ecdd42e7f00d312cb42cad0770515fc0c79b8f3e9",
+  "content_type": "application/json",
+  "settlement": {
+   "success": true,
+   "payer": "0x161DbdD73D025E9aEdd4918a67c28e5bf9A87Fb9",
+   "transaction": "0x99b613827e201ded404ff7c3fee991353c704edda4e5b450dfe470c12d83b4ef",
+   "network": "eip155:8453"
+  },
+  "body_preview": "{\"place\":\"London\",\"latitude\":51.5074,\"longitude\":-0.1278,\"elevationM\":8,\"current\":{\"time\":\"2026-12-09T14:00:00Z\",\"temperatureC\":11,\"conditions\":\"cloudy\",\"precipitationMm\":0,\"windSpeedMs\":4,\"windFromDe"
+ },
+ {
+  "step": "tx_confirmed",
+  "ts": 1796829033.616,
+  "ts_iso": "2026-12-09T15:10:33Z",
+  "tx": "0x99b613827e201ded404ff7c3fee991353c704edda4e5b450dfe470c12d83b4ef",
+  "status": "0x1",
+  "block": 68193273
+ },
+ {
+  "step": "receipt",
+  "ts": 1796829037.081,
+  "ts_iso": "2026-12-09T15:10:37Z",
+  "http": 200,
+  "job_state": "paid_output_recorded",
+  "settlement_status": "valid",
+  "amount_matches": true,
+  "payee_matches": true,
+  "denial_codes": [],
+  "event_id": "d84ccd57771e1e3251c7be45f7a8bf94218aa2e8e2775152fba20a90141e6759"
+ }
+]

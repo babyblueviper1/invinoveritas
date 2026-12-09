@@ -1,0 +1,12 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=utf-8",
+ "content_encoding": null,
+ "body_sha256": "cf8be5e3ce8b8db5b422f2412862371f4181d67532f86dd4e57608b18ec32a41",
+ "request": {
+  "method": "GET",
+  "url": "https://www.api-xpay.com/x402/ping",
+  "body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+ },
+ "response_hash_rule": "sha256 over canonical JSON {status, content_type, content_encoding, body_sha256}; body_sha256 after Content-Encoding is undone"
+}

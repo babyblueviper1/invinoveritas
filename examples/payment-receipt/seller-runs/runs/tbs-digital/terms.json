@@ -1,0 +1,30 @@
+{
+ "x402Version": 2,
+ "resource": {
+  "url": "https://x402.tbs-digital.com/weather/current",
+  "description": "Weather forecast by city name or coordinates: current temperature, feels-like, conditions, humidity, wind and gusts, pressure, UV, precipitation, plus 24-hour hourly and 7-day daily forecast, air quality, solar radiation, sunrise/sunset, moon phase and rule-derived alerts (heat, freeze, wind, rain, thunderstorm, UV). One call replaces separate forecast, air-quality and astronomy lookups. Local timezone.",
+  "mimeType": "application/json",
+  "serviceName": "TBS Weather & Climate API",
+  "tags": [
+   "weather",
+   "forecast",
+   "current-conditions",
+   "air-quality",
+   "alerts"
+  ]
+ },
+ "accepted": {
+  "scheme": "exact",
+  "network": "eip155:8453",
+  "amount": "2000",
+  "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+  "payTo": "0xd6fCE15298Fc9D60f867d9455D497177Da9BFB0a",
+  "maxTimeoutSeconds": 300,
+  "extra": {
+   "name": "USD Coin",
+   "version": "2"
+  }
+ },
+ "terms_hash": "sha256:18a1dc3e85ab78cbe3c09882f352dd916b0d79862b88cc354011dffdaeeb4e06",
+ "terms_hash_rule": "sha256 over the accepted requirement as JSON with sorted keys and no whitespace"
+}
