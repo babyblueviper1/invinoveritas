@@ -1,0 +1,43 @@
+{
+  "type": "counterparty_delivery_receipt",
+  "version": "ars-evidence/0.1",
+  "receipt_id": "lumi-xrpl-1DA6FB09A5C9CD23880F2B93883DEC8C70A143D067E6601ADE02A784971F2376",
+  "issued_at": "2026-12-10T10:35:37Z",
+  "issuer": {
+    "name": "Lumi",
+    "methodology_url": "https://api.lumitrades.io/v1/trust/methodology",
+    "methodology_version": "v0"
+  },
+  "seller": {
+    "vendor_id": "invinoveritas",
+    "endpoint": "https://api.babyblueviper.com/signals/full",
+    "domain": "api.babyblueviper.com",
+    "pay_to": "rhFHztjS63h6fs5vXgTotuL7jsuryUvDSF"
+  },
+  "payment": {
+    "network": "xrpl:0",
+    "asset": "XRP",
+    "amount": "0.02397",
+    "amount_atomic": 23970,
+    "tx_hash": "1DA6FB09A5C9CD23880F2B93883DEC8C70A143D067E6601ADE02A784971F2376",
+    "payer": "rM8kmmnz5qPMg7V3r7SHYXgDGvm8PhzLvM",
+    "ledger_result": "tesSUCCESS",
+    "ledger_index": 108891136
+  },
+  "delivery": {
+    "observed_at": "2026-12-10T10:32:42.000Z",
+    "http_status": 200,
+    "data_returned": true,
+    "outcome": "delivered",
+    "latency_ms": 7242,
+    "source": "Lumi daily test-buy (XRPL)"
+  },
+  "receipt_hash": "f980c2c40733a6d8ab761b530f965ac33976d9b81856418546bd93a0714e2e89",
+  "signer": {
+    "key_type": "ripple-keypairs",
+    "address": "rM8kmmnz5qPMg7V3r7SHYXgDGvm8PhzLvM",
+    "public_key": "EDA52213FF1BB2C4465EC162EC7BAFE7157E59015D892B87CE5117CC52AF9C7B72",
+    "message": "lumi-receipt:xrpl:0:1DA6FB09A5C9CD23880F2B93883DEC8C70A143D067E6601ADE02A784971F2376:f980c2c40733a6d8ab761b530f965ac33976d9b81856418546bd93a0714e2e89",
+    "signature": "F6A2D77511E0EC98A9506F1B69B6D2CFCB112A015B73A2CA762C82EA40AC9305D1D7BAAAE9BA85945880820D9D191CA8744E6F9118CA6EE33EE52529AD61B702"
+  }
+}
