@@ -1,0 +1,12 @@
+{
+ "status": 200,
+ "content_type": "application/json",
+ "content_encoding": "gzip",
+ "body_sha256": "77b26c70d612be2e588d833286b0876166d2cf455db68ec659b94d639d9d6ab3",
+ "request": {
+  "method": "GET",
+  "url": "https://www.blockchainiq.co/api/x402/v1/brief",
+  "body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+ },
+ "response_hash_rule": "sha256 over canonical JSON {status, content_type, content_encoding, body_sha256}; body_sha256 after Content-Encoding is undone"
+}

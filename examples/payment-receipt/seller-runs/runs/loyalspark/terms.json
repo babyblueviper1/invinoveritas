@@ -1,0 +1,281 @@
+{
+ "x402Version": 2,
+ "resource": {
+  "url": "https://api.loyalspark.online/x402-gateway/recipient-mcp-tools/prepare_loyalty_token_transfer",
+  "method": "POST",
+  "description": "Build B20/ERC-20 transfer calldata for the holder wallet to send loyalty tokens to any address (submit tx locally). Loyal Spark: loyalty points, rewards & vouchers API on Base (REST + MCP, USDC via x402). Pay-only works: the paying wallet is the caller; API key optional. Docs: loyalspark.online/for-agents",
+  "mimeType": "application/json"
+ },
+ "accepted": {
+  "scheme": "exact",
+  "network": "eip155:8453",
+  "amount": "5000",
+  "maxAmountRequired": "5000",
+  "maxTimeoutSeconds": 300,
+  "resource": "https://api.loyalspark.online/x402-gateway/recipient-mcp-tools/prepare_loyalty_token_transfer",
+  "description": "Build B20/ERC-20 transfer calldata for the holder wallet to send loyalty tokens to any address (submit tx locally). Loyal Spark: loyalty points, rewards & vouchers API on Base (REST + MCP, USDC via x402). Pay-only works: the paying wallet is the caller; API key optional. Docs: loyalspark.online/for-agents",
+  "mimeType": "application/json",
+  "payTo": "0x40a8CdD6a10EC1a8cB3dFb2834675e7a2CF4ad8b",
+  "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+  "extra": {
+   "name": "USD Coin",
+   "version": "2",
+   "provider": "Loyal Spark",
+   "brand": "Loyal Spark",
+   "website": "https://loyalspark.online",
+   "documentation": "https://loyalspark.online/for-agents",
+   "builderCode": "bc_wdmnog7m",
+   "description": "Loyal Spark Recipient MCP. POST the tool arguments as the JSON body (or the JSON-RPC tools/call body) to this x402 URL, then repeat it with PAYMENT-SIGNATURE / X-PAYMENT; gateway forwards to https://api.loyalspark.online/recipient-loyalty-mcp. Pay-only works: the paying wallet is the caller; API key optional.",
+   "mcpServer": "https://api.loyalspark.online/recipient-loyalty-mcp",
+   "mcpTool": "prepare_loyalty_token_transfer"
+  },
+  "outputSchema": {
+   "input": {
+    "type": "mcp",
+    "toolName": "prepare_loyalty_token_transfer",
+    "transport": "streamable-http",
+    "description": "Build B20/ERC-20 transfer calldata for the holder wallet to send loyalty tokens to any address (submit tx locally). Pay-only works: the paying wallet is the caller; API key optional.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "token_address": {
+       "type": "string",
+       "pattern": "^0x[a-fA-F0-9]{40}$",
+       "description": "Loyalty program token contract. Defaults to the demo LSCSC token when the call has no input."
+      },
+      "to": {
+       "type": "string",
+       "pattern": "^0x[a-fA-F0-9]{40}$",
+       "description": "Recipient wallet address."
+      },
+      "to_address": {
+       "type": "string",
+       "pattern": "^0x[a-fA-F0-9]{40}$",
+       "description": "Alias for to (same as REST to_address)."
+      },
+      "amount": {
+       "type": "number",
+       "description": "Whole-token amount to transfer."
+      }
+     },
+     "anyOf": [
+      {
+       "maxProperties": 0
+      },
+      {
+       "required": [
+        "token_address",
+        "amount"
+       ],
+       "anyOf": [
+        {
+         "required": [
+          "to"
+         ]
+        },
+        {
+         "required": [
+          "to_address"
+         ]
+        }
+       ]
+      }
+     ],
+     "description": "A call with no input returns a paid read-only demo view (demo program LSCSC, its rewards, the inputs to pass, next_steps). Send your own input to perform the call.",
+     "x-bare-call-default": "view"
+    }
+   }
+  },
+  "extensions": {
+   "bazaar": {
+    "info": {
+     "input": {
+      "type": "http",
+      "method": "POST",
+      "bodyType": "json",
+      "body": {
+       "token_address": "0xb2000000000000000000008ce542828ec5f09bb7",
+       "amount": 10,
+       "to": "0x0000000000000000000000000000000000000002"
+      },
+      "headers": {}
+     },
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "token_address": {
+        "type": "string",
+        "pattern": "^0x[a-fA-F0-9]{40}$",
+        "description": "Loyalty program token contract. Defaults to the demo LSCSC token when the call has no input."
+       },
+       "to": {
+        "type": "string",
+        "pattern": "^0x[a-fA-F0-9]{40}$",
+        "description": "Recipient wallet address."
+       },
+       "to_address": {
+        "type": "string",
+        "pattern": "^0x[a-fA-F0-9]{40}$",
+        "description": "Alias for to (same as REST to_address)."
+       },
+       "amount": {
+        "type": "number",
+        "description": "Whole-token amount to transfer."
+       }
+      },
+      "anyOf": [
+       {
+        "maxProperties": 0
+       },
+       {
+        "required": [
+         "token_address",
+         "amount"
+        ],
+        "anyOf": [
+         {
+          "required": [
+           "to"
+          ]
+         },
+         {
+          "required": [
+           "to_address"
+          ]
+         }
+        ]
+       }
+      ],
+      "description": "A call with no input returns a paid read-only demo view (demo program LSCSC, its rewards, the inputs to pass, next_steps). Send your own input to perform the call.",
+      "x-bare-call-default": "view"
+     },
+     "output": {
+      "type": "json",
+      "example": {
+       "jsonrpc": "2.0",
+       "id": 1,
+       "result": {
+        "content": [
+         {
+          "type": "text",
+          "text": "{...}"
+         }
+        ],
+        "structuredContent": {}
+       }
+      }
+     },
+     "mcp": {
+      "toolName": "prepare_loyalty_token_transfer",
+      "transport": "streamable-http",
+      "server": "https://api.loyalspark.online/recipient-loyalty-mcp",
+      "body": "Tool arguments as the JSON body, or the JSON-RPC tools/call envelope."
+     }
+    },
+    "schema": {
+     "$schema": "https://json-schema.org/draft/2020-12/schema",
+     "type": "object",
+     "properties": {
+      "input": {
+       "type": "object",
+       "properties": {
+        "type": {
+         "type": "string",
+         "const": "http"
+        },
+        "method": {
+         "type": "string",
+         "enum": [
+          "POST",
+          "PUT",
+          "PATCH"
+         ]
+        },
+        "bodyType": {
+         "type": "string",
+         "enum": [
+          "json",
+          "form-data",
+          "text"
+         ]
+        },
+        "body": {
+         "type": "object"
+        },
+        "queryParams": {
+         "type": "object",
+         "additionalProperties": {
+          "type": "string"
+         }
+        },
+        "headers": {
+         "type": "object",
+         "additionalProperties": {
+          "type": "string"
+         }
+        }
+       },
+       "required": [
+        "type",
+        "method",
+        "bodyType",
+        "body"
+       ],
+       "additionalProperties": false
+      },
+      "inputSchema": {
+       "type": "object"
+      },
+      "output": {
+       "type": "object",
+       "properties": {
+        "type": {
+         "type": "string"
+        },
+        "example": {}
+       },
+       "required": [
+        "type"
+       ]
+      }
+     },
+     "required": [
+      "input"
+     ]
+    }
+   },
+   "builder-code": {
+    "info": {
+     "a": "bc_wdmnog7m"
+    },
+    "schema": {
+     "$schema": "https://json-schema.org/draft/2020-12/schema",
+     "type": "object",
+     "properties": {
+      "a": {
+       "type": "string",
+       "pattern": "^[a-z0-9_]{1,32}$",
+       "description": "App builder code"
+      },
+      "w": {
+       "type": "string",
+       "pattern": "^[a-z0-9_]{1,32}$",
+       "description": "Wallet builder code"
+      },
+      "s": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9_]{1,32}$"
+       },
+       "description": "Service builder codes"
+      }
+     },
+     "additionalProperties": false
+    }
+   }
+  }
+ },
+ "terms_hash": "sha256:235b37e18414029ef201d7d1dcf50f9977fd73d480c161fbb2efb71eecb6c387",
+ "terms_hash_rule": "sha256 over the accepted requirement as JSON with sorted keys and no whitespace"
+}

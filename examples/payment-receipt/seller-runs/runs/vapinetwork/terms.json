@@ -1,0 +1,23 @@
+{
+ "x402Version": 2,
+ "resource": {
+  "url": "https://api.vapinetwork.ai/shim/lifi/chains",
+  "description": "Hosted by vAPI for LI.FI: Fetches the supported chains.",
+  "mimeType": "application/json",
+  "serviceName": "LI.FI via vAPI"
+ },
+ "accepted": {
+  "scheme": "exact",
+  "network": "eip155:8453",
+  "amount": "1000",
+  "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+  "payTo": "0x29A57013BbF3fDBE2cCD6D3612FD45fd7ef27984",
+  "maxTimeoutSeconds": 120,
+  "extra": {
+   "name": "USD Coin",
+   "version": "2"
+  }
+ },
+ "terms_hash": "sha256:a35a433b84f451a9abc311d5007bde734ba6943419d736584eb5cce3f860af36",
+ "terms_hash_rule": "sha256 over the accepted requirement as JSON with sorted keys and no whitespace"
+}

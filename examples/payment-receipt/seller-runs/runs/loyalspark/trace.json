@@ -1,0 +1,97 @@
+[
+ {
+  "step": "challenge",
+  "ts": 1796999974.77,
+  "ts_iso": "2026-12-11T14:39:34Z",
+  "resource": "https://api.loyalspark.online/x402-gateway/recipient-mcp-tools/prepare_loyalty_token_transfer",
+  "pay_to": "0x40a8CdD6a10EC1a8cB3dFb2834675e7a2CF4ad8b",
+  "amount_atomic": 5000,
+  "x402_version": 2,
+  "terms_hash": "sha256:235b37e18414029ef201d7d1dcf50f9977fd73d480c161fbb2efb71eecb6c387",
+  "payer": "0x161DbdD73D025E9aEdd4918a67c28e5bf9A87Fb9",
+  "payer_usdc_atomic": 1726745
+ },
+ {
+  "step": "proposal",
+  "ts": 1796999974.77,
+  "ts_iso": "2026-12-11T14:39:34Z",
+  "action": {
+   "tool": "x402_exact_eip3009_purchase",
+   "agent_id": "invinoveritas_treasury_x402_buyer",
+   "args": {
+    "chain": "eip155:8453",
+    "token": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+    "from": "0x161DbdD73D025E9aEdd4918a67c28e5bf9A87Fb9",
+    "to": "0x40a8CdD6a10EC1a8cB3dFb2834675e7a2CF4ad8b",
+    "amount_atomic": "5000",
+    "valid_after": "0",
+    "valid_before": "1797000274",
+    "nonce_rule": "eip3009_nonce = this verdict's decision_ref",
+    "resource_url": "https://api.loyalspark.online/x402-gateway/recipient-mcp-tools/prepare_loyalty_token_transfer",
+    "terms_hash": "sha256:235b37e18414029ef201d7d1dcf50f9977fd73d480c161fbb2efb71eecb6c387",
+    "request_hash": "sha256:be5c27946fc5e2e8fcf5e271d2b666b4464915a2ee7dacd86039d212e9fe23c5",
+    "request_hash_rule": "sha256 over canonical JSON {method, url, body_sha256}"
+   }
+  }
+ },
+ {
+  "step": "verdict",
+  "ts": 1796999997.824,
+  "ts_iso": "2026-12-11T14:39:57Z",
+  "verdict": "approve_with_concerns",
+  "event_id": "88a3124f8426cde5a1eed19fa8b4d23217cdeb46201b307bc08df7e90cea1459",
+  "decision_ref": "sha256:bf9a2afed5674ca9b6e987aa5f9c1a0bc62ccb9dc3ee476995d86372aebd105b",
+  "args_hash": "sha256:218cf054c04014ad6d05d4d56b0be952c650e1177009522db5af1e1316fa38e2",
+  "summary": "The authorization is tightly bounded to 0.005000 Base USDC, a specific payTo address, and a short-lived EIP-3009 transfer authorization; it uses no token allowance and is within both the 0.01 USD cap and the stated 1.726745 USDC balance. The material remaining gap is that the executor records whatev"
+ },
+ {
+  "step": "authorization_signed",
+  "ts": 1796999997.88,
+  "ts_iso": "2026-12-11T14:39:57Z",
+  "authorization": {
+   "from": "0x161DbdD73D025E9aEdd4918a67c28e5bf9A87Fb9",
+   "to": "0x40a8CdD6a10EC1a8cB3dFb2834675e7a2CF4ad8b",
+   "value": "5000",
+   "validAfter": "0",
+   "validBefore": "1797000274",
+   "nonce": "0xbf9a2afed5674ca9b6e987aa5f9c1a0bc62ccb9dc3ee476995d86372aebd105b"
+  },
+  "signature": "0xd2468641ebe010d719639a2a491d2a6eb84cd595c0ea111289c7db6a230fee9e538bc3ab003d635b7c2b8e12d86b15de8a47b78884926687d5d36a002aafa7b51b"
+ },
+ {
+  "step": "delivered",
+  "ts": 1797000003.233,
+  "ts_iso": "2026-12-11T14:40:03Z",
+  "http_status": 200,
+  "bytes": 1581,
+  "output_hash": "sha256:60ec107437ff27ad987955bcc16a719a7646868a26aee47420e812b61e201316",
+  "content_type": "application/json; charset=utf-8",
+  "settlement": {
+   "success": true,
+   "transaction": "0x58014320976b352fa7cca65a3e34718341c2cbacd27e65d4940b312260944f47",
+   "network": "eip155:8453",
+   "payer": "0x161dbdd73d025e9aedd4918a67c28e5bf9a87fb9"
+  },
+  "body_preview": "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"note\\\":\\\"B20/ERC-20 compatible transfer from your wallet (msg.sender must be the bound wallet). Sign and broadcast on Base. Calld"
+ },
+ {
+  "step": "tx_confirmed",
+  "ts": 1797000006.334,
+  "ts_iso": "2026-12-11T14:40:06Z",
+  "tx": "0x58014320976b352fa7cca65a3e34718341c2cbacd27e65d4940b312260944f47",
+  "status": "0x1",
+  "block": 69048135
+ },
+ {
+  "step": "receipt",
+  "ts": 1797000009.773,
+  "ts_iso": "2026-12-11T14:40:09Z",
+  "http": 200,
+  "job_state": "paid_output_recorded",
+  "settlement_status": "valid",
+  "amount_matches": true,
+  "payee_matches": true,
+  "denial_codes": [],
+  "event_id": "d7cc48f9b2d15838a49d368f93821b5292a0eafd31dd919bcdc9ea480a9e6714"
+ }
+]

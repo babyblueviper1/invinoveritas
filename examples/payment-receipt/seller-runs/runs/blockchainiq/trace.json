@@ -1,0 +1,97 @@
+[
+ {
+  "step": "challenge",
+  "ts": 1797000011.54,
+  "ts_iso": "2026-12-11T14:40:11Z",
+  "resource": "https://www.blockchainiq.co/api/x402/v1/brief",
+  "pay_to": "0x617dA9383fbA67e86137BC4924b8b7E400fB7C9e",
+  "amount_atomic": 10000,
+  "x402_version": 2,
+  "terms_hash": "sha256:4de5585dfa3f582b3a44bd32a3a3130da151112801801fe7faa62640e9cf2f87",
+  "payer": "0x161DbdD73D025E9aEdd4918a67c28e5bf9A87Fb9",
+  "payer_usdc_atomic": 1721745
+ },
+ {
+  "step": "proposal",
+  "ts": 1797000011.541,
+  "ts_iso": "2026-12-11T14:40:11Z",
+  "action": {
+   "tool": "x402_exact_eip3009_purchase",
+   "agent_id": "invinoveritas_treasury_x402_buyer",
+   "args": {
+    "chain": "eip155:8453",
+    "token": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+    "from": "0x161DbdD73D025E9aEdd4918a67c28e5bf9A87Fb9",
+    "to": "0x617dA9383fbA67e86137BC4924b8b7E400fB7C9e",
+    "amount_atomic": "10000",
+    "valid_after": "0",
+    "valid_before": "1797000311",
+    "nonce_rule": "eip3009_nonce = this verdict's decision_ref",
+    "resource_url": "https://www.blockchainiq.co/api/x402/v1/brief",
+    "terms_hash": "sha256:4de5585dfa3f582b3a44bd32a3a3130da151112801801fe7faa62640e9cf2f87",
+    "request_hash": "sha256:e4d62defa585b4698b6e4392cbf8e13b2fc6594279ff5121b7932314256bf1f6",
+    "request_hash_rule": "sha256 over canonical JSON {method, url, body_sha256}"
+   }
+  }
+ },
+ {
+  "step": "verdict",
+  "ts": 1797000047.941,
+  "ts_iso": "2026-12-11T14:40:47Z",
+  "verdict": "approve_with_concerns",
+  "event_id": "9735a97d8f315a6e69fef61e44445d833780ba68a1a8415ba534c8c427ea4359",
+  "decision_ref": "sha256:be5c1c85a2b871971e8c73f8549337ff0b24338e8990a2e8c47e126d793a1e16",
+  "args_hash": "sha256:7a70a528582a58f4c490c629cf99a7d056731798170920b3e684ef390dc1a537",
+  "summary": "The authorization is tightly bounded to 0.010000 Base USDC, a fixed recipient, and a short validity window; it is within the stated 0.01 USD cap and does not create an allowance. However, the specified execution checks do not fully bind the actual served payment terms or prove that the paid response"
+ },
+ {
+  "step": "authorization_signed",
+  "ts": 1797000048.013,
+  "ts_iso": "2026-12-11T14:40:48Z",
+  "authorization": {
+   "from": "0x161DbdD73D025E9aEdd4918a67c28e5bf9A87Fb9",
+   "to": "0x617dA9383fbA67e86137BC4924b8b7E400fB7C9e",
+   "value": "10000",
+   "validAfter": "0",
+   "validBefore": "1797000311",
+   "nonce": "0xbe5c1c85a2b871971e8c73f8549337ff0b24338e8990a2e8c47e126d793a1e16"
+  },
+  "signature": "0x1eb2e24887102447a1ded06dc28fdcb4c1461e58a35be858462f0acca76cbf1212cf2d16bb99c7e69968ae9b702676786b01eb58725cc152821b50c8952bcc2b1b"
+ },
+ {
+  "step": "delivered",
+  "ts": 1797000049.505,
+  "ts_iso": "2026-12-11T14:40:49Z",
+  "http_status": 200,
+  "bytes": 1011,
+  "output_hash": "sha256:881f23b86ab79ec272b2a2a88aba0aa0f4a372a2ed6cde933c5cc47a882b78cf",
+  "content_type": "application/json",
+  "settlement": {
+   "success": true,
+   "payer": "0x161DbdD73D025E9aEdd4918a67c28e5bf9A87Fb9",
+   "transaction": "0xf918af91694bbfbeed3dde44f10bd74bdb2ee71135305578b6bbb498c793716e",
+   "network": "eip155:8453"
+  },
+  "body_preview": "{\"source\":\"Blockchain IQ\",\"disclaimer\":\"Market data and analysis, not investment advice.\",\"terms\":\"https://www.blockchainiq.co/terms\",\"flagCount\":0,\"eventCount\":0,\"data\":{\"asOf\":\"2026-12-11T14:40:48.2"
+ },
+ {
+  "step": "tx_confirmed",
+  "ts": 1797000052.609,
+  "ts_iso": "2026-12-11T14:40:52Z",
+  "tx": "0xf918af91694bbfbeed3dde44f10bd74bdb2ee71135305578b6bbb498c793716e",
+  "status": "0x1",
+  "block": 69048368
+ },
+ {
+  "step": "receipt",
+  "ts": 1797000055.96,
+  "ts_iso": "2026-12-11T14:40:55Z",
+  "http": 200,
+  "job_state": "paid_output_recorded",
+  "settlement_status": "valid",
+  "amount_matches": true,
+  "payee_matches": true,
+  "denial_codes": [],
+  "event_id": "201ab87305a8420a234c00b411f65a4e7aad503c2bd7ce17e58014c6db86024e"
+ }
+]

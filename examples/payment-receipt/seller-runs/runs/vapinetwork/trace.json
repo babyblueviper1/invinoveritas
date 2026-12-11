@@ -1,0 +1,97 @@
+[
+ {
+  "step": "challenge",
+  "ts": 1796999926.211,
+  "ts_iso": "2026-12-11T14:38:46Z",
+  "resource": "https://api.vapinetwork.ai/shim/lifi/chains",
+  "pay_to": "0x29A57013BbF3fDBE2cCD6D3612FD45fd7ef27984",
+  "amount_atomic": 1000,
+  "x402_version": 2,
+  "terms_hash": "sha256:a35a433b84f451a9abc311d5007bde734ba6943419d736584eb5cce3f860af36",
+  "payer": "0x161DbdD73D025E9aEdd4918a67c28e5bf9A87Fb9",
+  "payer_usdc_atomic": 1727745
+ },
+ {
+  "step": "proposal",
+  "ts": 1796999926.211,
+  "ts_iso": "2026-12-11T14:38:46Z",
+  "action": {
+   "tool": "x402_exact_eip3009_purchase",
+   "agent_id": "invinoveritas_treasury_x402_buyer",
+   "args": {
+    "chain": "eip155:8453",
+    "token": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+    "from": "0x161DbdD73D025E9aEdd4918a67c28e5bf9A87Fb9",
+    "to": "0x29A57013BbF3fDBE2cCD6D3612FD45fd7ef27984",
+    "amount_atomic": "1000",
+    "valid_after": "0",
+    "valid_before": "1797000046",
+    "nonce_rule": "eip3009_nonce = this verdict's decision_ref",
+    "resource_url": "https://api.vapinetwork.ai/shim/lifi/chains",
+    "terms_hash": "sha256:a35a433b84f451a9abc311d5007bde734ba6943419d736584eb5cce3f860af36",
+    "request_hash": "sha256:9a4d2bbb5c3fefd723326e770af31121db0d39100edc75ac404fd7e04a7d1c40",
+    "request_hash_rule": "sha256 over canonical JSON {method, url, body_sha256}"
+   }
+  }
+ },
+ {
+  "step": "verdict",
+  "ts": 1796999964.598,
+  "ts_iso": "2026-12-11T14:39:24Z",
+  "verdict": "approve_with_concerns",
+  "event_id": "f1aa7f8a04d78aeba7146a0ceab793120cd4a5576590b6ef74c882bb26f2c342",
+  "decision_ref": "sha256:7746ee1c8dd98ab86b90f8a9ba33cb70f5edf7ea49ac4f178783dad2f54f8c0f",
+  "args_hash": "sha256:804782889c8e2fc80e2cbe50249429a84e05e5ce85a1d1966f0f21031b9b32d4",
+  "summary": "The transfer is tightly bounded to 0.001 USDC, below the 0.01 USD cap and far below the stated 1.727745 USDC balance; it uses the canonical Base USDC address, a fixed recipient, fixed value, and a nonce tied to this decision. However, the authorization does not make payment atomic with delivery, and"
+ },
+ {
+  "step": "authorization_signed",
+  "ts": 1796999964.681,
+  "ts_iso": "2026-12-11T14:39:24Z",
+  "authorization": {
+   "from": "0x161DbdD73D025E9aEdd4918a67c28e5bf9A87Fb9",
+   "to": "0x29A57013BbF3fDBE2cCD6D3612FD45fd7ef27984",
+   "value": "1000",
+   "validAfter": "0",
+   "validBefore": "1797000046",
+   "nonce": "0x7746ee1c8dd98ab86b90f8a9ba33cb70f5edf7ea49ac4f178783dad2f54f8c0f"
+  },
+  "signature": "0x49aa654aa53051163f54e5e95cbe1ea424d2da76ca33a9ef33d96144ee5cdf5f4c5886b02bb03f03fbbfe2cb1fcc742318fe026205963987d72ecc012008598a1c"
+ },
+ {
+  "step": "delivered",
+  "ts": 1796999965.911,
+  "ts_iso": "2026-12-11T14:39:25Z",
+  "http_status": 200,
+  "bytes": 74554,
+  "output_hash": "sha256:5ee111f8a8556a78970a89c8b2a864f08d5d45644a02009c2a04a31aecaa7f47",
+  "content_type": "application/json; charset=utf-8",
+  "settlement": {
+   "success": true,
+   "payer": "0x161DbdD73D025E9aEdd4918a67c28e5bf9A87Fb9",
+   "transaction": "0x411abe6c6c0ad58758d04482b5a95742b58d915a7a47b8becf245fc4f65da4f7",
+   "network": "eip155:8453"
+  },
+  "body_preview": "{\"chains\":[{\"key\":\"eth\",\"chainType\":\"EVM\",\"name\":\"Ethereum\",\"coin\":\"ETH\",\"id\":1,\"mainnet\":true,\"logoURI\":\"https://raw.githubusercontent.com/lifinance/types/main/src/assets/icons/chains/ethereum.svg\",\""
+ },
+ {
+  "step": "tx_confirmed",
+  "ts": 1796999969.019,
+  "ts_iso": "2026-12-11T14:39:29Z",
+  "tx": "0x411abe6c6c0ad58758d04482b5a95742b58d915a7a47b8becf245fc4f65da4f7",
+  "status": "0x1",
+  "block": 69047951
+ },
+ {
+  "step": "receipt",
+  "ts": 1796999972.555,
+  "ts_iso": "2026-12-11T14:39:32Z",
+  "http": 200,
+  "job_state": "paid_output_recorded",
+  "settlement_status": "valid",
+  "amount_matches": true,
+  "payee_matches": true,
+  "denial_codes": [],
+  "event_id": "146e0d8585e360ed60208fef5913e8083791763957a6bc5d46b86ead9634996b"
+ }
+]

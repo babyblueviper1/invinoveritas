@@ -1,0 +1,12 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=utf-8",
+ "content_encoding": "gzip",
+ "body_sha256": "7fe4465910149ddb99a0bd8d723a9c1f876722babb8ef9be4f6cf1269eb46ceb",
+ "request": {
+  "method": "POST",
+  "url": "https://api.vapinetwork.ai/shim/lifi/chains",
+  "body_sha256": "4f51df28a85e644128a4cfea78bfaf0753a4d88561176551aecc0568cf3e5f6d"
+ },
+ "response_hash_rule": "sha256 over canonical JSON {status, content_type, content_encoding, body_sha256}; body_sha256 after Content-Encoding is undone"
+}

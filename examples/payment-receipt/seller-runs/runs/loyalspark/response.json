@@ -1,0 +1,12 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=utf-8",
+ "content_encoding": "gzip",
+ "body_sha256": "d92bd072f99031942fe62674f26aaafc047cbad212835b0f94d400ddeb445225",
+ "request": {
+  "method": "POST",
+  "url": "https://api.loyalspark.online/x402-gateway/recipient-mcp-tools/prepare_loyalty_token_transfer",
+  "body_sha256": "d8cdbc97a880c1e2d84b127b84415ea4feeca26f55b9602af8b5e5fb01c927bb"
+ },
+ "response_hash_rule": "sha256 over canonical JSON {status, content_type, content_encoding, body_sha256}; body_sha256 after Content-Encoding is undone"
+}

@@ -1,0 +1,30 @@
+{
+ "x402Version": 2,
+ "resource": {
+  "url": "https://www.blockchainiq.co/api/x402/v1/brief",
+  "description": "Market brief in one parameter-free call: BTC, ETH, SOL and XRP on Blockchain IQ's own BIQ Price, with 24h, 7d and 30d moves and rank, scheduled macro and crypto events in the next 48 hours, and short risk flags. Use as the opening call of a trading, portfolio or research agent loop. Refreshed every minute. JSON, no API key. $0.01 per call. Blockchain IQ.",
+  "mimeType": "application/json",
+  "serviceName": "Crypto Market Brief for Agents",
+  "tags": [
+   "crypto",
+   "market-brief",
+   "event-risk",
+   "macro",
+   "trading"
+  ]
+ },
+ "accepted": {
+  "scheme": "exact",
+  "network": "eip155:8453",
+  "amount": "10000",
+  "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+  "payTo": "0x617dA9383fbA67e86137BC4924b8b7E400fB7C9e",
+  "maxTimeoutSeconds": 300,
+  "extra": {
+   "name": "USD Coin",
+   "version": "2"
+  }
+ },
+ "terms_hash": "sha256:4de5585dfa3f582b3a44bd32a3a3130da151112801801fe7faa62640e9cf2f87",
+ "terms_hash_rule": "sha256 over the accepted requirement as JSON with sorted keys and no whitespace"
+}
