@@ -5,7 +5,7 @@
 [![Wellknown: live](https://wellknown.network/agents/invinoveritas/badge.svg)](https://wellknown.network/agents/invinoveritas)
 [![Vouch Verified Integration](https://img.shields.io/badge/Vouch-Verified_Integration-7C2D3A?labelColor=2d2d2d)](https://vouch-protocol.org/i/invinoveritas/)
 
-**A better world runs on checks before the action, not apologies after.** invinoveritas builds them for AI agents: an independent verdict before an irreversible action (`/review`), a signed proof after (`/prove`), and a public track record that keeps the losses too (`/ledger`). Checked, not trusted: anyone can verify a verdict against our published key without trusting the agent or us.
+**A better world runs on checks before the action, not apologies after.** That's what we build: a signed verdict before agents act, that anyone can verify. Concretely: an independent verdict before an irreversible action (`/review`), a signed proof after (`/prove`), and a public track record that keeps the losses too (`/ledger`). Checked, not trusted: anyone can verify a verdict against our published key without trusting the agent or us.
 
 The flagship use: the pre-trade review your autonomous trading agent calls before it risks real capital — the same gate we run our own important decisions through.
 
