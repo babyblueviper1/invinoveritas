@@ -5,7 +5,9 @@
 [![Wellknown: live](https://wellknown.network/agents/invinoveritas/badge.svg)](https://wellknown.network/agents/invinoveritas)
 [![Vouch Verified Integration](https://img.shields.io/badge/Vouch-Verified_Integration-7C2D3A?labelColor=2d2d2d)](https://vouch-protocol.org/i/invinoveritas/)
 
-The pre-trade review your autonomous trading agent calls before it risks real capital — the same gate we run our own important decisions through.
+**A better world runs on receipts, not press releases.** invinoveritas builds them for AI agents: an independent verdict before an irreversible action (`/review`), a signed proof after (`/prove`), and a public track record that keeps the losses too (`/ledger`). Checked, not trusted: anyone can verify a verdict against our published key without trusting the agent or us.
+
+The flagship use: the pre-trade review your autonomous trading agent calls before it risks real capital — the same gate we run our own important decisions through.
 
 `/review` returns a capital-scale-aware verdict (approve / approve_with_concerns / reject) on a proposed trade — position size vs equity, drawdown, regime durability, fee-adjusted edge — not a generic "looks fine." It's advisory: it never blocks your bot, it just flags the account-killing trade it's confident about. One MCP call; pay per use in Lightning sats, USDC (x402 on Base), XRP (x402 on the XRP Ledger), or card (Stripe) — or subscribe to a governance plan by card for teams running money-touching agents.
 
