@@ -1,0 +1,46 @@
+{
+  "google_adk_version": "2.16.1",
+  "model": "openai/gpt-4o-mini",
+  "scenario": "approved",
+  "runner": "google.adk.runners.InMemoryRunner",
+  "agent": "google.adk.agents.LlmAgent",
+  "merchant": "simulated (local SQLite, no real funds)",
+  "mandate_issuer_key": "demo, test-only",
+  "merchant_charges": 1,
+  "events": [
+    {
+      "author": "procurement_agent",
+      "function_call": {
+        "name": "cloud_run_paid_api_call",
+        "args": {
+          "payee_id": "merchant_cloud_data_api",
+          "payee_endpoint": "https://api.cloud-data-example.run.app/v1/query",
+          "cloud_run_service": "projects/demo-gcp-project/locations/europe-west2/services/cloud-data-api",
+          "amount_minor": 1200,
+          "currency": "USD",
+          "request_body": {
+            "dataset": "uk_company_filings_2026",
+            "limit": 50
+          },
+          "idempotency_key": "",
+          "decision_ref": ""
+        }
+      }
+    },
+    {
+      "author": "procurement_agent",
+      "function_response": {
+        "name": "cloud_run_paid_api_call",
+        "response": {
+          "status": "executed",
+          "executed": true,
+          "sent_request_hash": "sha256:f61d6210e01c271c68178cfce06e71a94ef12063cc2cbf07b4ad8523a404e250"
+        }
+      }
+    },
+    {
+      "author": "procurement_agent",
+      "text": "The query was successfully executed."
+    }
+  ]
+}

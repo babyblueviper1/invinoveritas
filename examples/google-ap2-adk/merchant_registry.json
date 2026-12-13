@@ -1,0 +1,20 @@
+{
+  "registry_version": "gdg-essex-demo-registry.v1",
+  "iso4217_exponents": {
+    "USD": 2,
+    "GBP": 2,
+    "EUR": 2
+  },
+  "merchants": {
+    "merchant_cloud_data_api": {
+      "name": "Cloud Data API (Pinned Demo Merchant)",
+      "cloud_run_service": "projects/demo-gcp-project/locations/europe-west2/services/cloud-data-api",
+      "allowed_origin": "https://api.cloud-data-example.run.app",
+      "allowed_paths": [
+        "/v1/query"
+      ],
+      "allow_redirects": false,
+      "require_tls": true
+    }
+  }
+}

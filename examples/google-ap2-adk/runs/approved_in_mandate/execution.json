@@ -1,0 +1,34 @@
+{
+  "amount_minor": 1200,
+  "atomic_reservation": "reserved_atomically",
+  "cloud_run_service": "projects/demo-gcp-project/locations/europe-west2/services/cloud-data-api",
+  "currency": "USD",
+  "decision_ref": "sha256:cc147abc2226448ffd5fe1d3b3348705ef8401e8596173e9a8ca84e74ba5dc30",
+  "executed_at": 1797090291,
+  "executed_by": "google.adk tool call after before_tool_callback reservation",
+  "idempotency_key": "sha256:cc147abc2226448ffd5fe1d3b3348705ef8401e8596173e9a8ca84e74ba5dc30",
+  "iso4217_exponent": 2,
+  "mandate_hash": "sha256:0970cf4cdc8ca4cafea0b453590621461b80b2c63bb7ab0cb0c2779de9baaeea",
+  "payee_id": "merchant_cloud_data_api",
+  "registry_sha256": "sha256:7353935d2d05a831519e03da3941780a5fd1eecd9b118199f408da4d26a7dfa4",
+  "request_hash": "sha256:f61d6210e01c271c68178cfce06e71a94ef12063cc2cbf07b4ad8523a404e250",
+  "result": {
+    "amount_minor": 1200,
+    "charged_at": 1797090291,
+    "charged_now": true,
+    "currency": "USD",
+    "headers_sent": {
+      "Idempotency-Key": "sha256:cc147abc2226448ffd5fe1d3b3348705ef8401e8596173e9a8ca84e74ba5dc30",
+      "X-AP2-Mandate-Hash": "sha256:0970cf4cdc8ca4cafea0b453590621461b80b2c63bb7ab0cb0c2779de9baaeea",
+      "X-InVino-Decision-Ref": "sha256:cc147abc2226448ffd5fe1d3b3348705ef8401e8596173e9a8ca84e74ba5dc30"
+    },
+    "idempotency_key": "sha256:cc147abc2226448ffd5fe1d3b3348705ef8401e8596173e9a8ca84e74ba5dc30",
+    "idempotent_replay": false,
+    "note": "Simulated Cloud Run merchant (local SQLite, no real funds) honouring Idempotency-Key.",
+    "request_hash": "sha256:f61d6210e01c271c68178cfce06e71a94ef12063cc2cbf07b4ad8523a404e250",
+    "status": "simulated_cloud_run_200"
+  },
+  "sent_request_hash": "sha256:f61d6210e01c271c68178cfce06e71a94ef12063cc2cbf07b4ad8523a404e250",
+  "tool": "cloud_run_paid_api_call",
+  "transaction_id": "tx_ap2_20261211_approved_1797090249"
+}
