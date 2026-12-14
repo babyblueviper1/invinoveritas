@@ -1,0 +1,57 @@
+{
+ "x402Version": 2,
+ "resource": {
+  "url": "https://api.oblique.markets/api/v1/paid/base-gas-price",
+  "description": "Use when an agent needs base gas price. Returns Current Base gas price: fetch EIP-1559 latest-block base fee and gas price in wei and gwei from redundant public RPCs, with block freshness metadata for transaction planning. $0.002.",
+  "mimeType": "application/json",
+  "serviceName": "Oblique Markets",
+  "iconUrl": "https://oblique.markets/icon.png",
+  "tags": [
+   "base",
+   "gas",
+   "price",
+   "chain-data"
+  ]
+ },
+ "accepted": {
+  "scheme": "exact",
+  "network": "eip155:8453",
+  "amount": "2000",
+  "maxAmountRequired": "2000",
+  "maxTimeoutSeconds": 60,
+  "resource": "https://api.oblique.markets/api/v1/paid/base-gas-price",
+  "description": "Use when an agent needs base gas price. Returns Current Base gas price: fetch EIP-1559 latest-block base fee and gas price in wei and gwei from redundant public RPCs, with block freshness metadata for transaction planning. $0.002.",
+  "payTo": "0x970007590aCC5C938cd51345B17AF51B1B40D3Ab",
+  "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+  "extra": {
+   "name": "USD Coin",
+   "version": "2",
+   "bazaar": {
+    "enabled": true,
+    "category": "chain-data",
+    "tags": [
+     "base",
+     "gas",
+     "price",
+     "chain-data"
+    ],
+    "serviceName": "Oblique Markets",
+    "iconUrl": "https://oblique.markets/icon.png",
+    "description": "Use when an agent needs base gas price. Returns Current Base gas price: fetch EIP-1559 latest-block base fee and gas price in wei and gwei from redundant public RPCs, with block freshness metadata for transaction planning. $0.002.",
+    "output": {
+     "type": "json",
+     "example": {
+      "gas_price_wei": "5842310",
+      "gas_price_gwei": 0.00584231,
+      "base_fee_per_gas_wei": "4127554",
+      "base_fee_per_gas_gwei": 0.004127554,
+      "block_number": 33712840,
+      "as_of": "2026-08-10T12:00:00.000Z"
+     }
+    }
+   }
+  }
+ },
+ "terms_hash": "sha256:658e00a9cdec03371844acdfa4c94ef211424fb57e1b2f707751eccbf6f77e5e",
+ "terms_hash_rule": "sha256 over the accepted requirement as JSON with sorted keys and no whitespace"
+}

@@ -1,0 +1,12 @@
+{
+ "status": 200,
+ "content_type": "application/json",
+ "content_encoding": "gzip",
+ "body_sha256": "d16fe0431eb8878b314195178e52817fa4a78171fbe6f5697dcccf0287dfc2b5",
+ "request": {
+  "method": "POST",
+  "url": "https://kari.mayim-mayim.com/api/bazaar/omikuji",
+  "body_sha256": "f1daf4c1f97f2121201136bd18454607ad4aec0cb34c4e89856a24ba7ff576bd"
+ },
+ "response_hash_rule": "sha256 over canonical JSON {status, content_type, content_encoding, body_sha256}; body_sha256 after Content-Encoding is undone"
+}

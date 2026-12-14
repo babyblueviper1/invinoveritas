@@ -1,0 +1,12 @@
+{
+ "status": 200,
+ "content_type": "application/json; charset=utf-8",
+ "content_encoding": null,
+ "body_sha256": "d13b7f973323f8f9357c42e9a7e0d08ce373043d4e781956f6568577c010332e",
+ "request": {
+  "method": "POST",
+  "url": "https://agent.pocket.network/v1/table-extraction",
+  "body_sha256": "e3ef9df74cbe00789623591c62535c35b036fb63fcaf361bf01aa35be9445ffb"
+ },
+ "response_hash_rule": "sha256 over canonical JSON {status, content_type, content_encoding, body_sha256}; body_sha256 after Content-Encoding is undone"
+}

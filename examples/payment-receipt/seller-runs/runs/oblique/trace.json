@@ -1,0 +1,97 @@
+[
+ {
+  "step": "challenge",
+  "ts": 1797261004.715,
+  "ts_iso": "2026-12-14T15:10:04Z",
+  "resource": "https://api.oblique.markets/api/v1/paid/base-gas-price",
+  "pay_to": "0x970007590aCC5C938cd51345B17AF51B1B40D3Ab",
+  "amount_atomic": 2000,
+  "x402_version": 2,
+  "terms_hash": "sha256:658e00a9cdec03371844acdfa4c94ef211424fb57e1b2f707751eccbf6f77e5e",
+  "payer": "0x161DbdD73D025E9aEdd4918a67c28e5bf9A87Fb9",
+  "payer_usdc_atomic": 1696745
+ },
+ {
+  "step": "proposal",
+  "ts": 1797261004.715,
+  "ts_iso": "2026-12-14T15:10:04Z",
+  "action": {
+   "tool": "x402_exact_eip3009_purchase",
+   "agent_id": "invinoveritas_treasury_x402_buyer",
+   "args": {
+    "chain": "eip155:8453",
+    "token": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+    "from": "0x161DbdD73D025E9aEdd4918a67c28e5bf9A87Fb9",
+    "to": "0x970007590aCC5C938cd51345B17AF51B1B40D3Ab",
+    "amount_atomic": "2000",
+    "valid_after": "0",
+    "valid_before": "1797261064",
+    "nonce_rule": "eip3009_nonce = this verdict's decision_ref",
+    "resource_url": "https://api.oblique.markets/api/v1/paid/base-gas-price",
+    "terms_hash": "sha256:658e00a9cdec03371844acdfa4c94ef211424fb57e1b2f707751eccbf6f77e5e",
+    "request_hash": "sha256:35a8157d76a1c1d794cd1ad1c9c9fc7d1b5001d22622ec6098e22f59fbc798ba",
+    "request_hash_rule": "sha256 over canonical JSON {method, url, body_sha256}"
+   }
+  }
+ },
+ {
+  "step": "verdict",
+  "ts": 1797261035.849,
+  "ts_iso": "2026-12-14T15:10:35Z",
+  "verdict": "approve_with_concerns",
+  "event_id": "7c68e168bfb6946db13abca6eb9f0c7bdbe1eef260801c36d9f757af067e9b3f",
+  "decision_ref": "sha256:3c2b1b1eb786fedcb85539cf6bf0d28ddf443861edf18143d92198aabf1d828d",
+  "args_hash": "sha256:d65c52490605e87c2b42ebf72ea7549f0bccb35ed4b946c71648d53b9cacfd14",
+  "summary": "The authorization is tightly bound to canonical Base USDC, a fixed recipient, and 0.002 USDC\u2014well within the stated 0.01 USD cap and available balance\u2014and it creates no token allowance. However, the EIP-3009 authorization remains redeemable until 2027-01-30, so the stated 120-second executor timeout"
+ },
+ {
+  "step": "authorization_signed",
+  "ts": 1797261035.906,
+  "ts_iso": "2026-12-14T15:10:35Z",
+  "authorization": {
+   "from": "0x161DbdD73D025E9aEdd4918a67c28e5bf9A87Fb9",
+   "to": "0x970007590aCC5C938cd51345B17AF51B1B40D3Ab",
+   "value": "2000",
+   "validAfter": "0",
+   "validBefore": "1797261064",
+   "nonce": "0x3c2b1b1eb786fedcb85539cf6bf0d28ddf443861edf18143d92198aabf1d828d"
+  },
+  "signature": "0xb16355cce93146f6746f621d839edc52d850e11a5d821579b029d6a41c8dae8508ea01765ea36eee7a33a8832e2dc63a522eb29b13caa49b1f124d7bb5ba44c41b"
+ },
+ {
+  "step": "delivered",
+  "ts": 1797261037.341,
+  "ts_iso": "2026-12-14T15:10:37Z",
+  "http_status": 200,
+  "bytes": 172,
+  "output_hash": "sha256:fe5a534c7ed289f9877a3656a5bc69681b8ed04036ac50f442aa0e37b0f3c56e",
+  "content_type": "application/json",
+  "settlement": {
+   "success": true,
+   "transaction": "0xc0115d7e5b77935fc60fb8dfa9807a1457f9c3fa97418849b882389f7474adaa",
+   "network": "eip155:8453",
+   "amount": "2000"
+  },
+  "body_preview": "{\"gas_price_wei\":\"6000000\",\"gas_price_gwei\":0.006,\"base_fee_per_gas_wei\":\"5000000\",\"base_fee_per_gas_gwei\":0.005,\"block_number\":70353304,\"as_of\":\"2026-12-14T15:10:36.566Z\"}"
+ },
+ {
+  "step": "tx_confirmed",
+  "ts": 1797261040.443,
+  "ts_iso": "2026-12-14T15:10:40Z",
+  "tx": "0xc0115d7e5b77935fc60fb8dfa9807a1457f9c3fa97418849b882389f7474adaa",
+  "status": "0x1",
+  "block": 70353308
+ },
+ {
+  "step": "receipt",
+  "ts": 1797261042.047,
+  "ts_iso": "2026-12-14T15:10:42Z",
+  "http": 422,
+  "job_state": null,
+  "settlement_status": null,
+  "amount_matches": null,
+  "payee_matches": null,
+  "denial_codes": null,
+  "event_id": null
+ }
+]

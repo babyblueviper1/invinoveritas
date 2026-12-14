@@ -1,0 +1,1 @@
+{"portal":{"provenance":"third-party-supplier","serviceId":"table-extraction","schemaCheck":"unchecked"},"data":{"tables":[{"format":"csv","headers":["col1","col2"],"rows":[["1","2"],["3","4"]],"row_count":2,"table_index":0}],"table_count":1,"parser":"table-extract-v2 (markdown with separator line, tsv, csv, semicolon, html)","deterministic":true,"as_of":"2026-12-14"}}

@@ -1,0 +1,22 @@
+{
+ "x402Version": 2,
+ "resource": {
+  "url": "https://kari.mayim-mayim.com/api/bazaar/omikuji",
+  "description": "Omikuji API",
+  "mimeType": "application/json"
+ },
+ "accepted": {
+  "scheme": "exact",
+  "network": "eip155:8453",
+  "amount": "10000",
+  "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+  "payTo": "0x788b4ca11950879550353d8ae82d1c0af6018454",
+  "maxTimeoutSeconds": 300,
+  "extra": {
+   "name": "USD Coin",
+   "version": "2"
+  }
+ },
+ "terms_hash": "sha256:afd156b59c5dca4e1031b27de6b55b2ebfcb870fbd126211ab6344c280419fa2",
+ "terms_hash_rule": "sha256 over the accepted requirement as JSON with sorted keys and no whitespace"
+}

@@ -1,0 +1,29 @@
+{
+ "x402Version": 2,
+ "resource": {
+  "url": "https://agent.pocket.network/v1/table-extraction",
+  "description": "Extract tables from documents into typed JSON: headers, rows, and cell types. POST /v1/table with {text} and get the parsed tables as one JSON object. Deterministic on clean inputs. Pay per request in USDC; no account, no API key.",
+  "mimeType": "application/json",
+  "serviceName": "Pocket Network",
+  "tags": [
+   "documents",
+   "table-extraction",
+   "rest"
+  ],
+  "iconUrl": "https://pocket.network/wp-content/uploads/2026/09/Pocket-Icon.png"
+ },
+ "accepted": {
+  "scheme": "exact",
+  "network": "eip155:8453",
+  "amount": "5000",
+  "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+  "payTo": "0xF732ea490c5766071785a2310523f7fA2CEbB829",
+  "maxTimeoutSeconds": 60,
+  "extra": {
+   "name": "USD Coin",
+   "version": "2"
+  }
+ },
+ "terms_hash": "sha256:225e73e2c1f4a849995e2814511827feab8e144d877affde468e754317c98801",
+ "terms_hash_rule": "sha256 over the accepted requirement as JSON with sorted keys and no whitespace"
+}

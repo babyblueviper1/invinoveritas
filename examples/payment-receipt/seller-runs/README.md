@@ -24,6 +24,19 @@ Same procedure, four more Bazaar sellers. All four settled, returned HTTP 200, a
 | api-xpay | `GET www.api-xpay.com/x402/ping` | 0.005 | `0x47f33dc8bea238c07fd821246c57129be12122981d83b1e3ad5f13dd0c409539` |
 | tick | `GET tick.hugen.tokyo/tick/all` | 0.005 | `0x347a5555b699bcb8b3bc0deef63b5b8ba9bb83f37d28c1319289443d97841a57` |
 
+## Batch 4 (2026-12-14)
+
+| seller | endpoint | price (USDC) | settlement tx |
+|---|---|---|---|
+| Pocket Network (`runs/agent`) | `POST agent.pocket.network/v1/table-extraction` | 0.005 | `0xd4bc4e11988501ebabb51df8211ac37b5fe8d985b6b9340052da93f9445f3c9c` |
+| kari | `POST kari.mayim-mayim.com/api/bazaar/omikuji` | 0.010 | `0xcee186117a11c58a0ee62b01fe34d3fd84fa67d0a2dd2bef425bee238c6e5f3e` |
+| Oblique Markets | `GET api.oblique.markets/api/v1/paid/base-gas-price` | 0.002 | `0xc0115d7e5b77935fc60fb8dfa9807a1457f9c3fa97418849b882389f7474adaa` |
+
+For kari and Oblique, our receipt service first refused to sign: our own verifier wrongly reported the verdict
+proof as backdated, because the Bitcoin block it cites carries a miner-set timestamp 422 s later than the proof's
+creation time (Bitcoin nodes accept timestamps up to 2 h ahead). We fixed the verifier the same day and the receipt
+was then issued from the same saved request; its `checked_at` (and the signed event's `created_at`) are therefore later than the payment.
+
 ## One purchase that was refused
 
 `runs/synap402-rejected/`: the same morning, a purchase from Synap402 was proposed with the payee address taken only from the seller's own 402 response. The review signed REJECT (confidence 0.93): "this irrevocably authorizes payment to an address supplied by an unverified external endpoint". The buyer stopped before signing any authorization, and nothing was paid. `check_run.py runs/synap402-rejected` checks that the signed reject binds those terms and that no authorization exists in the trace. The five purchases above went ahead only after the payee was matched against a second source, the Bazaar catalog's listing.

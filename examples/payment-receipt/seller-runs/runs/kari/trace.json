@@ -1,0 +1,97 @@
+[
+ {
+  "step": "challenge",
+  "ts": 1797260963.387,
+  "ts_iso": "2026-12-14T15:09:23Z",
+  "resource": "https://kari.mayim-mayim.com/api/bazaar/omikuji",
+  "pay_to": "0x788b4ca11950879550353d8ae82d1c0af6018454",
+  "amount_atomic": 10000,
+  "x402_version": 2,
+  "terms_hash": "sha256:afd156b59c5dca4e1031b27de6b55b2ebfcb870fbd126211ab6344c280419fa2",
+  "payer": "0x161DbdD73D025E9aEdd4918a67c28e5bf9A87Fb9",
+  "payer_usdc_atomic": 1706745
+ },
+ {
+  "step": "proposal",
+  "ts": 1797260963.387,
+  "ts_iso": "2026-12-14T15:09:23Z",
+  "action": {
+   "tool": "x402_exact_eip3009_purchase",
+   "agent_id": "invinoveritas_treasury_x402_buyer",
+   "args": {
+    "chain": "eip155:8453",
+    "token": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+    "from": "0x161DbdD73D025E9aEdd4918a67c28e5bf9A87Fb9",
+    "to": "0x788b4ca11950879550353d8ae82d1c0af6018454",
+    "amount_atomic": "10000",
+    "valid_after": "0",
+    "valid_before": "1797261263",
+    "nonce_rule": "eip3009_nonce = this verdict's decision_ref",
+    "resource_url": "https://kari.mayim-mayim.com/api/bazaar/omikuji",
+    "terms_hash": "sha256:afd156b59c5dca4e1031b27de6b55b2ebfcb870fbd126211ab6344c280419fa2",
+    "request_hash": "sha256:c1fc4562d62013abe5a236cde4b00c1b1028f801c7f70391db65be663e942312",
+    "request_hash_rule": "sha256 over canonical JSON {method, url, body_sha256}"
+   }
+  }
+ },
+ {
+  "step": "verdict",
+  "ts": 1797260995.207,
+  "ts_iso": "2026-12-14T15:09:55Z",
+  "verdict": "approve_with_concerns",
+  "event_id": "aba4ce40178a4e77762f8017eadef6c265112a1b2cde8694d5c565c32cf76005",
+  "decision_ref": "sha256:408d6b8cb350ecd271efba26f80d89f7d2de3c3fb6d9c4f8981055b848d0df16",
+  "args_hash": "sha256:884f8686b8a86842e94cf3b9826fbcaf16a4f47c47384f57e88c170d18f3288a",
+  "summary": "The payment is tightly bounded to 0.010000 Base USDC, uses an exact EIP-3009 transfer rather than an allowance, and the recipient/amount are corroborated by the stated independent x402 catalog. The remaining risk is evidentiary rather than account-threatening: settlement can occur before the seller "
+ },
+ {
+  "step": "authorization_signed",
+  "ts": 1797260995.26,
+  "ts_iso": "2026-12-14T15:09:55Z",
+  "authorization": {
+   "from": "0x161DbdD73D025E9aEdd4918a67c28e5bf9A87Fb9",
+   "to": "0x788b4ca11950879550353d8ae82d1c0af6018454",
+   "value": "10000",
+   "validAfter": "0",
+   "validBefore": "1797261263",
+   "nonce": "0x408d6b8cb350ecd271efba26f80d89f7d2de3c3fb6d9c4f8981055b848d0df16"
+  },
+  "signature": "0x0b11e7dcdecde7f4ae49fe69be889aeb795a1e5546a1f5b10c0621e228c04df374f434318b6df1d2115aee9199995920bff2776934429d6792dbaec726dbdb5c1c"
+ },
+ {
+  "step": "delivered",
+  "ts": 1797260998.35,
+  "ts_iso": "2026-12-14T15:09:58Z",
+  "http_status": 200,
+  "bytes": 950,
+  "output_hash": "sha256:5b6288d1d997df0e07704047992d7f886ca616e117c32e0060d6fe8d417a0770",
+  "content_type": "application/json",
+  "settlement": {
+   "success": true,
+   "payer": "0x161DbdD73D025E9aEdd4918a67c28e5bf9A87Fb9",
+   "transaction": "0xcee186117a11c58a0ee62b01fe34d3fd84fa67d0a2dd2bef425bee238c6e5f3e",
+   "network": "eip155:8453"
+  },
+  "body_preview": "{\"paid\":\"0.01 USDC\",\"receipt_id\":\"gateway_1797260996311\",\"status\":\"success\",\"result\":\"\u4e2d\u5409\",\"message\":\"\u30ac\u30b9\u4ee3\u304c\u5b89\u5b9a\u3057\u3001\u7a4f\u3084\u304b\u306a\u5de1\u793c\u306e\u4e00\u65e5\u306b\u306a\u308a\u307e\u3059\u3002\",\"tx_ref\":\"OMIKUJI#1797260997306#6b5998d1\",\"receipt\":{\"txHash\":\"gateway_179"
+ },
+ {
+  "step": "tx_confirmed",
+  "ts": 1797261001.462,
+  "ts_iso": "2026-12-14T15:10:01Z",
+  "tx": "0xcee186117a11c58a0ee62b01fe34d3fd84fa67d0a2dd2bef425bee238c6e5f3e",
+  "status": "0x1",
+  "block": 70353113
+ },
+ {
+  "step": "receipt",
+  "ts": 1797261003.047,
+  "ts_iso": "2026-12-14T15:10:03Z",
+  "http": 422,
+  "job_state": null,
+  "settlement_status": null,
+  "amount_matches": null,
+  "payee_matches": null,
+  "denial_codes": null,
+  "event_id": null
+ }
+]

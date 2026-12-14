@@ -1,0 +1,97 @@
+[
+ {
+  "step": "challenge",
+  "ts": 1797260910.951,
+  "ts_iso": "2026-12-14T15:08:30Z",
+  "resource": "https://agent.pocket.network/v1/table-extraction",
+  "pay_to": "0xF732ea490c5766071785a2310523f7fA2CEbB829",
+  "amount_atomic": 5000,
+  "x402_version": 2,
+  "terms_hash": "sha256:225e73e2c1f4a849995e2814511827feab8e144d877affde468e754317c98801",
+  "payer": "0x161DbdD73D025E9aEdd4918a67c28e5bf9A87Fb9",
+  "payer_usdc_atomic": 1711745
+ },
+ {
+  "step": "proposal",
+  "ts": 1797260910.951,
+  "ts_iso": "2026-12-14T15:08:30Z",
+  "action": {
+   "tool": "x402_exact_eip3009_purchase",
+   "agent_id": "invinoveritas_treasury_x402_buyer",
+   "args": {
+    "chain": "eip155:8453",
+    "token": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+    "from": "0x161DbdD73D025E9aEdd4918a67c28e5bf9A87Fb9",
+    "to": "0xF732ea490c5766071785a2310523f7fA2CEbB829",
+    "amount_atomic": "5000",
+    "valid_after": "0",
+    "valid_before": "1797260970",
+    "nonce_rule": "eip3009_nonce = this verdict's decision_ref",
+    "resource_url": "https://agent.pocket.network/v1/table-extraction",
+    "terms_hash": "sha256:225e73e2c1f4a849995e2814511827feab8e144d877affde468e754317c98801",
+    "request_hash": "sha256:08f990cef9a3124e601d90efadf7720869326cb56f3902a5bf5203e15cb8dca0",
+    "request_hash_rule": "sha256 over canonical JSON {method, url, body_sha256}"
+   }
+  }
+ },
+ {
+  "step": "verdict",
+  "ts": 1797260952.392,
+  "ts_iso": "2026-12-14T15:09:12Z",
+  "verdict": "approve_with_concerns",
+  "event_id": "7e2755e8681e7140c4ad74588c923b15379a2a31e22c5aa63740a3445783e4d5",
+  "decision_ref": "sha256:f6239cc8636d29b7c89378e70b608c25eb1dbb977ad37c5ee4c968902e5b25a5",
+  "args_hash": "sha256:2a6a2109f480cd8c3cbbad86b89be02b44819064000bb9c9386a3812d2469e18",
+  "summary": "The spend is tightly bounded at 0.005 USDC, within the stated 0.01 USD cap and available 1.711745 USDC balance, and the Base USDC recipient/amount are independently corroborated by the CDP discovery catalog. Do not treat the executor's 120-second local timeout as a payment expiry: the submitted EIP-"
+ },
+ {
+  "step": "authorization_signed",
+  "ts": 1797260952.47,
+  "ts_iso": "2026-12-14T15:09:12Z",
+  "authorization": {
+   "from": "0x161DbdD73D025E9aEdd4918a67c28e5bf9A87Fb9",
+   "to": "0xF732ea490c5766071785a2310523f7fA2CEbB829",
+   "value": "5000",
+   "validAfter": "0",
+   "validBefore": "1797260970",
+   "nonce": "0xf6239cc8636d29b7c89378e70b608c25eb1dbb977ad37c5ee4c968902e5b25a5"
+  },
+  "signature": "0x46859d5b33c718b86b364177f450835d9450288b83d0896c976a9d19aac066654381faf31f0fbbce4a51b94a5986da282b0a24d624f956bca180cbccb14f5a921c"
+ },
+ {
+  "step": "delivered",
+  "ts": 1797260954.629,
+  "ts_iso": "2026-12-14T15:09:14Z",
+  "http_status": 200,
+  "bytes": 371,
+  "output_hash": "sha256:138dd68eb6606b23a2f6d6154e40eaa950285bad16fbf5cc6a1957acd97de0d3",
+  "content_type": "application/json; charset=utf-8",
+  "settlement": {
+   "success": true,
+   "transaction": "0xd4bc4e11988501ebabb51df8211ac37b5fe8d985b6b9340052da93f9445f3c9c",
+   "network": "eip155:8453",
+   "payer": "0x161DbdD73D025E9aEdd4918a67c28e5bf9A87Fb9"
+  },
+  "body_preview": "{\"portal\":{\"provenance\":\"third-party-supplier\",\"serviceId\":\"table-extraction\",\"schemaCheck\":\"unchecked\"},\"data\":{\"tables\":[{\"format\":\"csv\",\"headers\":[\"col1\",\"col2\"],\"rows\":[[\"1\",\"2\"],[\"3\",\"4\"]],\"row_c"
+ },
+ {
+  "step": "tx_confirmed",
+  "ts": 1797260957.748,
+  "ts_iso": "2026-12-14T15:09:17Z",
+  "tx": "0xd4bc4e11988501ebabb51df8211ac37b5fe8d985b6b9340052da93f9445f3c9c",
+  "status": "0x1",
+  "block": 70352894
+ },
+ {
+  "step": "receipt",
+  "ts": 1797260961.377,
+  "ts_iso": "2026-12-14T15:09:21Z",
+  "http": 200,
+  "job_state": "paid_output_recorded",
+  "settlement_status": "valid",
+  "amount_matches": true,
+  "payee_matches": true,
+  "denial_codes": [],
+  "event_id": "b1ad0f0173fb4d75f8919a6d8a18af3c171b5ed0b8f69cd28c5f19848340e98e"
+ }
+]
