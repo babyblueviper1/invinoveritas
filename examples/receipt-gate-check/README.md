@@ -1,5 +1,7 @@
 # Receipt Gate: an independent check of a proof bundle and its key rotation
 
+> **Maintained copy:** this folder is the first-round snapshot. The same checker, extended to an action receipt and the session attestations, is kept at [preaction-governance-conformance `examples/receipt-gate-verifier-architecture-35710`](https://github.com/babyblueviper1/preaction-governance-conformance/tree/274362c/examples/receipt-gate-verifier-architecture-35710).
+
 [Vertice's Receipt Gate](https://github.com/verticecriativo/receipt-gate-evidence) signs a receipt for every action an agent takes, chains the receipts, batches them into RFC 9162 Merkle trees and anchors each batch head on Bitcoin (OpenTimestamps) and on Ethereum Sepolia.
 
 `check_bundle.py` checks one of its proof bundles, plus the public key-rotation record, **without Vertice's code or its offline verifier page**. It was written from two texts only: Vertice's Verifier-side notes (v2, field map `f0fce03`, sent 14 Dec 2026) and the public NOTICE in `receipt-gate-evidence` at `240e348`. The Bitcoin merkle roots are compared with **our own Bitcoin node**, not an explorer.
