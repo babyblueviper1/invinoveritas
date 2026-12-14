@@ -1,0 +1,59 @@
+== pin and keyring (claim 2; pin from a second channel)
+PASS            fingerprint = sha256(raw 32-byte public key)  (sha256:9115f43529f27067b89642c4e47c1acf101251437763b6f4ad8923e32b156aac)
+PASS            bundle fingerprint == pin given out of band
+PASS            keyring current key == bundle gate key
+   retired rg-hook-gate-2026-11-21 fp sha256:76973bc0c74a34c57d02cc70abb095d63ba0d9ae70b96499359f5d799c4a6fab cutoff #33377 bitcoinOnly #33207 rotation #35709
+== signatures (claim 2)
+PASS            receipt #35710: Ed25519 over JCS(record), key rg-hook-gate-2026-12-13
+PASS            batch head #35777: Ed25519 over JCS(record), key rg-hook-gate-2026-12-13
+PASS            opentimestamps anchorReceipt #35778: Ed25519 over JCS(record), key rg-hook-gate-2026-12-13
+PASS            opentimestamps confirmedReceipt #35918: Ed25519 over JCS(record), key rg-hook-gate-2026-12-13
+PASS            evm anchorReceipt #35779: Ed25519 over JCS(record), key rg-hook-gate-2026-12-13
+== record chain and head digest (claims 2-3)
+PASS            previousHeadDigest(#35777) == headDigest(receipt #35710)
+PASS            headDigest recomputes  (sha256(JCS(head)))
+PASS            anchor record #35778 previousRecordDigest == sha256(JCS(head #35777))
+== inclusion (claim 3)
+PASS            index = sequence - firstSeq matches merkle.leafIndex  (0)
+PASS            treeSize matches head
+PASS            RFC 9162 path from JCS(receipt) reaches the head's root
+== Bitcoin anchor (claim 4)
+PASS            head-35777.json == JCS(batchHead.record)
+PASS            stampedDigest == sha256(head file)
+PASS            stampedDigest != headDigest (two different values, as the notes say)
+PASS            bundle otsProof (base64) == the .ots file
+PASS            OTS file digest (sha256) == stampedDigest
+   walked to Bitcoin block 979990, merkle root e5fbbb3a558092843bf3e30eeff6ed3c455796c12658d208e6ee02e529647c40 (display order)
+PASS            merkle root == OUR node's block 979990 header  (block time 1797172786)
+PASS            Bitcoin height in proof == bundle bitcoinBlockHeight
+== Sepolia anchor (claim 5)
+PASS            Sepolia head(1250) first word == headDigest  (0xb401c0fdfcc5edf2...)
+== rotation record #35709 (NOTICE: envelope {record, signature}, Ed25519 over JCS(record) by the new key)
+PASS            newPublicKeyHex hashes to the new pin
+PASS            signed by the NEW key over JCS(record)
+PASS            oldFingerprint == sha256(old public key in the bundle keyring)
+PASS            continuity signature by the OLD key over JCS(handover) (671 bytes; continuity only, not proof)
+PASS              ... and fails with cutoff +1
+PASS            sha256(JCS(rotation record)) == receipt #35710's previousRecordDigest (rotation sits on the chain)  (sha256:8d107ef8483b30ca...)
+PASS            gapStatement chain head == record's previousRecordDigest (#35708)
+PASS            keyring cutoff/bitcoinOnly/rotation match the record
+== head #33377
+PASS            head-33377.json is canonical (== JCS of itself)
+PASS            headDigest == sha256(JCS(head))
+PASS            rotation cutoff.headDigest == sha256(JCS(head record)) (the record digest, as the NOTICE defines it)
+FINDING         naming: cutoff.headDigest / keyring cutoffHeadDigest hold the RECORD digest, while a record's own headDigest field is sha256(JCS(head)); same name, two values
+PASS            OTS commits to sha256(head file)
+PASS            earliest Bitcoin attestation == record's claimed height 979802  (2 attestation(s): 979802, 979804)
+PASS            block 979802 merkle root == our node
+   block 979802: header time 2026-12-12 10:38:48Z, median-time-past 10:11:12Z; exposure 2026-12-12T10:30:40.000Z; header time - exposure = 488 s
+PASS            block 979804 merkle root == our node
+   block 979804: header time 2026-12-12 10:52:49Z, median-time-past 10:21:40Z; exposure 2026-12-12T10:30:40.000Z; header time - exposure = 1329 s
+== head #33207
+PASS            head-33207.json is canonical (== JCS of itself)
+PASS            headDigest == sha256(JCS(head))
+PASS            OTS commits to sha256(head file)
+PASS            earliest Bitcoin attestation == record's claimed height 979782  (1 attestation(s): 979782)
+PASS            block 979782 merkle root == our node
+   block 979782: header time 2026-12-12 07:43:47Z, median-time-past 07:19:11Z; exposure 2026-12-12T10:30:40.000Z; header time - exposure = -10013 s
+
+RESULT: ALL PASS; 1 finding(s)

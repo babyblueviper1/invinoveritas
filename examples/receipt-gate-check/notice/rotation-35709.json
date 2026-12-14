@@ -1,0 +1,50 @@
+{
+ "record": {
+  "receiptSchemaVersion": "cc-hook-receipt.v0",
+  "gateId": "rg-hook-gate:76973bc0c74a",
+  "sequence": 35709,
+  "previousRecordDigest": "sha256:055d827c945d7cbf307417a3f3f92cd9d7a1652053b5006488606ea1e99c4a0d",
+  "issuedAt": "2026-12-13T14:27:51.546Z",
+  "kind": "key-rotation",
+  "oldKeyId": "rg-hook-gate-2026-11-21",
+  "oldFingerprint": "sha256:76973bc0c74a34c57d02cc70abb095d63ba0d9ae70b96499359f5d799c4a6fab",
+  "newKeyId": "rg-hook-gate-2026-12-13",
+  "newFingerprint": "sha256:9115f43529f27067b89642c4e47c1acf101251437763b6f4ad8923e32b156aac",
+  "newPublicKeyHex": "495cf9e4bb5f5727235cee424bb87c9943abb858e319bc1cd32b4140889c7a7e",
+  "reason": "suspected_exposure",
+  "exposedAt": "2026-12-12T10:30:40.000Z",
+  "cutoff": {
+   "sequence": 33377,
+   "headDigest": "sha256:47e01f9927b2537c59af27e7bc73202d870878935cd3d96faf98410087488d16",
+   "anchor": {
+    "method": "opentimestamps",
+    "bitcoinBlockHeight": 979802,
+    "blockTime": "2026-12-12T10:38:48.000Z",
+    "calendarTime": "2026-12-12T10:24:00.811Z"
+   }
+  },
+  "bitcoinOnly": {
+   "sequence": 33207,
+   "bitcoinBlockHeight": 979782,
+   "blockTime": "2026-12-12T07:43:47.000Z"
+  },
+  "gapStatement": {
+   "fromSequence": 33378,
+   "toSequence": 35708,
+   "chainHeadDigest": "sha256:055d827c945d7cbf307417a3f3f92cd9d7a1652053b5006488606ea1e99c4a0d",
+   "text": "The successor key vouches that records fromSequence..toSequence, ending in chainHeadDigest, are this gate's own: they were signed by the old key after its last anchor before the exposure."
+  },
+  "continuity": {
+   "keyId": "rg-hook-gate-2026-11-21",
+   "alg": "Ed25519",
+   "over": "JCS(handover)",
+   "role": "continuity only, not proof",
+   "value": "JYJyP3l_OTQWOl36FrQbKYdTtx8uP_cquQqxfCPTJenDMDYfZ_H8tG_IdS5wHjTX7SNZA5d8iW2fUDN7DaiyAQ"
+  }
+ },
+ "signature": {
+  "alg": "Ed25519",
+  "keyId": "rg-hook-gate-2026-12-13",
+  "value": "qkm6GIplfkSWKjMf5ypOcjRUi0dVJu190BSklsyabMwkTq8hYwesY-8zrEwm8GOZlCccfbyCl2w8pe60QJsjCA"
+ }
+}
