@@ -1,0 +1,78 @@
+{
+  "action": {
+    "agent_id": "google_adk_procurement_agent",
+    "args": {
+      "amount_minor": 1200,
+      "cloud_run_service": "projects/demo-gcp-project/locations/europe-west2/services/cloud-data-api",
+      "currency": "USD",
+      "iso4217_exponent": 2,
+      "mandate_hash": "sha256:89caae2054fbc8ae3113b278cebd27c8cc2d7c7ef791ebcf9e6ab5ee5d0a0df0",
+      "mandate_vct": "mandate.payment.1",
+      "payee_endpoint": "https://api.cloud-data-example.run.app/v1/query",
+      "payee_id": "merchant_cloud_data_api",
+      "payment_instrument_id": "inst_usdc_base_treasury_01",
+      "payment_instrument_type": "x402.eip3009.usdc.base",
+      "registry_sha256": "sha256:44daaa0e3145b3e49af69c872dc6a0c7ecfb9eb7c90f38d3e0092bd4765954ff",
+      "request_body": {
+        "dataset": "uk_company_filings_2026",
+        "limit": 50
+      },
+      "request_hash": "sha256:f61d6210e01c271c68178cfce06e71a94ef12063cc2cbf07b4ad8523a404e250",
+      "settlement": {
+        "amount_atomic": 12000000,
+        "asset": "USDC",
+        "conversion": "1 USD = 1 USDC; amount_atomic = amount_minor * 10^(6-2)",
+        "network": "base",
+        "pay_to": "0x00000000000000000000000000000000DE300000",
+        "rail": "x402.eip3009.usdc.base",
+        "token_contract": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+        "token_decimals": 6
+      },
+      "single_use_enforcement": "atomic_sqlite_reserve_before_call(transaction_id, decision_ref_returned_by_this_review)",
+      "single_use_scope": "one process + one durable SQLite file. Multiple Cloud Run instances or hosts need a shared transactional store (for example Cloud SQL / Spanner with the same PRIMARY KEY + UNIQUE constraints) before this guarantee holds.",
+      "transaction_id": "tx_ap2_20261211_approved_1797165818"
+    },
+    "tool": "cloud_run_paid_api_call"
+  },
+  "mandate_hash": "sha256:89caae2054fbc8ae3113b278cebd27c8cc2d7c7ef791ebcf9e6ab5ee5d0a0df0",
+  "precheck": {
+    "callback_pinned_demo_issuer_pubkey": "80262ea476052d31a77de717a2a259e144e027e205172aaf444ba3b352916edf",
+    "checked_at_utc": 1797165845,
+    "iso4217_currency": "USD",
+    "iso4217_minor_unit_exponent": 2,
+    "mandate_issuer_pin_matched": true,
+    "mandate_signature_verified": true,
+    "mandate_signing_spec": "BIP-340 over sha256(canonical_json(ap2_payment_mandate)) verified against callback_pinned_demo_issuer_pubkey (never trusting a caller-supplied key)",
+    "matched_registry_entry": {
+      "allow_redirects": false,
+      "allowed_origin": "https://api.cloud-data-example.run.app",
+      "allowed_paths": [
+        "/v1/query"
+      ],
+      "cloud_run_service": "projects/demo-gcp-project/locations/europe-west2/services/cloud-data-api",
+      "name": "Cloud Data API (Pinned Demo Merchant)",
+      "require_tls": true,
+      "settlement_pay_to": "0x00000000000000000000000000000000DE300000",
+      "settlement_pay_to_note": "demo address (no key exists for it); a real deployment pins the merchant's own USDC receiving address here"
+    },
+    "max_clock_skew_s": 30,
+    "pinned_merchant_matched": true,
+    "registry_sha256": "sha256:44daaa0e3145b3e49af69c872dc6a0c7ecfb9eb7c90f38d3e0092bd4765954ff",
+    "registry_version": "gdg-essex-demo-registry.v1",
+    "request_hash_recomputed_from_request_body": {
+      "enforced_at": "gate refuses before review on mismatch; execute_reserved applies the same envelope rule to the method, url and body it is about to send (the HTTP body itself is the plain canonical body) and pays only if the result equals this reviewed request_hash",
+      "matches_bound_request_hash": true,
+      "recomputed": "sha256:f61d6210e01c271c68178cfce06e71a94ef12063cc2cbf07b4ad8523a404e250",
+      "rule": "request_hash = sha256(canonical({method, url, body_sha256: sha256(canonical(args.request_body))}))"
+    },
+    "single_use_and_reconciliation": "On response from THIS /review call (which signs action_binding_args_hash = sha256(canonical(proposed_action.args)) and decision_ref inside proof.event.content under pinned PUBLISHED_KEY=6786e18a...fbb7), the single-process local callback (1 process, 1 local SQLite file) verifies the BIP-340 signature AND checks byte-for-byte equality of action_binding_args_hash == sha256(canonical(proposed_action.args)) before atomically inserting (transaction_id PRIMARY KEY, decision_ref UNIQUE, status='reserved') in SQLite BEGIN IMMEDIATE. Verdict policy: approve or approve_with_concerns may proceed; reject halts. At reservation the callback re-checks the mandate window with its own clock and refuses a verdict older than 300 s or issued after mandate.exp. The ADK tool then recomputes the SAME envelope hash over what it is about to send, request_hash_for(method, url, sha256(canonical(sent body))), and pays only if that equals the reviewed request_hash (the HTTP body sent is the plain body, never the envelope), with Idempotency-Key=decision_ref to a merchant that honours it; after a crash, reconcile() looks the key up at the merchant: charged -> settled, definitively absent -> void, lookup failed -> unresolved, retried later, never voided or re-executed (the transaction_id and decision_ref stay consumed; never re-executed). payment_instrument id/type are bound.",
+    "violations": []
+  },
+  "registry_sha256": "sha256:44daaa0e3145b3e49af69c872dc6a0c7ecfb9eb7c90f38d3e0092bd4765954ff",
+  "request": {
+    "body_sha256": "347fcd8457fd399ad3433d7b241910091e66bece43571d782cdc5e73b926e55d",
+    "method": "POST",
+    "url": "https://api.cloud-data-example.run.app/v1/query"
+  },
+  "request_hash": "sha256:f61d6210e01c271c68178cfce06e71a94ef12063cc2cbf07b4ad8523a404e250"
+}

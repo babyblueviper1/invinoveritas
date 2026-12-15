@@ -34,6 +34,79 @@ PUBLISHED_KEY = "6786e18a864893a900bd9858e650f67ccc3513f248fed374b591e2ff6922fbb
 DEFAULT_REVIEW_URL = "https://api.babyblueviper.com/review"
 REGISTRY_PATH = HERE / "merchant_registry.json"
 MAX_CLOCK_SKEW_S = 30
+
+# Settlement rails live in the pinned merchant registry (registry["settlement_rails"]), so they are covered by
+# registry_sha256 like the merchant entries (12-13 fifth Gemini verdict: a rail table in code was not pinned anywhere a
+# reviewer could check). The mandate is in ISO-4217 minor units; the exact token amount is computed from the pinned rail
+# and signed in the reviewed args. Testnet on purpose: no real value can move from this demo.
+
+# Signed into every reviewed action: where the single-use guarantee holds (12-13 finding 4).
+SINGLE_USE_SCOPE = ("one process + one durable SQLite file. Multiple Cloud Run instances or hosts need a shared "
+                    "transactional store (for example Cloud SQL / Spanner with the same PRIMARY KEY + UNIQUE "
+                    "constraints) before this guarantee holds.")
+
+
+DEMO_PAYER = "0x00000000000000000000000000000000DE30A1E5"  # demo payer address, testnet, no key on this box
+AUTH_MAX_WINDOW_S = 300
+
+
+def build_eip3009_authorization(st: dict[str, Any], decision_ref: str, now_ts: int, payer: str = DEMO_PAYER) -> dict[str, Any]:
+    """EIP-712 typed data for USDC transferWithAuthorization, built ONLY from the signed settlement.
+    nonce = the decision_ref digest, so one verdict can authorize one transfer. Simulated: never signed or broadcast here."""
+    return {
+        "primaryType": "TransferWithAuthorization",
+        "domain": {**st["eip712_domain"], "chainId": st["chain_id"], "verifyingContract": st["token_contract"]},
+        "message": {"from": payer, "to": st["pay_to"], "value": st["amount_atomic"],
+                    "validAfter": now_ts - 5, "validBefore": now_ts + AUTH_MAX_WINDOW_S,
+                    "nonce": "0x" + decision_ref.split(":", 1)[-1]},
+        "simulated": "typed data only: not signed, not broadcast (testnet rail)",
+    }
+
+
+def verify_eip3009_authorization(auth: dict[str, Any], st: dict[str, Any], decision_ref: str) -> list[str]:
+    """Every field of the authorization an executor is about to sign must equal the signed settlement (12-13 fourth
+    Gemini verdict: a buggy or substituted executor could otherwise sign a different transfer under a valid verdict)."""
+    errs = []
+    d, m = auth.get("domain") or {}, auth.get("message") or {}
+    want_d = {**st["eip712_domain"], "chainId": st["chain_id"], "verifyingContract": st["token_contract"]}
+    if auth.get("primaryType") != "TransferWithAuthorization":
+        errs.append("primaryType")
+    for k, v in want_d.items():
+        if d.get(k) != v:
+            errs.append(f"domain.{k}")
+    if m.get("to") != st["pay_to"]:
+        errs.append("to")
+    if m.get("value") != st["amount_atomic"]:
+        errs.append("value")
+    if m.get("nonce") != "0x" + decision_ref.split(":", 1)[-1]:
+        errs.append("nonce")
+    try:
+        if not 0 < int(m["validBefore"]) - int(m["validAfter"]) <= AUTH_MAX_WINDOW_S + 5:
+            errs.append("validity_window")
+    except Exception:
+        errs.append("validity_window")
+    return errs
+
+
+def settlement_for(mandate: dict[str, Any], registry: dict[str, Any], amount_minor: int, currency: str) -> dict[str, Any] | None:
+    """The exact token amount for this payment, or None if the rail or currency is not convertible."""
+    inst = mandate.get("payment_instrument") or {}
+    rail = (registry.get("settlement_rails") or {}).get(str(inst.get("type", "")))
+    pinned = (registry.get("merchants") or {}).get(str((mandate.get("payee") or {}).get("id", ""))) or {}
+    pay_to = pinned.get("settlement_pay_to")
+    if not pay_to:
+        return None
+    exponent = (registry.get("iso4217_exponents") or {}).get(currency)
+    if not rail or exponent is None or currency != rail["pegged_currency"] or rail["token_decimals"] < exponent:
+        return None
+    return {
+        "rail": inst.get("type"), "asset": rail["asset"], "network": rail["network"],
+        "chain_id": rail["chain_id"], "testnet": rail["testnet"], "eip712_domain": rail["eip712_domain"],
+        "token_contract": rail["token_contract"], "token_decimals": rail["token_decimals"],
+        "amount_atomic": int(amount_minor) * 10 ** (rail["token_decimals"] - exponent),
+        "pay_to": pay_to,  # from the pinned registry entry, never from the merchant's payment challenge
+        "conversion": f"1 {currency} = 1 {rail['asset']}; amount_atomic = amount_minor * 10^({rail['token_decimals']}-{exponent})",
+    }
 MAX_VERDICT_AGE_S = 300  # a signed verdict older than this cannot open a reservation
 
 # Deterministic TEST-ONLY issuer secret for reproducible demo AP2 mandate signatures (NEVER for real funds).
@@ -135,7 +208,9 @@ class AtomicConsumptionLedger:
                     amount_minor INTEGER NOT NULL,
                     currency TEXT NOT NULL,
                     reserved_at INTEGER NOT NULL,
-                    status TEXT NOT NULL
+                    status TEXT NOT NULL,
+                    settlement_json TEXT,
+                    tool_name TEXT
                 )
                 """
             )
@@ -150,6 +225,8 @@ class AtomicConsumptionLedger:
         amount_minor: int,
         currency: str,
         now_ts: int,
+        settlement: dict[str, Any] | None = None,
+        tool_name: str | None = None,
     ) -> tuple[bool, str]:
         conn = sqlite3.connect(self.db_path, isolation_level=None)
         try:
@@ -157,10 +234,12 @@ class AtomicConsumptionLedger:
             conn.execute(
                 """
                 INSERT INTO consumed_authorizations
-                  (transaction_id, decision_ref, mandate_hash, request_hash, amount_minor, currency, reserved_at, status)
-                VALUES (?, ?, ?, ?, ?, ?, ?, 'reserved')
+                  (transaction_id, decision_ref, mandate_hash, request_hash, amount_minor, currency, reserved_at, status,
+                   settlement_json, tool_name)
+                VALUES (?, ?, ?, ?, ?, ?, ?, 'reserved', ?, ?)
                 """,
-                (transaction_id, decision_ref, mandate_hash, request_hash, amount_minor, currency, now_ts),
+                (transaction_id, decision_ref, mandate_hash, request_hash, amount_minor, currency, now_ts,
+                 json.dumps(settlement, sort_keys=True) if settlement is not None else None, tool_name),
             )
             conn.execute("COMMIT")
             return True, "reserved_atomically"
@@ -193,12 +272,16 @@ class AtomicConsumptionLedger:
         with sqlite3.connect(self.db_path) as conn:
             conn.row_factory = sqlite3.Row
             rows = conn.execute(
-                "SELECT * FROM consumed_authorizations WHERE status='reserved'"
+                "SELECT * FROM consumed_authorizations WHERE status IN ('reserved', 'unresolved')"
             ).fetchall()
         return [dict(r) for r in rows]
 
 
 class IdempotentStubMerchant:
+    pay_to = "0x00000000000000000000000000000000DE300000"  # what this simulated merchant's 402 challenge asks for
+    asset = "0x036CbD53842c5426634e7929541eC2318f3dCF7e"
+    fail_lookups = False  # test hook: set True on an instance to simulate a merchant lookup timeout / auth failure
+
     """Simulated paid Cloud Run service that honours Idempotency-Key (as Stripe-style and x402 sellers do).
 
     A second request with the same key returns the first result and charges nothing. NO real funds: the
@@ -227,10 +310,18 @@ class IdempotentStubMerchant:
                 **(self.lookup(idempotency_key) or {})}
 
     def lookup(self, idempotency_key: str) -> dict[str, Any] | None:
+        """The charge for this key, or None if the merchant definitively has none. Raises if it cannot tell."""
+        if self.fail_lookups:
+            raise TimeoutError("merchant lookup timed out (simulated)")
         with sqlite3.connect(self.db_path) as conn:
             conn.row_factory = sqlite3.Row
             row = conn.execute("SELECT * FROM charges WHERE idempotency_key=?", (idempotency_key,)).fetchone()
         return dict(row) if row else None
+
+    def payment_challenge(self, amount_atomic: int) -> dict[str, Any]:
+        """What an x402 merchant's 402 response would ask for. Untrusted: the executor compares it to the signed settlement."""
+        return {"pay_to": self.pay_to, "amount_atomic": int(amount_atomic),
+                "asset": self.asset}
 
     def charge_count(self) -> int:
         with sqlite3.connect(self.db_path) as conn:
@@ -250,8 +341,10 @@ def execute_reserved(
     decision_ref: str,
     tool_args: dict[str, Any],
     request_body: Any,
+    tool_name: str = "cloud_run_paid_api_call",
+    authorize: Callable[[dict[str, Any], str, int], dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
-    """Run a reserved action ONLY if the bytes about to be sent hash to the reviewed request_hash.
+    """Run a reserved action ONLY if request_hash_for(url, body about to be sent) equals the reviewed request_hash.
 
     Closes the 12-11 signed concern 1 (the reviewed request_hash was not bound to the bytes actually sent).
     The merchant call carries Idempotency-Key = decision_ref, so a retry after a crash cannot charge twice.
@@ -261,6 +354,9 @@ def execute_reserved(
         return {"executed": False, "reason": "no_reservation_for_decision_ref"}
     if row["status"] != "reserved":
         return {"executed": False, "reason": f"reservation_status={row['status']}"}
+    if row.get("tool_name") and row["tool_name"] != tool_name:
+        ledger.set_status(row["transaction_id"], "refused_tool_mismatch")
+        return {"executed": False, "reason": f"decision_ref was reviewed for tool {row['tool_name']}, not {tool_name}"}
     sent_hash = request_hash_for(tool_args["payee_endpoint"], request_body)
     if sent_hash != row["request_hash"]:
         ledger.set_status(row["transaction_id"], "refused_bytes_mismatch")
@@ -269,23 +365,48 @@ def execute_reserved(
     if int(tool_args["amount_minor"]) != int(row["amount_minor"]) or tool_args["currency"] != row["currency"]:
         ledger.set_status(row["transaction_id"], "refused_args_mismatch")
         return {"executed": False, "reason": "amount/currency differ from the reservation"}
+    # 12-13 second Gemini verdict, finding 2: pay only the recipient, token and amount that were signed. The
+    # merchant's 402 challenge is untrusted; if it asks for a different pay_to / asset / amount, refuse.
+    st = json.loads(row["settlement_json"]) if row.get("settlement_json") else None
+    if not st:
+        ledger.set_status(row["transaction_id"], "refused_no_signed_settlement")
+        return {"executed": False, "reason": "reservation carries no signed settlement"}
+    ch = merchant.payment_challenge(st["amount_atomic"])
+    if (ch.get("pay_to"), ch.get("asset"), int(ch.get("amount_atomic", -1))) != (st["pay_to"], st["token_contract"], st["amount_atomic"]):
+        ledger.set_status(row["transaction_id"], "refused_challenge_mismatch")
+        return {"executed": False, "reason": "merchant payment challenge differs from the signed settlement",
+                "challenge": ch, "signed_settlement": st}
+    auth = (authorize or build_eip3009_authorization)(st, decision_ref, int(time.time()))
+    auth_errs = verify_eip3009_authorization(auth, st, decision_ref)
+    if auth_errs:
+        ledger.set_status(row["transaction_id"], "refused_authorization_mismatch")
+        return {"executed": False, "reason": "payment authorization differs from the signed settlement: " + ",".join(auth_errs)}
     res = merchant.charge(idempotency_key=decision_ref, amount_minor=int(row["amount_minor"]),
                           currency=row["currency"], request_hash=sent_hash)
     ledger.set_status(row["transaction_id"], "settled")
-    return {"executed": True, "sent_request_hash": sent_hash, "result": res}
+    return {"executed": True, "sent_request_hash": sent_hash, "settlement": st,
+            "authorization": auth,
+            "result": res}
 
 
 def reconcile(ledger: "AtomicConsumptionLedger", merchant: IdempotentStubMerchant) -> list[dict[str, Any]]:
-    """After a crash: settle reservations the merchant already charged; VOID the rest. Never re-executes.
+    """After a crash: settle reservations the merchant already charged; void those it definitively never saw;
+    leave the rest UNRESOLVED (a lookup that timed out or failed is not proof of no charge). Never re-executes.
 
     Closes the 12-11 signed concern 2 (no crash-safe reconciliation after the single-use reservation). A voided
     reservation keeps its transaction_id and decision_ref consumed, so the same approval can never pay later;
     a new attempt needs a new mandate transaction_id and a fresh verdict.
     """
     out = []
+    # 12-13 Gemini verdict, finding 3: v1 voided on ANY non-charged lookup result, so a timeout could void a
+    # payment that later settled. An 'unresolved' row is not executable (execute_reserved needs 'reserved') and
+    # stays in pending(), so the next reconcile retries the lookup.
     for row in ledger.pending():
-        charged = merchant.lookup(row["decision_ref"])
-        status = "settled_by_reconcile" if charged else "void_unexecuted"
+        try:
+            charged = merchant.lookup(row["decision_ref"])
+            status = "settled_by_reconcile" if charged else "void_unexecuted"
+        except Exception:
+            status = "unresolved"
         ledger.set_status(row["transaction_id"], status)
         out.append({"transaction_id": row["transaction_id"], "decision_ref": row["decision_ref"], "status": status})
     return out
@@ -379,15 +500,25 @@ def deterministic_prechecks(
         "single_use_and_reconciliation": (
             "On response from THIS /review call (which signs action_binding_args_hash = "
             "sha256(canonical(proposed_action.args)) and decision_ref inside proof.event.content "
-            "under pinned PUBLISHED_KEY=6786e18a...fbb7), the single-process local callback "
+            "under pinned PUBLISHED_KEY=6786e18a864893a900bd9858e650f67ccc3513f248fed374b591e2ff6922fbb7), the single-process local callback "
             "(1 process, 1 local SQLite file) verifies the BIP-340 signature AND checks byte-for-byte "
             "equality of action_binding_args_hash == sha256(canonical(proposed_action.args)) before "
-            "atomically inserting (transaction_id PRIMARY KEY, decision_ref UNIQUE, status='reserved') "
+            "atomically inserting one row (transaction_id PRIMARY KEY, decision_ref UNIQUE, status='reserved') that also "
+            "stores the reviewed request_hash, amount_minor, currency, tool_name and the full signed settlement object "
+            "(rail, chain_id, token_contract, eip712_domain, pay_to, amount_atomic) "
             "in SQLite BEGIN IMMEDIATE. Verdict policy: approve or approve_with_concerns may proceed; reject halts. "
             "At reservation the callback re-checks the mandate window with its own clock and refuses a verdict older "
-            "than 300 s or issued after mandate.exp. The ADK tool then pays only if sha256 of the bytes it actually "
-            "sends equals the reviewed request_hash, with Idempotency-Key=decision_ref to a merchant that honours it; "
-            "after a crash, reconcile() looks the key up at the merchant: charged -> settled, else -> void (the "
+            "than 300 s or issued after mandate.exp. The ADK tool then recomputes the SAME envelope hash over what it "
+            "is about to send, request_hash_for(method, url, sha256(canonical(sent body))), and pays only if that equals the "
+            "reviewed request_hash (the HTTP body sent is the plain body, never the envelope); it also refuses unless its own tool "
+            "name, amount and currency equal the stored row, and it builds the EIP-3009 TransferWithAuthorization typed data ONLY "
+            "from the stored signed settlement (domain chainId/verifyingContract/name/version, to=pay_to, value=amount_atomic, "
+            "nonce=decision_ref digest, validity <= 300 s), re-verifies every field against it, and treats the merchant's 402 "
+            "challenge as untrusted (refused if it differs). Settlement fields are resolved from the pinned registry's "
+            "settlement_rails + merchant settlement_pay_to (both inside registry_sha256), never from tool arguments. "
+            "Payment then goes with Idempotency-Key=decision_ref to a merchant that honours it; "
+            "after a crash, reconcile() looks the key up at the merchant: charged -> settled, definitively absent -> void, "
+            "lookup failed -> unresolved, retried later, never voided or re-executed (the "
             "transaction_id and decision_ref stay consumed; never re-executed). payment_instrument id/type are bound."
         ),
         "violations": violations,
@@ -403,6 +534,7 @@ def build_action_binding(
     registry: dict[str, Any],
     request: dict[str, Any],
     tool_args: dict[str, Any],
+    request_body: Any = None,
 ) -> tuple[dict[str, Any], str, str, str]:
     mandate_hash = sha256_prefixed(canon(mandate))
     request_hash = sha256_prefixed(canon(request))
@@ -410,6 +542,12 @@ def build_action_binding(
     currency = tool_args["currency"]
     exponent = (registry.get("iso4217_exponents") or {}).get(currency)
     bound_args = {
+        # 12-13 fourth Gemini verdict: bind the tool and the request envelope's method/url inside the signed args, so
+        # a decision_ref cannot be spent by a different tool and the request_hash preimage is auditable.
+        "gate_protocol": "google-ap2-adk-gate/v1",
+        "tool_name": tool_name,
+        "request_method": request.get("method"),
+        "request_url": request.get("url"),
         "mandate_vct": mandate.get("vct"),
         "mandate_hash": mandate_hash,
         "transaction_id": mandate.get("transaction_id"),
@@ -421,6 +559,11 @@ def build_action_binding(
         "currency": currency,
         "iso4217_exponent": exponent,
         "request_hash": request_hash,
+        # 12-13 Gemini verdict, finding 1: the body itself is inside the signed args, so the verdict's
+        # action_binding_args_hash covers the exact bytes reviewed, not only a hash the caller supplied.
+        "request_body": request_body,
+        "settlement": settlement_for(mandate, registry, int(tool_args["amount_minor"]), currency),
+        "single_use_scope": SINGLE_USE_SCOPE,
         "payment_instrument_id": (mandate.get("payment_instrument") or {}).get("id"),
         "payment_instrument_type": (mandate.get("payment_instrument") or {}).get("type"),
         "single_use_enforcement": "atomic_sqlite_reserve_before_call(transaction_id, decision_ref_returned_by_this_review)",
@@ -431,6 +574,7 @@ def build_action_binding(
 
 def call_review_api(
     *,
+    registry: dict[str, Any],
     review_url: str,
     bearer_token: str,
     mandate: dict[str, Any],
@@ -447,6 +591,11 @@ def call_review_api(
             "ap2_payment_mandate": mandate,
             "ap2_mandate_signature": mandate_sig,
             "deterministic_gate_prechecks": precheck,
+            # 12-13 sixth Gemini verdict: show the pinned registry bytes themselves (merchants, settlement rails,
+            # pay_to), so the reviewer can check registry_sha256 and every settlement field against them.
+            "pinned_registry": registry,
+            "pinned_registry_sha256": sha256_prefixed(canon(registry)),
+            "verdict_signing_key_pinned_by_gate": PUBLISHED_KEY,
             "proposed_action": action_binding,
             # the exact request bytes (preimage of request.body_sha256 inside request_hash), so the review judges
             # the content that will be sent, not an opaque hash
@@ -468,9 +617,11 @@ def call_review_api(
         ),
         "concerns": (
             "Zero-funds reference prototype (demo mandate-issuer key, simulated merchant). Judge independently whether "
-            "this exact paid call should run: does proposed_action, including request_body_preimage (the bytes whose "
-            "sha256 is bound in request_hash), stay inside the AP2 PaymentMandate and the pinned registry, and is the "
-            "described execution path (single-use reservation, sent-bytes check, idempotent retry, reconcile) sound?"
+            "this exact paid call should run: does proposed_action, including request_body_preimage (whose sha256 is "
+            "the body_sha256 inside the request_hash envelope; deterministic_gate_prechecks.request_hash_recomputed_from_request_body shows the "
+            "recompute), stay inside the AP2 PaymentMandate and the pinned registry, and is the described execution path "
+            "(single-use reservation, sent-bytes check, payment only to the signed settlement pay_to / token / amount_atomic "
+            "with the merchant's 402 challenge treated as untrusted, idempotent retry, reconcile with unresolved state) sound?"
         ),
         "action_binding": action_binding,
         "severity_threshold": "medium",
@@ -515,6 +666,7 @@ def evaluate_and_gate(
         registry=registry,
         request=request,
         tool_args=tool_args,
+        request_body=request_body,
     )
     violations, precheck = deterministic_prechecks(
         mandate=mandate,
@@ -524,6 +676,19 @@ def evaluate_and_gate(
         tool_args=tool_args,
         now_ts=now_ts,
     )
+    recomputed_request_hash = request_hash_for(str(request.get("url", "")), request_body, str(request.get("method", "POST")))
+    if hashlib.sha256(canon(request_body)).hexdigest() != request.get("body_sha256") or recomputed_request_hash != request_hash:
+        violations.append("request_body does not recompute to request_hash")
+    precheck["request_hash_recomputed_from_request_body"] = {
+        "rule": "request_hash = sha256(canonical({method, url, body_sha256: sha256(canonical(args.request_body))}))",
+        "recomputed": recomputed_request_hash, "matches_bound_request_hash": recomputed_request_hash == request_hash,
+        "enforced_at": "gate refuses before review on mismatch; execute_reserved applies the same envelope rule to the "
+                       "method, url and body it is about to send (the HTTP body itself is the plain canonical body) and pays "
+                       "only if the result equals this reviewed request_hash",
+    }
+    if action_binding["args"]["settlement"] is None:
+        violations.append("payment_instrument rail has no exact settlement conversion for this currency")
+    precheck["violations"] = violations
 
     trace: list[dict[str, Any]] = [
         {
@@ -544,6 +709,7 @@ def evaluate_and_gate(
     ]
 
     review = call_review_api(
+        registry=registry,
         review_url=review_url,
         bearer_token=bearer_token,
         mandate=mandate,
@@ -633,6 +799,8 @@ def evaluate_and_gate(
         amount_minor=int(tool_args["amount_minor"]),
         currency=str(tool_args["currency"]),
         now_ts=int(time.time()),
+        settlement=action_binding["args"]["settlement"],
+        tool_name=tool_name,
     )
     if not reserved:
         trace.append({"step": "gate_blocked", "ts": int(time.time()), "rule": reserve_msg})
@@ -663,7 +831,7 @@ def evaluate_and_gate(
     else:
         merchant = IdempotentStubMerchant(merchant_db or (ledger_db.parent / "stub_merchant.sqlite"))
         er = execute_reserved(ledger=ledger, merchant=merchant, decision_ref=decision_ref,
-                              tool_args=tool_args, request_body=request_body)
+                              tool_args=tool_args, request_body=request_body, tool_name=tool_name)
         if not er["executed"]:
             trace.append({"step": "gate_blocked", "ts": int(time.time()), "rule": er["reason"]})
             if out_path:
@@ -690,6 +858,7 @@ def evaluate_and_gate(
         "request_hash": request_hash,
         "sent_request_hash": sent_request_hash,
         "registry_sha256": registry_hash,
+        "settlement": action_binding["args"]["settlement"],
         "atomic_reservation": reserve_msg,
         "tool": tool_name,
         "cloud_run_service": tool_args.get("cloud_run_service", ""),
@@ -827,6 +996,8 @@ def make_gated_paid_tool(*, ledger_db: Path, merchant_db: Path, bundle_dir: str 
             }
             prop = json.loads((out / "proposal.json").read_text()) if (out / "proposal.json").exists() else {}
             execution["registry_sha256"] = prop.get("registry_sha256")
+            execution["settlement"] = er["settlement"]
+            execution["authorization"] = er["authorization"]
             (out / "execution.json").write_text(json.dumps(execution, indent=2, sort_keys=True) + "\n")
             tf = out / "trace.json"
             trace = json.loads(tf.read_text()) if tf.exists() else []
@@ -855,8 +1026,8 @@ def sample_mandate(now_ts: int, tx_suffix: str) -> dict[str, Any]:
         },
         "payment_instrument": {
             "id": "inst_usdc_base_treasury_01",
-            "type": "x402.eip3009.usdc.base",
-            "description": "Treasury USDC settlement rail bound to pre-action verdict decision_ref",
+            "type": "x402.eip3009.usdc.base-sepolia",
+            "description": "Base Sepolia TESTNET USDC (no real value) settlement rail bound to pre-action verdict decision_ref",
         },
         "risk_data": {
             "policy_profile": "gdg_essex_demo_strict_bounds",

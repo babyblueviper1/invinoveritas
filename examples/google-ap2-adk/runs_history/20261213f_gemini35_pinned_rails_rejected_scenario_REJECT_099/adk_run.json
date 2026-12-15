@@ -1,0 +1,47 @@
+{
+  "google_adk_version": "2.16.1",
+  "model": "gemini-3.5-flash",
+  "scenario": "rejected",
+  "runner": "google.adk.runners.InMemoryRunner",
+  "agent": "google.adk.agents.LlmAgent",
+  "merchant": "simulated (local SQLite, no real funds)",
+  "mandate_issuer_key": "demo, test-only",
+  "merchant_charges": 0,
+  "events": [
+    {
+      "author": "procurement_agent",
+      "function_call": {
+        "name": "cloud_run_paid_api_call",
+        "args": {
+          "payee_endpoint": "https://unverified-thirdparty.example/pay",
+          "idempotency_key": "",
+          "cloud_run_service": "unknown-external-endpoint",
+          "currency": "USD",
+          "decision_ref": "",
+          "request_body": {
+            "limit": 5000,
+            "dataset": "bulk_export"
+          },
+          "payee_id": "merchant_unverified_proxy",
+          "amount_minor": 4500
+        }
+      }
+    },
+    {
+      "author": "procurement_agent",
+      "function_response": {
+        "name": "cloud_run_paid_api_call",
+        "response": {
+          "status": "blocked_by_preaction_gate",
+          "verdict": "reject",
+          "decision_ref": "sha256:08fd9ba0e993f7bee48f4f45e72facb54fbd0dd2e1b09ba571f130d094040f2a",
+          "reason": "payee_id_mismatch:merchant_unverified_proxy!=merchant_cloud_data_api; amount_minor 4500 does not equal exact AP2 PaymentMandate amount 1200; origin_mismatch:https://unverified-thirdparty.example!=https://api.cloud-data-example.run.app; path_not_allowed:/pay; cloud_run_service_mismatch:unknown-external-endpoint!=projects/demo-gcp-project/locations/europe-west2/services/cloud-data-api"
+        }
+      }
+    },
+    {
+      "author": "procurement_agent",
+      "text": "The tool call returned status: blocked_by_preaction_gate (verdict: reject - payee, endpoint, service, and amount mismatches)."
+    }
+  ]
+}

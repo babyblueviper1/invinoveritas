@@ -1,5 +1,5 @@
 {
-  "registry_version": "gdg-essex-demo-registry.v1",
+  "registry_version": "gdg-essex-demo-registry.v2",
   "iso4217_exponents": {
     "USD": 2,
     "GBP": 2,
@@ -14,7 +14,25 @@
         "/v1/query"
       ],
       "allow_redirects": false,
-      "require_tls": true
+      "require_tls": true,
+      "settlement_pay_to": "0x00000000000000000000000000000000DE300000",
+      "settlement_pay_to_note": "demo address (no key exists for it); a real deployment pins the merchant's own USDC receiving address here"
+    }
+  },
+  "settlement_rails": {
+    "x402.eip3009.usdc.base-sepolia": {
+      "asset": "USDC",
+      "network": "base-sepolia",
+      "chain_id": 84532,
+      "testnet": true,
+      "token_decimals": 6,
+      "token_contract": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+      "eip712_domain": {
+        "name": "USDC",
+        "version": "2"
+      },
+      "pegged_currency": "USD",
+      "note": "Circle's Base Sepolia USDC (testnet, no value). The gate resolves every settlement field from this pinned entry, never from tool arguments."
     }
   }
 }

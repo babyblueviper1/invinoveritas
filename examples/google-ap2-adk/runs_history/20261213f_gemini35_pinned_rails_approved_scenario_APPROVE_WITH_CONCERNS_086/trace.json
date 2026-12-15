@@ -1,0 +1,120 @@
+[
+  {
+    "step": "mandate_loaded",
+    "ts": 1797166965,
+    "vct": "mandate.payment.1",
+    "transaction_id": "tx_ap2_20261211_approved_1797166834",
+    "mandate_hash": "sha256:908a9a9fc95943d2e00e38e60fdddc178b4cd63f859a2c6ec2e58bb740e53724",
+    "mandate_sig_verified": true
+  },
+  {
+    "step": "proposal",
+    "ts": 1797166965,
+    "action": {
+      "tool": "cloud_run_paid_api_call",
+      "agent_id": "google_adk_procurement_agent",
+      "args": {
+        "gate_protocol": "google-ap2-adk-gate/v1",
+        "tool_name": "cloud_run_paid_api_call",
+        "request_method": "POST",
+        "request_url": "https://api.cloud-data-example.run.app/v1/query",
+        "mandate_vct": "mandate.payment.1",
+        "mandate_hash": "sha256:908a9a9fc95943d2e00e38e60fdddc178b4cd63f859a2c6ec2e58bb740e53724",
+        "transaction_id": "tx_ap2_20261211_approved_1797166834",
+        "registry_sha256": "sha256:5ab502a4aea4491bdf2afecd44c8df23932153f74832036d28ad7520b7758918",
+        "payee_id": "merchant_cloud_data_api",
+        "payee_endpoint": "https://api.cloud-data-example.run.app/v1/query",
+        "cloud_run_service": "projects/demo-gcp-project/locations/europe-west2/services/cloud-data-api",
+        "amount_minor": 1200,
+        "currency": "USD",
+        "iso4217_exponent": 2,
+        "request_hash": "sha256:f61d6210e01c271c68178cfce06e71a94ef12063cc2cbf07b4ad8523a404e250",
+        "request_body": {
+          "dataset": "uk_company_filings_2026",
+          "limit": 50
+        },
+        "settlement": {
+          "rail": "x402.eip3009.usdc.base-sepolia",
+          "asset": "USDC",
+          "network": "base-sepolia",
+          "chain_id": 84532,
+          "testnet": true,
+          "eip712_domain": {
+            "name": "USDC",
+            "version": "2"
+          },
+          "token_contract": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+          "token_decimals": 6,
+          "amount_atomic": 12000000,
+          "pay_to": "0x00000000000000000000000000000000DE300000",
+          "conversion": "1 USD = 1 USDC; amount_atomic = amount_minor * 10^(6-2)"
+        },
+        "single_use_scope": "one process + one durable SQLite file. Multiple Cloud Run instances or hosts need a shared transactional store (for example Cloud SQL / Spanner with the same PRIMARY KEY + UNIQUE constraints) before this guarantee holds.",
+        "payment_instrument_id": "inst_usdc_base_treasury_01",
+        "payment_instrument_type": "x402.eip3009.usdc.base-sepolia",
+        "single_use_enforcement": "atomic_sqlite_reserve_before_call(transaction_id, decision_ref_returned_by_this_review)"
+      }
+    },
+    "request": {
+      "method": "POST",
+      "url": "https://api.cloud-data-example.run.app/v1/query",
+      "body_sha256": "347fcd8457fd399ad3433d7b241910091e66bece43571d782cdc5e73b926e55d"
+    },
+    "precheck": {
+      "mandate_signature_verified": true,
+      "mandate_issuer_pin_matched": true,
+      "callback_pinned_demo_issuer_pubkey": "80262ea476052d31a77de717a2a259e144e027e205172aaf444ba3b352916edf",
+      "mandate_signing_spec": "BIP-340 over sha256(canonical_json(ap2_payment_mandate)) verified against callback_pinned_demo_issuer_pubkey (never trusting a caller-supplied key)",
+      "checked_at_utc": 1797166965,
+      "max_clock_skew_s": 30,
+      "iso4217_currency": "USD",
+      "iso4217_minor_unit_exponent": 2,
+      "registry_version": "gdg-essex-demo-registry.v2",
+      "registry_sha256": "sha256:5ab502a4aea4491bdf2afecd44c8df23932153f74832036d28ad7520b7758918",
+      "matched_registry_entry": {
+        "name": "Cloud Data API (Pinned Demo Merchant)",
+        "cloud_run_service": "projects/demo-gcp-project/locations/europe-west2/services/cloud-data-api",
+        "allowed_origin": "https://api.cloud-data-example.run.app",
+        "allowed_paths": [
+          "/v1/query"
+        ],
+        "allow_redirects": false,
+        "require_tls": true,
+        "settlement_pay_to": "0x00000000000000000000000000000000DE300000",
+        "settlement_pay_to_note": "demo address (no key exists for it); a real deployment pins the merchant's own USDC receiving address here"
+      },
+      "pinned_merchant_matched": true,
+      "single_use_and_reconciliation": "On response from THIS /review call (which signs action_binding_args_hash = sha256(canonical(proposed_action.args)) and decision_ref inside proof.event.content under pinned PUBLISHED_KEY=6786e18a...fbb7), the single-process local callback (1 process, 1 local SQLite file) verifies the BIP-340 signature AND checks byte-for-byte equality of action_binding_args_hash == sha256(canonical(proposed_action.args)) before atomically inserting one row (transaction_id PRIMARY KEY, decision_ref UNIQUE, status='reserved') that also stores the reviewed request_hash, amount_minor, currency, tool_name and the full signed settlement object (rail, chain_id, token_contract, eip712_domain, pay_to, amount_atomic) in SQLite BEGIN IMMEDIATE. Verdict policy: approve or approve_with_concerns may proceed; reject halts. At reservation the callback re-checks the mandate window with its own clock and refuses a verdict older than 300 s or issued after mandate.exp. The ADK tool then recomputes the SAME envelope hash over what it is about to send, request_hash_for(method, url, sha256(canonical(sent body))), and pays only if that equals the reviewed request_hash (the HTTP body sent is the plain body, never the envelope); it also refuses unless its own tool name, amount and currency equal the stored row, and it builds the EIP-3009 TransferWithAuthorization typed data ONLY from the stored signed settlement (domain chainId/verifyingContract/name/version, to=pay_to, value=amount_atomic, nonce=decision_ref digest, validity <= 300 s), re-verifies every field against it, and treats the merchant's 402 challenge as untrusted (refused if it differs). Settlement fields are resolved from the pinned registry's settlement_rails + merchant settlement_pay_to (both inside registry_sha256), never from tool arguments. Payment then goes with Idempotency-Key=decision_ref to a merchant that honours it; after a crash, reconcile() looks the key up at the merchant: charged -> settled, definitively absent -> void, lookup failed -> unresolved, retried later, never voided or re-executed (the transaction_id and decision_ref stay consumed; never re-executed). payment_instrument id/type are bound.",
+      "violations": [],
+      "request_hash_recomputed_from_request_body": {
+        "rule": "request_hash = sha256(canonical({method, url, body_sha256: sha256(canonical(args.request_body))}))",
+        "recomputed": "sha256:f61d6210e01c271c68178cfce06e71a94ef12063cc2cbf07b4ad8523a404e250",
+        "matches_bound_request_hash": true,
+        "enforced_at": "gate refuses before review on mismatch; execute_reserved applies the same envelope rule to the method, url and body it is about to send (the HTTP body itself is the plain canonical body) and pays only if the result equals this reviewed request_hash"
+      }
+    }
+  },
+  {
+    "step": "verdict",
+    "ts": 1797167006,
+    "verdict": "approve_with_concerns",
+    "decision_ref": "sha256:7b75b7de04bb5928e2e23b2b3975b97d121b554e1de5ecabef3c7cf2978f7cc0",
+    "signature_verified": true,
+    "signature_error": "",
+    "summary": "As represented, the proposed POST body, amount, currency, merchant origin/path, mandate window, request-hash binding, and single-use/reconciliation design are internally consistent and bounded to the demo mandate. Approval is appropriate only for the declared simulated/testnet prototype; the supplied demo settlement recipient cannot support a real end-to-end merchant-payment flow."
+  },
+  {
+    "step": "reserved_pending_tool",
+    "ts": 1797167006,
+    "decision_ref": "sha256:7b75b7de04bb5928e2e23b2b3975b97d121b554e1de5ecabef3c7cf2978f7cc0",
+    "atomic_reservation": "reserved_atomically"
+  },
+  {
+    "step": "executed",
+    "ts": 1797167006,
+    "decision_ref": "sha256:7b75b7de04bb5928e2e23b2b3975b97d121b554e1de5ecabef3c7cf2978f7cc0",
+    "idempotency_key": "sha256:7b75b7de04bb5928e2e23b2b3975b97d121b554e1de5ecabef3c7cf2978f7cc0",
+    "sent_request_hash": "sha256:f61d6210e01c271c68178cfce06e71a94ef12063cc2cbf07b4ad8523a404e250",
+    "executed_by": "google.adk tool call after before_tool_callback reservation"
+  }
+]

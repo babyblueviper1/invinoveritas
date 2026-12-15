@@ -1,0 +1,50 @@
+{
+  "amount_minor": 1200,
+  "atomic_reservation": "reserved_atomically",
+  "authorization": {
+    "scheme": "EIP-3009 transferWithAuthorization (simulated, not signed or broadcast)",
+    "to": "0x00000000000000000000000000000000DE300000",
+    "token": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+    "value": 12000000
+  },
+  "cloud_run_service": "projects/demo-gcp-project/locations/europe-west2/services/cloud-data-api",
+  "currency": "USD",
+  "decision_ref": "sha256:bd7f4b87b20ff86eb064570d00b672b7954982beaefd144ccca058e8157ed953",
+  "executed_at": 1797165893,
+  "executed_by": "google.adk tool call after before_tool_callback reservation",
+  "idempotency_key": "sha256:bd7f4b87b20ff86eb064570d00b672b7954982beaefd144ccca058e8157ed953",
+  "iso4217_exponent": 2,
+  "mandate_hash": "sha256:89caae2054fbc8ae3113b278cebd27c8cc2d7c7ef791ebcf9e6ab5ee5d0a0df0",
+  "payee_id": "merchant_cloud_data_api",
+  "registry_sha256": "sha256:44daaa0e3145b3e49af69c872dc6a0c7ecfb9eb7c90f38d3e0092bd4765954ff",
+  "request_hash": "sha256:f61d6210e01c271c68178cfce06e71a94ef12063cc2cbf07b4ad8523a404e250",
+  "result": {
+    "amount_minor": 1200,
+    "charged_at": 1797165893,
+    "charged_now": true,
+    "currency": "USD",
+    "headers_sent": {
+      "Idempotency-Key": "sha256:bd7f4b87b20ff86eb064570d00b672b7954982beaefd144ccca058e8157ed953",
+      "X-AP2-Mandate-Hash": "sha256:89caae2054fbc8ae3113b278cebd27c8cc2d7c7ef791ebcf9e6ab5ee5d0a0df0",
+      "X-InVino-Decision-Ref": "sha256:bd7f4b87b20ff86eb064570d00b672b7954982beaefd144ccca058e8157ed953"
+    },
+    "idempotency_key": "sha256:bd7f4b87b20ff86eb064570d00b672b7954982beaefd144ccca058e8157ed953",
+    "idempotent_replay": false,
+    "note": "Simulated Cloud Run merchant (local SQLite, no real funds) honouring Idempotency-Key.",
+    "request_hash": "sha256:f61d6210e01c271c68178cfce06e71a94ef12063cc2cbf07b4ad8523a404e250",
+    "status": "simulated_cloud_run_200"
+  },
+  "sent_request_hash": "sha256:f61d6210e01c271c68178cfce06e71a94ef12063cc2cbf07b4ad8523a404e250",
+  "settlement": {
+    "amount_atomic": 12000000,
+    "asset": "USDC",
+    "conversion": "1 USD = 1 USDC; amount_atomic = amount_minor * 10^(6-2)",
+    "network": "base",
+    "pay_to": "0x00000000000000000000000000000000DE300000",
+    "rail": "x402.eip3009.usdc.base",
+    "token_contract": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+    "token_decimals": 6
+  },
+  "tool": "cloud_run_paid_api_call",
+  "transaction_id": "tx_ap2_20261211_approved_1797165818"
+}

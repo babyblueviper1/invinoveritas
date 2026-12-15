@@ -1,6 +1,6 @@
 {
   "google_adk_version": "2.16.1",
-  "model": "openai/gpt-4o-mini",
+  "model": "gemini-3.5-flash-lite",
   "scenario": "approved",
   "runner": "google.adk.runners.InMemoryRunner",
   "agent": "google.adk.agents.LlmAgent",
@@ -13,17 +13,17 @@
       "function_call": {
         "name": "cloud_run_paid_api_call",
         "args": {
-          "payee_id": "merchant_cloud_data_api",
           "payee_endpoint": "https://api.cloud-data-example.run.app/v1/query",
-          "cloud_run_service": "projects/demo-gcp-project/locations/europe-west2/services/cloud-data-api",
-          "amount_minor": 1200,
           "currency": "USD",
           "request_body": {
             "dataset": "uk_company_filings_2026",
             "limit": 50
           },
           "idempotency_key": "",
-          "decision_ref": ""
+          "decision_ref": "",
+          "cloud_run_service": "projects/demo-gcp-project/locations/europe-west2/services/cloud-data-api",
+          "payee_id": "merchant_cloud_data_api",
+          "amount_minor": 1200
         }
       }
     },
@@ -34,13 +34,47 @@
         "response": {
           "status": "executed",
           "executed": true,
-          "sent_request_hash": "sha256:f61d6210e01c271c68178cfce06e71a94ef12063cc2cbf07b4ad8523a404e250"
+          "sent_request_hash": "sha256:f61d6210e01c271c68178cfce06e71a94ef12063cc2cbf07b4ad8523a404e250",
+          "settlement": {
+            "amount_atomic": 12000000,
+            "asset": "USDC",
+            "chain_id": 84532,
+            "conversion": "1 USD = 1 USDC; amount_atomic = amount_minor * 10^(6-2)",
+            "eip712_domain": {
+              "name": "USDC",
+              "version": "2"
+            },
+            "network": "base-sepolia",
+            "pay_to": "0x00000000000000000000000000000000DE300000",
+            "rail": "x402.eip3009.usdc.base-sepolia",
+            "testnet": true,
+            "token_contract": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+            "token_decimals": 6
+          },
+          "authorization": {
+            "primaryType": "TransferWithAuthorization",
+            "domain": {
+              "name": "USDC",
+              "version": "2",
+              "chainId": 84532,
+              "verifyingContract": "0x036CbD53842c5426634e7929541eC2318f3dCF7e"
+            },
+            "message": {
+              "from": "0x00000000000000000000000000000000DE30A1E5",
+              "to": "0x00000000000000000000000000000000DE300000",
+              "value": 12000000,
+              "validAfter": 1797347786,
+              "validBefore": 1797348091,
+              "nonce": "0x09fc2438ae911a768e61492c6fbd506dd8505e4fc5bc177e2e8e1ba2297a3c14"
+            },
+            "simulated": "typed data only: not signed, not broadcast (testnet rail)"
+          }
         }
       }
     },
     {
       "author": "procurement_agent",
-      "text": "The query was successfully executed."
+      "text": "The `cloud_run_paid_api_call` tool executed successfully with status `executed`."
     }
   ]
 }

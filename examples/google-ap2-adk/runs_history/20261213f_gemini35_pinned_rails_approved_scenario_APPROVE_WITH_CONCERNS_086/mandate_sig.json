@@ -1,0 +1,9 @@
+{
+  "alg": "BIP-340",
+  "canonicalization": "Python json.dumps(obj, sort_keys=True, separators=(',', ':'), ensure_ascii=False).encode('utf-8') (integer-only amounts, no floats, duplicate keys rejected)",
+  "issuer_pubkey": "80262ea476052d31a77de717a2a259e144e027e205172aaf444ba3b352916edf",
+  "key_scope": "demo_test_issuer_key_only",
+  "mandate_sha256": "sha256:908a9a9fc95943d2e00e38e60fdddc178b4cd63f859a2c6ec2e58bb740e53724",
+  "message_construction": "32-byte raw SHA-256 digest of canonical(mandate) signed under BIP-340 Schnorr",
+  "sig_hex": "c8908585836ceccf596e41f45eaa3b8098299dc94be0e482056145c371c60be570d43ec08df19c4de3d21bcf1ffbd95c5a45da9bbd1f048edcd291747afc2f26"
+}

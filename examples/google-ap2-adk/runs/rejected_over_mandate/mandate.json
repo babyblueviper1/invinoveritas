@@ -1,6 +1,6 @@
 {
-  "exp": 1797093894,
-  "iat": 1797090234,
+  "exp": 1797351459,
+  "iat": 1797347799,
   "payee": {
     "id": "merchant_cloud_data_api",
     "name": "Cloud Data API (Pinned Demo Merchant)",
@@ -11,14 +11,14 @@
     "currency": "USD"
   },
   "payment_instrument": {
-    "description": "Treasury USDC settlement rail bound to pre-action verdict decision_ref",
+    "description": "Base Sepolia TESTNET USDC (no real value) settlement rail bound to pre-action verdict decision_ref",
     "id": "inst_usdc_base_treasury_01",
-    "type": "x402.eip3009.usdc.base"
+    "type": "x402.eip3009.usdc.base-sepolia"
   },
   "risk_data": {
     "policy_profile": "gdg_essex_demo_strict_bounds",
     "require_independent_review": true
   },
-  "transaction_id": "tx_ap2_20261211_rejected_1797090294",
+  "transaction_id": "tx_ap2_20261211_rejected_1797347859",
   "vct": "mandate.payment.1"
 }

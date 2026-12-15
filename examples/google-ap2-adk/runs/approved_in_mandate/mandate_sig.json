@@ -3,7 +3,7 @@
   "canonicalization": "Python json.dumps(obj, sort_keys=True, separators=(',', ':'), ensure_ascii=False).encode('utf-8') (integer-only amounts, no floats, duplicate keys rejected)",
   "issuer_pubkey": "80262ea476052d31a77de717a2a259e144e027e205172aaf444ba3b352916edf",
   "key_scope": "demo_test_issuer_key_only",
-  "mandate_sha256": "sha256:0970cf4cdc8ca4cafea0b453590621461b80b2c63bb7ab0cb0c2779de9baaeea",
+  "mandate_sha256": "sha256:2fb4f86b229509d5c1a91419c3eb18bb53ca19707395e4cf731abf46daf6fe33",
   "message_construction": "32-byte raw SHA-256 digest of canonical(mandate) signed under BIP-340 Schnorr",
-  "sig_hex": "c0d200bc650b32a5e058e738e8486ef2aa110786a23a94870f9b9f719cb428895e119d5e458df6e69c4c89731fba57d2d23096d35a551f8ce37264e1caf47015"
+  "sig_hex": "fa27606b336a7254037fd032be7b4f1e4274f6cb2072f41d2abf400a53cf41faad36742145f118edbae934b2bf2c3722c8f0d6aa30e38bb8a905617b5e1e1685"
 }

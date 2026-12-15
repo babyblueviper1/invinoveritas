@@ -8,7 +8,7 @@
 ---
 
 > **What is real in this folder (12 Dec 2026):**
-> - **Runs under the real Google ADK.** Both bundles in `runs/` were produced by `run_adk_demo.py`: a `google.adk` `LlmAgent` (google-adk 2.16.1, `InMemoryRunner`) whose model chose the tool call, with our gate as its `before_tool_callback`. The model was `openai/gpt-4o-mini` through ADK's `LiteLlm` wrapper; Gemini works the same way. Each bundle's `adk_run.json` records the ADK version, model and event log.
+> - **Runs under the real Google ADK.** Both bundles in `runs/` were produced by `run_adk_demo.py`: a `google.adk` `LlmAgent` (google-adk 2.16.1, `InMemoryRunner`) whose model chose the tool call, with our gate as its `before_tool_callback`. The model was Google's `gemini-3.5-flash-lite`, run natively by ADK (`google.adk.models.Gemini`, 503-only retry that re-sends the model call, never the gated tool). Any ADK model works the same way. Each bundle's `adk_run.json` records the ADK version, model and event log.
 > - **Real signed verdicts** from the live `/review`, under our published governance key.
 > - **Simulated:** the AP2 mandate issuer key (test-only, derived from a public string), and the paid merchant (a local SQLite stand-in for a Cloud Run service; no HTTP call, no Cloud Run deployment, no funds). No A2A.
 > - **Correction:** an earlier version of this folder (11 Dec) described the gate as "halted by the ADK callback", but that version had not run under the ADK runtime: its bundles came from calling the gate directly. Running it under ADK found a real bug (the callback executed the payment itself and ADK would then have run the tool again); fixed here. The 11 Dec first draft ("v0") and its review were not retained.
@@ -68,7 +68,7 @@ python3 check_bundle.py runs/approved_in_mandate --tamper-test
 ```bash
 python -m venv .venv && .venv/bin/pip install google-adk litellm
 export INVINO_API_KEY=...   # Bearer for /review (or use the x402 flow)
-export OPENAI_API_KEY=...   # or any LiteLLM/Gemini model: --model gemini/gemini-2.5-flash
+export GOOGLE_API_KEY=...   # Gemini (default in our runs: --model gemini-3.5-flash-lite); or OPENAI_API_KEY with --model openai/gpt-4o-mini
 .venv/bin/python run_adk_demo.py --scenario approved --out runs/my_approved
 .venv/bin/python run_adk_demo.py --scenario rejected --out runs/my_rejected
 python3 check_bundle.py runs/my_approved --tamper-test
@@ -87,7 +87,7 @@ from adk_ap2_gate import make_ap2_before_tool_callback, make_gated_paid_tool
 
 agent = LlmAgent(
     name="procurement_agent",
-    model="gemini-2.5-flash",
+    model="gemini-3.5-flash-lite",
     tools=[make_gated_paid_tool(ledger_db=..., merchant_db=..., bundle_dir="runs/live_run")],
     before_tool_callback=make_ap2_before_tool_callback(
         mandate=payment_mandate,  # Google AP2 PaymentMandate (mandate.payment.1)

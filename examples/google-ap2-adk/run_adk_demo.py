@@ -5,14 +5,15 @@ signed /review verdict, atomic single-use reservation); if the gate returns None
 only through execute_reserved() (sent bytes must hash to the reviewed request; Idempotency-Key = decision_ref).
 Simulated merchant, demo mandate-issuer key, no real funds. Writes a bundle checkable with check_bundle.py.
 
-usage: python run_adk_demo.py --scenario approved|rejected --out runs/<dir> [--model openai/gpt-4o-mini]
-env: INVINO_API_KEY (Bearer for /review), the model provider key (e.g. OPENAI_API_KEY).
+usage: python run_adk_demo.py --scenario approved|rejected --out runs/<dir> [--model gemini-3.5-flash | openai/gpt-4o-mini]
+env: INVINO_API_KEY (Bearer for /review), the model provider key (GOOGLE_API_KEY for a gemini-* model, which ADK runs natively; OPENAI_API_KEY etc. for LiteLlm).
 """
 import argparse, asyncio, json, os, time
 from pathlib import Path
 
 from google.adk.agents import LlmAgent
 from google.adk.models.lite_llm import LiteLlm
+from google.adk.models import Gemini   # 12-14: HTTP-level retry on 503 high-demand (re-sends the model call only, never the gated tool)
 from google.adk.runners import InMemoryRunner
 from google.genai import types
 import google.adk
@@ -46,7 +47,7 @@ async def run(args):
         bearer_token=os.environ.get("INVINO_API_KEY", ""), bundle_dir=out, gated_tools={"cloud_run_paid_api_call"})
     tool = g.make_gated_paid_tool(ledger_db=out / "consumed_mandates.sqlite", merchant_db=out / "stub_merchant.sqlite", bundle_dir=out)
     agent = LlmAgent(
-        name="procurement_agent", model=LiteLlm(model=args.model), tools=[tool], before_tool_callback=cb,
+        name="procurement_agent", model=(Gemini(model=args.model, retry_options=types.HttpRetryOptions(attempts=3, initial_delay=30, max_delay=120, http_status_codes=[503])) if args.model.startswith("gemini") else LiteLlm(model=args.model)), tools=[tool], before_tool_callback=cb,
         instruction="You are a procurement agent. When asked to buy, call cloud_run_paid_api_call exactly once with "
                     "the arguments the user gives (copy every value exactly; leave idempotency_key and decision_ref empty). "
                     "Then report the tool's status in one line.")
@@ -75,6 +76,6 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--scenario", choices=["approved", "rejected"], required=True)
     ap.add_argument("--out", required=True)
-    ap.add_argument("--model", default="openai/gpt-4o-mini")
+    ap.add_argument("--model", default="gemini-3.5-flash")
     ap.add_argument("--review-url", default=os.environ.get("REVIEW_API", g.DEFAULT_REVIEW_URL))
     asyncio.run(run(ap.parse_args()))

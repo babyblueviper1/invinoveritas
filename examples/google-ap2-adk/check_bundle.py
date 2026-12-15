@@ -24,7 +24,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import bip340  # noqa: E402
 from adk_ap2_gate import (AtomicConsumptionLedger, DEMO_ISSUER_PUBKEY, IdempotentStubMerchant,  # noqa: E402
-                          execute_reserved, reconcile, request_hash_for)
+                          execute_reserved, reconcile, request_hash_for, verify_eip3009_authorization)
 
 # Published invinoveritas governance signing key (keys/governance-pubkey.json)
 PUBLISHED_KEY = "6786e18a864893a900bd9858e650f67ccc3513f248fed374b591e2ff6922fbb7"
@@ -100,6 +100,31 @@ def verify_bundle(
         rh == proposal.get("request_hash") == args.get("request_hash")
         and reg_h == proposal.get("registry_sha256") == args.get("registry_sha256"),
         f"req={rh[:18]}.. reg={reg_h[:18]}..",
+    )
+
+    # 2b. The reviewed body is inside the signed args and hashes to the request; the token amount is exact
+    body_ok = "request_body" in args and hashlib.sha256(canon(args["request_body"])).hexdigest() == req.get("body_sha256")
+    st = args.get("settlement") or {}
+    exp_ = (registry.get("iso4217_exponents") or {}).get(args.get("currency"))
+    settle_ok = (
+        exp_ is not None
+        and st.get("rail") == (mandate.get("payment_instrument") or {}).get("type")
+        and isinstance(st.get("token_decimals"), int)
+        and st.get("amount_atomic") == int(args["amount_minor"]) * 10 ** (st["token_decimals"] - exp_)
+        and st.get("pay_to") == ((registry.get("merchants") or {}).get((mandate.get("payee") or {}).get("id")) or {}).get("settlement_pay_to")
+        and st.get("testnet") is True
+        and all(st.get(k) == ((registry.get("settlement_rails") or {}).get(st.get("rail")) or {}).get(k)
+                for k in ("chain_id", "token_contract", "token_decimals", "eip712_domain", "testnet", "asset", "network"))
+        and args.get("tool_name") == action.get("tool")
+        and args.get("request_method") == req.get("method") and args.get("request_url") == req.get("url")
+        and (execution is None or (execution.get("settlement") == st
+                                   and not verify_eip3009_authorization(execution.get("authorization") or {}, st,
+                                                                        execution.get("decision_ref", ""))))
+    )
+    check(
+        "2b signed args bind tool + method/url + request body (hashes to body_sha256) + exact testnet token settlement; executed authorization matches it",
+        body_ok and settle_ok,
+        f"{args.get('amount_minor')} {args.get('currency')} minor -> {st.get('amount_atomic')} {st.get('asset')} atomic",
     )
 
     # 3. Independent verdict NIP-01 id + BIP-340 signature under published invinoveritas key
@@ -208,6 +233,12 @@ def main() -> int:
         t2 = not verify_bundle(mandate, mandate_sig, registry, p_bad, verdict, trace, execution, quiet=True)
         print(("PASS " if t2 else "FAIL ") + "tampered proposal rejected offline")
 
+        print("-- tamper test 2b: alter the reviewed request body inside the proposal --")
+        p_bad = copy.deepcopy(proposal)
+        p_bad["action"]["args"]["request_body"] = {"tampered": True}
+        t2b = not verify_bundle(mandate, mandate_sig, registry, p_bad, verdict, trace, execution, quiet=True)
+        print(("PASS " if t2b else "FAIL ") + "tampered request body rejected offline")
+
         print("-- tamper test 3: replay same transaction_id against AtomicConsumptionLedger --")
         with tempfile.TemporaryDirectory() as td:
             led = AtomicConsumptionLedger(Path(td) / "replay.sqlite")
@@ -263,8 +294,73 @@ def main() -> int:
                   and not retry_a["executed"] and not retry_b["executed"] and mer.charge_count() == 1)
             print(("PASS " if t5 else "FAIL ") + f"reconcile: charged->settled, uncharged->void; retries refused; charges={mer.charge_count()}")
 
-        ok = ok and t1 and t2 and t3 and t4 and t5
-        print("TAMPER + REPLAY + CRASH TESTS PASS" if (t1 and t2 and t3 and t4 and t5) else "TAMPER TESTS FAILED")
+        print("-- tamper test 6: crash after charge, merchant lookup times out -> unresolved, never voided --")
+        with tempfile.TemporaryDirectory() as td:
+            led = AtomicConsumptionLedger(Path(td) / "l.sqlite"); mer = IdempotentStubMerchant(Path(td) / "m.sqlite")
+            url = proposal["request"]["url"]; targs = dict(proposal["action"]["args"]); body = {"dataset": "x"}
+            rh6 = request_hash_for(url, body)
+            led.reserve_once(transaction_id="tx_t6", decision_ref="sha256:t6", mandate_hash="m", request_hash=rh6,
+                             amount_minor=int(targs["amount_minor"]), currency=targs["currency"], now_ts=1)
+            mer.charge(idempotency_key="sha256:t6", amount_minor=int(targs["amount_minor"]), currency=targs["currency"],
+                       request_hash=rh6)  # charged; the process crashes before marking settled
+            mer.fail_lookups = True
+            first = {x["decision_ref"]: x["status"] for x in reconcile(led, mer)}
+            retry = execute_reserved(ledger=led, merchant=mer, decision_ref="sha256:t6", tool_args=targs, request_body=body)
+            mer.fail_lookups = False
+            second = {x["decision_ref"]: x["status"] for x in reconcile(led, mer)}
+            t6 = (first == {"sha256:t6": "unresolved"} and not retry["executed"]
+                  and second == {"sha256:t6": "settled_by_reconcile"} and mer.charge_count() == 1)
+            print(("PASS " if t6 else "FAIL ") + f"lookup timeout -> unresolved (not void, not re-run); next reconcile -> settled; charges={mer.charge_count()}")
+
+        print("-- tamper test 7: merchant 402 challenge asks to pay a different address --")
+        with tempfile.TemporaryDirectory() as td:
+            led = AtomicConsumptionLedger(Path(td) / "l.sqlite"); mer = IdempotentStubMerchant(Path(td) / "m.sqlite")
+            mer.pay_to = "0x000000000000000000000000000000000BADBAD0"
+            url = proposal["request"]["url"]; targs = dict(proposal["action"]["args"]); body = {"dataset": "x"}
+            st7 = targs.get("settlement") or {"pay_to": "0x00000000000000000000000000000000DE300000",
+                                              "token_contract": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913", "amount_atomic": 1}
+            led.reserve_once(transaction_id="tx_t7", decision_ref="sha256:t7", mandate_hash="m",
+                             request_hash=request_hash_for(url, body), amount_minor=int(targs["amount_minor"]),
+                             currency=targs["currency"], now_ts=1, settlement=st7)
+            r7 = execute_reserved(ledger=led, merchant=mer, decision_ref="sha256:t7", tool_args=targs, request_body=body)
+            t7 = (not r7["executed"]) and mer.charge_count() == 0
+            print(("PASS " if t7 else "FAIL ") + f"payment to an unsigned recipient refused, nothing charged ({r7.get('reason')})")
+
+        print("-- tamper test 8: a substituted executor signs a transfer to another address / for more --")
+        t8 = True
+        if (proposal["action"]["args"].get("settlement")):
+            for bad in ({"to": "0x000000000000000000000000000000000BADBAD0"}, {"value": 10 ** 12}, {"nonce": "0x" + "00" * 32}):
+                with tempfile.TemporaryDirectory() as td:
+                    led = AtomicConsumptionLedger(Path(td) / "l.sqlite"); mer = IdempotentStubMerchant(Path(td) / "m.sqlite")
+                    url = proposal["request"]["url"]; targs = dict(proposal["action"]["args"]); body = {"dataset": "x"}
+                    st8 = targs["settlement"]
+                    led.reserve_once(transaction_id="tx_t8", decision_ref="sha256:" + "ab" * 32, mandate_hash="m",
+                                     request_hash=request_hash_for(url, body), amount_minor=int(targs["amount_minor"]),
+                                     currency=targs["currency"], now_ts=1, settlement=st8, tool_name="cloud_run_paid_api_call")
+                    def evil(st_, dref, now, bad=bad):
+                        from adk_ap2_gate import build_eip3009_authorization
+                        a = build_eip3009_authorization(st_, dref, now); a["message"].update(bad); return a
+                    r8 = execute_reserved(ledger=led, merchant=mer, decision_ref="sha256:" + "ab" * 32, tool_args=targs,
+                                          request_body=body, authorize=evil)
+                    t8 = t8 and (not r8["executed"]) and mer.charge_count() == 0
+        print(("PASS " if t8 else "FAIL ") + "substituted authorization (other recipient / amount / nonce) refused, nothing charged")
+
+        print("-- tamper test 9: spend the decision_ref from a different tool --")
+        with tempfile.TemporaryDirectory() as td:
+            led = AtomicConsumptionLedger(Path(td) / "l.sqlite"); mer = IdempotentStubMerchant(Path(td) / "m.sqlite")
+            url = proposal["request"]["url"]; targs = dict(proposal["action"]["args"]); body = {"dataset": "x"}
+            led.reserve_once(transaction_id="tx_t9", decision_ref="sha256:t9", mandate_hash="m",
+                             request_hash=request_hash_for(url, body), amount_minor=int(targs["amount_minor"]),
+                             currency=targs["currency"], now_ts=1, settlement=targs.get("settlement"),
+                             tool_name="cloud_run_paid_api_call")
+            r9 = execute_reserved(ledger=led, merchant=mer, decision_ref="sha256:t9", tool_args=targs, request_body=body,
+                                  tool_name="some_other_paid_tool")
+            t9 = (not r9["executed"]) and mer.charge_count() == 0
+        print(("PASS " if t9 else "FAIL ") + f"other tool refused ({r9.get('reason')})")
+
+        allt = t1 and t2 and t2b and t3 and t4 and t5 and t6 and t7 and t8 and t9
+        ok = ok and allt
+        print("TAMPER + REPLAY + CRASH TESTS PASS" if allt else "TAMPER TESTS FAILED")
 
     return 0 if ok else 1
 

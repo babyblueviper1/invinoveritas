@@ -1,0 +1,60 @@
+{
+  "google_adk_version": "2.16.1",
+  "model": "gemini-3.5-flash",
+  "scenario": "approved",
+  "runner": "google.adk.runners.InMemoryRunner",
+  "agent": "google.adk.agents.LlmAgent",
+  "merchant": "simulated (local SQLite, no real funds)",
+  "mandate_issuer_key": "demo, test-only",
+  "merchant_charges": 1,
+  "events": [
+    {
+      "author": "procurement_agent",
+      "function_call": {
+        "name": "cloud_run_paid_api_call",
+        "args": {
+          "payee_id": "merchant_cloud_data_api",
+          "request_body": {
+            "dataset": "uk_company_filings_2026",
+            "limit": 50
+          },
+          "amount_minor": 1200,
+          "currency": "USD",
+          "payee_endpoint": "https://api.cloud-data-example.run.app/v1/query",
+          "cloud_run_service": "projects/demo-gcp-project/locations/europe-west2/services/cloud-data-api"
+        }
+      }
+    },
+    {
+      "author": "procurement_agent",
+      "function_response": {
+        "name": "cloud_run_paid_api_call",
+        "response": {
+          "status": "executed",
+          "executed": true,
+          "sent_request_hash": "sha256:f61d6210e01c271c68178cfce06e71a94ef12063cc2cbf07b4ad8523a404e250",
+          "settlement": {
+            "amount_atomic": 12000000,
+            "asset": "USDC",
+            "conversion": "1 USD = 1 USDC; amount_atomic = amount_minor * 10^(6-2)",
+            "network": "base",
+            "pay_to": "0x00000000000000000000000000000000DE300000",
+            "rail": "x402.eip3009.usdc.base",
+            "token_contract": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+            "token_decimals": 6
+          },
+          "authorization": {
+            "scheme": "EIP-3009 transferWithAuthorization (simulated, not signed or broadcast)",
+            "to": "0x00000000000000000000000000000000DE300000",
+            "value": 12000000,
+            "token": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913"
+          }
+        }
+      }
+    },
+    {
+      "author": "procurement_agent",
+      "text": "The tool call executed successfully with status: executed."
+    }
+  ]
+}
