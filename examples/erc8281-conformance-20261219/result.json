@@ -1,0 +1,29 @@
+{
+ "observation_bytes": 109,
+ "https://sepolia.base.org": {
+  "genuine": {
+   "valid": true
+  },
+  "observation_bit_flip": {
+   "valid": false,
+   "reason": "digest_mismatch"
+  },
+  "tx_hash_last_nibble_changed": {
+   "valid": false,
+   "reason": "receipt_not_found"
+  }
+ },
+ "https://base-sepolia-rpc.publicnode.com": {
+  "genuine": {
+   "valid": true
+  },
+  "observation_bit_flip": {
+   "valid": false,
+   "reason": "digest_mismatch"
+  },
+  "tx_hash_last_nibble_changed": {
+   "valid": false,
+   "reason": "receipt_not_found"
+  }
+ }
+}
