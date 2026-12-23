@@ -1,0 +1,63 @@
+{
+ "spec": "https://gist.github.com/TMerlini/ffd44a7f2e2f730cf2be51993bbfcd3e#media-binding",
+ "encoder": "@tunnckocore/hbs 0.5.1 (HBS2)",
+ "files": {
+  "original.jpg": "e81b0d573337e3b9b8ef36d727fc77801545ce25121eb6f9f60557f1bbcc5dd2",
+  "carrier_itxt_before_embedding.png": "509c64d2439a00d9fa2a95d6b526d870a9424da99bff464784f91c7097128d61",
+  "carrier_pixel_before_embedding.png": "db19f1fae118044c050735abb0a53d2fb8487e1edd10e7ea170a5145bb4cff6d",
+  "match_itxt.png": "f72b1f2c0878bb8a3bb683e8cd988b522eb41e964c0856b855eec446def1b718",
+  "match_pixel.png": "19a93ceff8478ad5a20f83503dd99b57c526912a36c2aa7c373f7dc5144da9ab",
+  "carrier_hash_itxt.png": "62ba4effbc9753291c02ee913957f08f1b4a01575fb4bf45746e7d8f1ad9acd4",
+  "carrier_hash_pixel.png": "f633ff7a274de82535c3d11979cbbd64060f5bb7ec818458d53aa68a7296b534"
+ },
+ "vectors": [
+  {
+   "id": "1-match-itxt",
+   "carrier": "match_itxt.png",
+   "registered_file": "original.jpg",
+   "payload_integrity": "pass",
+   "media_identity": "match",
+   "media_sha256": "e81b0d573337e3b9b8ef36d727fc77801545ce25121eb6f9f60557f1bbcc5dd2"
+  },
+  {
+   "id": "1-match-pixel",
+   "carrier": "match_pixel.png",
+   "registered_file": "original.jpg",
+   "payload_integrity": "pass",
+   "media_identity": "match",
+   "media_sha256": "e81b0d573337e3b9b8ef36d727fc77801545ce25121eb6f9f60557f1bbcc5dd2"
+  },
+  {
+   "id": "2-carrier-hash-itxt",
+   "carrier": "carrier_hash_itxt.png",
+   "registered_file": "original.jpg",
+   "payload_integrity": "pass",
+   "media_identity": "mismatch",
+   "media_sha256": "509c64d2439a00d9fa2a95d6b526d870a9424da99bff464784f91c7097128d61"
+  },
+  {
+   "id": "2-carrier-hash-pixel",
+   "carrier": "carrier_hash_pixel.png",
+   "registered_file": "original.jpg",
+   "payload_integrity": "pass",
+   "media_identity": "mismatch",
+   "media_sha256": "db19f1fae118044c050735abb0a53d2fb8487e1edd10e7ea170a5145bb4cff6d"
+  },
+  {
+   "id": "3-original-unavailable-itxt",
+   "carrier": "match_itxt.png",
+   "registered_file": null,
+   "payload_integrity": "pass",
+   "media_identity": "UNVERIFIABLE",
+   "media_sha256": "e81b0d573337e3b9b8ef36d727fc77801545ce25121eb6f9f60557f1bbcc5dd2"
+  },
+  {
+   "id": "3-original-unavailable-pixel",
+   "carrier": "match_pixel.png",
+   "registered_file": null,
+   "payload_integrity": "pass",
+   "media_identity": "UNVERIFIABLE",
+   "media_sha256": "e81b0d573337e3b9b8ef36d727fc77801545ce25121eb6f9f60557f1bbcc5dd2"
+  }
+ ]
+}
