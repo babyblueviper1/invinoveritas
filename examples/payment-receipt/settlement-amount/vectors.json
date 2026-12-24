@@ -1,0 +1,84 @@
+{
+  "schema": "settlement-amount-vectors.v1",
+  "about": "The settlement is real: 1.00 USDC on Base. The mandate and receipt amounts in the cases are test inputs, not records of a real mandate. Amounts are atomic units (USDC: 6 decimals).",
+  "settlement": {
+    "network": "eip155:8453",
+    "tx_hash": "0x2afb35e24a20fdee74c35937feb59b86358d45c8029a91d065d59825c3e7c4a7",
+    "block": 52345856,
+    "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+    "payer": "0x161DbdD73D025E9aEdd4918a67c28e5bf9A87Fb9",
+    "payee": "0xD34282184C5Dd34f3bBEf381d3A1E02B315ebb0A",
+    "signed_receipt": "../exhibit3_settled_receipt.json",
+    "logs": [
+      {
+        "address": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+        "topics": [
+          "0x98de503528ee59b575ef0c0a2576a82497bfc029a5685b209e9ec333479b10a5",
+          "0x000000000000000000000000161dbdd73d025e9aedd4918a67c28e5bf9a87fb9",
+          "0xb1a8be58323f5b5ac0c5bf3d6da21a647399dcf074dc6baf6e870f7bf80f0e95"
+        ],
+        "data": "0x"
+      },
+      {
+        "address": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+        "topics": [
+          "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+          "0x000000000000000000000000161dbdd73d025e9aedd4918a67c28e5bf9a87fb9",
+          "0x000000000000000000000000d34282184c5dd34f3bbef381d3a1e02b315ebb0a"
+        ],
+        "data": "0x00000000000000000000000000000000000000000000000000000000000f4240"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "id": "all_agree",
+      "mandate_amount": "1000000",
+      "receipt_amount": "1000000",
+      "expected": {
+        "receipt_vs_mandate": "match",
+        "receipt_vs_settlement": "match"
+      }
+    },
+    {
+      "id": "receipt_differs_from_mandate",
+      "mandate_amount": "5000000",
+      "receipt_amount": "1000000",
+      "expected": {
+        "receipt_vs_mandate": "mismatch",
+        "receipt_vs_settlement": "match"
+      }
+    },
+    {
+      "id": "receipt_states_no_amount",
+      "mandate_amount": "1000000",
+      "receipt_amount": null,
+      "expected": {
+        "receipt_vs_mandate": "not_established",
+        "receipt_vs_settlement": "not_established"
+      }
+    },
+    {
+      "id": "settlement_differs_from_receipt",
+      "note": "Receipt and mandate agree on 5.00; the cited transaction moved 1.00. Comparing the two documents alone passes this case.",
+      "mandate_amount": "5000000",
+      "receipt_amount": "5000000",
+      "expected": {
+        "receipt_vs_mandate": "match",
+        "receipt_vs_settlement": "mismatch"
+      }
+    },
+    {
+      "id": "settlement_not_readable",
+      "note": "Same documents, but the verifier cannot read the settlement (for example a card rail). The receipt's amount stays the issuer's claim.",
+      "settlement_available": false,
+      "mandate_amount": "5000000",
+      "receipt_amount": "5000000",
+      "expected": {
+        "receipt_vs_mandate": "match",
+        "receipt_vs_settlement": "not_established"
+      }
+    }
+  ],
+  "not_covered": "Fee splits (gross, fee and net as separate observed values), currency mismatch, and whether the mandate itself is valid."
+}

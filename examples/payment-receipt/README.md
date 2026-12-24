@@ -44,6 +44,13 @@ The receipt attests the settlement event against the terms the verdict bound: `s
 Check it without trusting us: POST `response.event` to `https://api.babyblueviper.com/verify-proof` (free), or verify the BIP-340
 signature offline against `response.receipt.verifier_pubkey`, and recompute the on-chain facts from the tx on Base.
 
+## Settlement amount vectors
+
+`settlement-amount/`: five cases that compare a mandate amount, a receipt amount and the transaction the receipt cites, on the real
+1 USDC payment above. In `settlement_differs_from_receipt` the mandate and the receipt agree and the transaction moved a different
+amount, so comparing the two documents alone passes it. `python3 settlement-amount/check_vectors.py` runs offline; `--rpc <url>`
+re-reads the transaction from the chain. The mandate and receipt amounts are test inputs, and fee splits are not covered.
+
 ## Delivered resource
 
 `delivered-resource/`: a real purchase from an outside x402 seller (OneSource, 0.001 USDC on Base). The verdict binds the seller's terms hash, the payment nonce is the verdict's `decision_ref`, and the receipt records `output_hash` over the delivered bytes (`job_state: paid_output_recorded`). `python3 check.py --rpc https://mainnet.base.org` recomputes it.
