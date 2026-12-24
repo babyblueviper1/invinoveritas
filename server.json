@@ -6,7 +6,7 @@
     "url": "https://github.com/babyblueviper1/invinoveritas-mcp",
     "source": "github"
   },
-  "version": "1.14.1",
+  "version": "1.15.0",
   "remotes": [
     {
       "type": "streamable-http",

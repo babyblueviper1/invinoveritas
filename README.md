@@ -1,4 +1,4 @@
-# invinoveritas v1.14.1
+# invinoveritas v1.15.0
 
 [![invinoveritas conformance](https://img.shields.io/endpoint?url=https://api.babyblueviper.com/badge/conformance/invinoveritas.json)](https://invinoveritas.dev/conformance)
 [![MCP Queen operational grade](https://mcpqueen.com/badge/com.babyblueviper/invinoveritas.svg)](https://mcpqueen.com/s/com.babyblueviper/invinoveritas)

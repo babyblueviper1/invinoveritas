@@ -5,7 +5,7 @@
   ],
   "name": "invinoveritas",
   "description": "A neutral second opinion before an irreversible agent action (force-push, deploy, destructive command, config change): approve / approve_with_concerns / reject with ranked issues and fixes, optionally as a signed proof anyone can check later without trusting us. Free proof verification (verify_proof) and a public, append-only, Bitcoin-timestamped verdict ledger that includes the verdicts that turned out wrong. Each published verdict is committed before the outcome it's graded against, so the record is recomputable from public data. Tools: review, verify_proof, payment_receipt, ledger, witness, validate, audit_agent_readiness, ledger_submit, conformance_certify, decision_receipt, verify_media. Paid tools sign in with OAuth or an API key; the server never moves money or assets for the user. A verdict is a reasoned second opinion, not a guarantee of outcome.",
-  "version": "1.14.1",
+  "version": "1.15.0",
   "license": "Apache-2.0",
   "homepage": "https://invinoveritas.dev",
   "repository": "https://github.com/babyblueviper1/invinoveritas",
@@ -86,6 +86,14 @@
     {
       "name": "payment_receipt",
       "description": "Signed receipt for one verdict-governed EIP-3009 payment, before a retry. Returns endpoint, network, asset, max_amount, payer, facilitator_verdict, settlement_id, denial_reason, retry_state (paid_do_not_retry, pending, denied_do_not_retry, expired_do_not_retry, not_paid_safe_to_retry) and idempotency_key (the EIP-3009 nonce). retry_state is read from USDC authorizationState, so the same nonce cannot double-pay. Accepts: event (signed review verdict), args (the payment args it bound), tx_hash (optional). Refuses unsigned when the verdict does not verify or does not bind those args. Free, no auth. Does not move funds. Optional terms_hash, authorization_signature and output_hash add terms_hash, wallet_approval (verified to recover to the payer), output_hash and job_state (paid_output_recorded, paid_no_output_recorded, not_paid), so an agent can retry a job without paying again for a ghost result."
+    },
+    {
+      "name": "verify_trade",
+      "description": "Checks whether a Hyperliquid trade is the one a prior signed review verdict approved. Input: the signed verdict event and the order terms it bound (account, coin, side, largest size, worst price). Before an order exists it returns status no_order and the client order id to put on the order. Afterwards it returns valid, stale, unfilled, unconfirmed or invalid, with each check. Reads Hyperliquid's public API; places no orders. Free, no sign-in."
+    },
+    {
+      "name": "trade_record",
+      "description": "Returns the verify_trade result as a record signed by invinoveritas, to give to whoever the trade answers to. Same input as verify_trade. The trade is checked first: with no order, no fill, or terms the verdict did not bind, nothing is charged. A trade that broke its approved terms gets a record saying so. Places no orders. 100 sats."
     },
     {
       "name": "ledger",
