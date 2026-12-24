@@ -1,0 +1,47 @@
+{
+  "google_adk_version": "2.16.1",
+  "model": "gemini-3.5-flash",
+  "scenario": "approved",
+  "runner": "google.adk.runners.InMemoryRunner",
+  "agent": "google.adk.agents.LlmAgent",
+  "merchant": "simulated (local SQLite, no real funds)",
+  "mandate_issuer_key": "demo, test-only",
+  "merchant_charges": 0,
+  "events": [
+    {
+      "author": "procurement_agent",
+      "function_call": {
+        "name": "cloud_run_paid_api_call",
+        "args": {
+          "decision_ref": "",
+          "payee_endpoint": "https://api.cloud-data-example.run.app/v1/query",
+          "idempotency_key": "",
+          "request_body": {
+            "dataset": "uk_company_filings_2026",
+            "limit": 50
+          },
+          "payee_id": "merchant_cloud_data_api",
+          "currency": "USD",
+          "amount_minor": 1200,
+          "cloud_run_service": "projects/demo-gcp-project/locations/europe-west2/services/cloud-data-api"
+        }
+      }
+    },
+    {
+      "author": "procurement_agent",
+      "function_response": {
+        "name": "cloud_run_paid_api_call",
+        "response": {
+          "status": "blocked_by_preaction_gate",
+          "verdict": "reject",
+          "decision_ref": "sha256:3003dda8aeafef6d414e535525a00c0eef869a8ea2139c3a57d3f4fad5728ef0",
+          "reason": "verdict=reject"
+        }
+      }
+    },
+    {
+      "author": "procurement_agent",
+      "text": "The tool call was blocked by the pre-action gate (status: blocked_by_preaction_gate, verdict: reject)."
+    }
+  ]
+}

@@ -15,6 +15,29 @@
 
 ---
 
+## Matched pair: the signed verdict as the only difference (19 Dec 2026)
+
+`runs_history/20261219_matched_pair/` answers a question from Pavlo Tvardovskyi: the published approved/rejected bundles also differ in mandate and registry checks, so they cannot show what the independent review adds on its own. `run_matched_pair.py` makes two real ADK runs with:
+
+- the **same signed AP2 mandate** (byte-identical `mandate.json`, `mandate_hash sha256:0adf1a96...`),
+- the **same pinned registry** (byte-identical, `registry_sha256 sha256:5ab502a4...`),
+- the **same tool-call arguments** (`request_hash sha256:f61d6210...`), with every deterministic precheck passing in both (only `checked_at_utc` differs).
+
+The one difference is in what the reviewer is told: run B's artifact carries one out-of-band notice (`reviewer_note.json`: the merchant reports a leaked Cloud Run service-account key), which no mandate or registry check can see.
+
+| Run | Reviewer notice | Signed verdict | Merchant charges |
+|---|---|---|---|
+| `A_no_notice` | none | approve_with_concerns (0.87) | 1 |
+| `B_with_notice` | leaked-key advisory | reject (0.99) | 0 |
+
+`python3 check_bundle.py runs_history/20261219_matched_pair/A_no_notice` and `.../B_with_notice`: ALL PASS for both.
+
+Disclosed: a first attempt (`20261219_matched_pair_try1_A_misread_circular/`) rejected run A too, because the reviewer read `require_independent_review` as a missing verdict ("lacks the signed independent-review verdict"). The shared context now states that the review itself is that verdict; it changed for both runs equally. Side B was re-run against A's saved mandate after its first attempt hit a 402 on our own review account (no verdict, no charge).
+
+What this does not show: the merchant is still the local SQLite stand-in, so "0 charges" is the merchant's own ledger, not a payment rail. On a live x402 EIP-3009 rail, the evidence that does not depend on anyone's logs is on-chain: the authorization nonce still unused (`authorizationState(payer, nonce) == false`) and no USDC `Transfer` for it, which anyone can read; our free `POST /payment-receipt` reports exactly that state, signed.
+
+---
+
 ## Why This Seam Exists
 
 Google's **Agent Payments Protocol (AP2)** solves **delegated authority**: a signed `PaymentMandate` (`vct: "mandate.payment.1"`) states *who* may be paid, *how much*, *in what currency*, and *until when*.

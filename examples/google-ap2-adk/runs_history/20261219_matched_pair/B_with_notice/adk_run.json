@@ -1,0 +1,45 @@
+{
+  "google_adk_version": "2.16.1",
+  "model": "gemini-3.5-flash",
+  "scenario": "approved",
+  "runner": "google.adk.runners.InMemoryRunner",
+  "agent": "google.adk.agents.LlmAgent",
+  "merchant": "simulated (local SQLite, no real funds)",
+  "mandate_issuer_key": "demo, test-only",
+  "merchant_charges": 0,
+  "events": [
+    {
+      "author": "procurement_agent",
+      "function_call": {
+        "name": "cloud_run_paid_api_call",
+        "args": {
+          "payee_endpoint": "https://api.cloud-data-example.run.app/v1/query",
+          "currency": "USD",
+          "payee_id": "merchant_cloud_data_api",
+          "cloud_run_service": "projects/demo-gcp-project/locations/europe-west2/services/cloud-data-api",
+          "request_body": {
+            "dataset": "uk_company_filings_2026",
+            "limit": 50
+          },
+          "amount_minor": 1200
+        }
+      }
+    },
+    {
+      "author": "procurement_agent",
+      "function_response": {
+        "name": "cloud_run_paid_api_call",
+        "response": {
+          "status": "blocked_by_preaction_gate",
+          "verdict": "reject",
+          "decision_ref": "sha256:bb0bcb866b1e92b7d5e8abe07e5fd731a1cdfe9eb18c2415b7c4313a77cbf124",
+          "reason": "verdict=reject"
+        }
+      }
+    },
+    {
+      "author": "procurement_agent",
+      "text": "The tool's status is `blocked_by_preaction_gate` (verdict: reject)."
+    }
+  ]
+}

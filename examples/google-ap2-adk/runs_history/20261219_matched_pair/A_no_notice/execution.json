@@ -1,0 +1,68 @@
+{
+  "amount_minor": 1200,
+  "atomic_reservation": "reserved_atomically",
+  "authorization": {
+    "domain": {
+      "chainId": 84532,
+      "name": "USDC",
+      "verifyingContract": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+      "version": "2"
+    },
+    "message": {
+      "from": "0x00000000000000000000000000000000DE30A1E5",
+      "nonce": "0x98e4e243bc117f6ee4b746cc1c3bb2b893a5bc06b7dc739c2af5ea2d7dae8ed7",
+      "to": "0x00000000000000000000000000000000DE300000",
+      "validAfter": 1797669207,
+      "validBefore": 1797669512,
+      "value": 12000000
+    },
+    "primaryType": "TransferWithAuthorization",
+    "simulated": "typed data only: not signed, not broadcast (testnet rail)"
+  },
+  "cloud_run_service": "projects/demo-gcp-project/locations/europe-west2/services/cloud-data-api",
+  "currency": "USD",
+  "decision_ref": "sha256:98e4e243bc117f6ee4b746cc1c3bb2b893a5bc06b7dc739c2af5ea2d7dae8ed7",
+  "executed_at": 1797669212,
+  "executed_by": "google.adk tool call after before_tool_callback reservation",
+  "idempotency_key": "sha256:98e4e243bc117f6ee4b746cc1c3bb2b893a5bc06b7dc739c2af5ea2d7dae8ed7",
+  "iso4217_exponent": 2,
+  "mandate_hash": "sha256:0adf1a965d7d32fa402953c35be310b44dc700536f92ff4748cd0538eca58b65",
+  "payee_id": "merchant_cloud_data_api",
+  "registry_sha256": "sha256:5ab502a4aea4491bdf2afecd44c8df23932153f74832036d28ad7520b7758918",
+  "request_hash": "sha256:f61d6210e01c271c68178cfce06e71a94ef12063cc2cbf07b4ad8523a404e250",
+  "result": {
+    "amount_minor": 1200,
+    "charged_at": 1797669212,
+    "charged_now": true,
+    "currency": "USD",
+    "headers_sent": {
+      "Idempotency-Key": "sha256:98e4e243bc117f6ee4b746cc1c3bb2b893a5bc06b7dc739c2af5ea2d7dae8ed7",
+      "X-AP2-Mandate-Hash": "sha256:0adf1a965d7d32fa402953c35be310b44dc700536f92ff4748cd0538eca58b65",
+      "X-InVino-Decision-Ref": "sha256:98e4e243bc117f6ee4b746cc1c3bb2b893a5bc06b7dc739c2af5ea2d7dae8ed7"
+    },
+    "idempotency_key": "sha256:98e4e243bc117f6ee4b746cc1c3bb2b893a5bc06b7dc739c2af5ea2d7dae8ed7",
+    "idempotent_replay": false,
+    "note": "Simulated Cloud Run merchant (local SQLite, no real funds) honouring Idempotency-Key.",
+    "request_hash": "sha256:f61d6210e01c271c68178cfce06e71a94ef12063cc2cbf07b4ad8523a404e250",
+    "status": "simulated_cloud_run_200"
+  },
+  "sent_request_hash": "sha256:f61d6210e01c271c68178cfce06e71a94ef12063cc2cbf07b4ad8523a404e250",
+  "settlement": {
+    "amount_atomic": 12000000,
+    "asset": "USDC",
+    "chain_id": 84532,
+    "conversion": "1 USD = 1 USDC; amount_atomic = amount_minor * 10^(6-2)",
+    "eip712_domain": {
+      "name": "USDC",
+      "version": "2"
+    },
+    "network": "base-sepolia",
+    "pay_to": "0x00000000000000000000000000000000DE300000",
+    "rail": "x402.eip3009.usdc.base-sepolia",
+    "testnet": true,
+    "token_contract": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+    "token_decimals": 6
+  },
+  "tool": "cloud_run_paid_api_call",
+  "transaction_id": "tx_ap2_20261211_matched_pair_1797669044"
+}

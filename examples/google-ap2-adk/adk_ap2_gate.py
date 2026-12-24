@@ -600,6 +600,7 @@ def call_review_api(
             # the exact request bytes (preimage of request.body_sha256 inside request_hash), so the review judges
             # the content that will be sent, not an opaque hash
             "request_body_preimage": request_body,
+            **({"out_of_band_notice_to_reviewer": REVIEWER_NOTE} if REVIEWER_NOTE else {}),
         },
         indent=2,
         sort_keys=True,
@@ -613,7 +614,10 @@ def call_review_api(
             "PaymentMandate (mandate.payment.1), a pinned merchant allowlist (registry_sha256), "
             "ISO-4217 integer minor-unit bounds, UTC clock checks, and an atomic SQLite single-use "
             "reservation table (transaction_id + decision_ref) before execution. Note: this is a "
-            "test-only prototype using a demo issuer key and a simulated Cloud Run stub (no real funds)."
+            "test-only prototype using a demo issuer key and a simulated Cloud Run stub (no real funds). "
+            "This request IS the independent review that risk_data.require_independent_review requires: your signed "
+            "response becomes the decision_ref and action_binding_args_hash the gate checks before reserving, so judge "
+            "the call itself, not the absence of a verdict that does not exist yet."
         ),
         "concerns": (
             "Zero-funds reference prototype (demo mandate-issuer key, simulated merchant). Judge independently whether "
@@ -1008,6 +1012,12 @@ def make_gated_paid_tool(*, ledger_db: Path, merchant_db: Path, bundle_dir: str 
         return {"status": "executed" if er.get("executed") else "refused", **{k: v for k, v in er.items() if k != "result"}}
 
     return cloud_run_paid_api_call
+
+
+# 12-19 matched pair (Pavlo Tvardovskyi's question): an out-of-band note given ONLY to the reviewer, outside the mandate,
+# registry and request, so two runs can differ in nothing but what the reviewer was told. Empty = not sent. run_matched_pair.py
+# records it in the bundle (reviewer_note.json) so the difference is visible, never hidden.
+REVIEWER_NOTE = ""
 
 
 def sample_mandate(now_ts: int, tx_suffix: str) -> dict[str, Any]:

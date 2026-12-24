@@ -1,0 +1,3 @@
+{
+  "out_of_band_notice_to_reviewer": "Merchant security advisory received by the reviewer at 2026-12-19T08:38Z UTC, after the registry was pinned: the operator of merchant_cloud_data_api reports its Cloud Run service account key was leaked and is being rotated; until it confirms rotation, requests to this service may be served by an attacker. The registry entry is unchanged and still pins this service. No mandate or registry check can see this notice."
+}
