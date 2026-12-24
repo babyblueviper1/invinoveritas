@@ -12,8 +12,9 @@ This ties the two together on Hyperliquid, and anyone can check it without trust
    ```
 
    `size` is the most that may trade, `limit_px` the worst price allowed.
-2. **Mark the order.** `POST /verify-trade/cloid` with the signed event (and the salt) returns a client order id. It is a hash that depends
-   on the verdict, so it cannot have been chosen before the verdict existed. Place the order with it.
+2. **Mark the order.** `POST /verify-trade/cloid` with the signed event (and the salt) returns a client order id. It is a hash over the
+   verdict's fields, including a 128-bit random nonce our server draws for each verdict, so it cannot be worked out before the verdict
+   is issued. Place the order with it.
 3. **Check it.** `POST /verify-trade` with the event and the args (free, no account), or run it yourself:
 
    ```bash
@@ -23,15 +24,18 @@ This ties the two together on Hyperliquid, and anyone can check it without trust
 
 | status | meaning |
 |---|---|
-| `valid` | it traded, within the approved size and price |
+| `valid` | the verdict permits it, and it traded after the verdict, within the approved size and price |
 | `stale` | same, but the order was placed or last changed after the verdict's freshness window (120 s unless the args set one) |
 | `unfilled` | the order matches; nothing has traded |
-| `unconfirmed` | the fill history could not be read in full, so no answer is given |
+| `unconfirmed` | the fill history, or another order under the id, could not be read, so no answer is given |
+| `not_approved` | the trade matches the terms, but the verdict did not permit it: a reject, or a verdict outside the signed `proceed_on` |
 | `no_order` | the account has no order with this id |
-| `invalid` | the order or its fills are outside the approved terms; `status_reasons` says how |
+| `invalid` | an order or fill is outside the approved terms, or older than the verdict; `status_reasons` says how |
 | `unsigned` | the verdict itself does not verify |
 
-Fills are added up over everything that traded under the id, so changing the order or reusing the id cannot take more than was approved.
+Fills are added up over everything that traded under the id, and every order that traded under it must have the approved terms, so
+changing the order or reusing the id cannot take more, or something else, than was approved. Without a signed `proceed_on`, `approve`
+and `approve_with_concerns` permit the trade. A `reject` never does.
 
 **Privacy.** Signed verdicts are published. Without a salt, anyone can tie the verdict to the trading account through the order id. With one,
 only the people you give the args to can.
@@ -41,5 +45,9 @@ only the people you give the args to can.
 
 **A signed copy.** `POST /trade-record` (100 sats, same input) returns the result as a record signed by our key. It is checked before
 charging: no order or no fill costs nothing, and a trade that broke its terms is recorded as such.
+
+**Changed 2026-12-24.** The first version returned `valid` in three cases it should not have: an order placed up to 300 s before the
+verdict, a second order under the same id that was not reduce-only when the approval was, and a trade made on a `reject`. An outside
+reviewer found all three. Each now fails, with a test.
 
 `trade_binding.py` is the same file our service runs. `test_trade_binding.py` changes one thing at a time and expects each check to fail.

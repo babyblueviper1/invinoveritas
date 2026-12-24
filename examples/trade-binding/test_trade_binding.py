@@ -27,11 +27,13 @@ def fill(sz="0.02", px="49990.0", tid=1, oid=7, cloid=CLOID, coin="BTC", side="B
     return {"coin": coin, "px": px, "sz": sz, "side": side, "time": t * 1000, "oid": oid, "tid": tid, "cloid": cloid}
 
 
-def run(st=None, fills=None, args=ARGS, ev=None, signed=True, pages=None, **kw):
+def run(st=None, fills=None, args=ARGS, ev=None, signed=True, pages=None, others=None, **kw):
     pages = iter(pages) if pages else None
     def info(b):
         if b["type"] == "orderStatus":
-            assert b["oid"] == CLOID and b["user"] == ACC
+            assert b["user"] == ACC
+            if b["oid"] != CLOID:
+                return (others or {}).get(b["oid"], {"status": "unknownOid"})
             return st if st is not None else order()
         return next(pages) if pages else ([fill()] if fills is None else fills)
     return tb.verify_trade(ev or event(args), args, lambda e: {"valid": signed}, info, **kw)
@@ -71,10 +73,10 @@ class TestTradeBinding(unittest.TestCase):
         self.fails(run(order(side="A"), [fill(side="A", px="49999")], a), "invalid", "fills_within_limit")
 
     def test_id_reused_past_the_approved_size(self):
-        self.fails(run(fills=[fill(tid=1), fill("0.001", tid=2, oid=8)]), "invalid", "fills_within_size")
+        self.fails(run(fills=[fill(tid=1), fill("0.001", tid=2, oid=8)], others={8: order(oid=8, origSz="0.001")}), "invalid", "fills_within_size")
 
     def test_modified_order_within_size(self):
-        r = run(order(origSz="0.01"), [fill("0.01", tid=1, oid=6), fill("0.01", tid=2)])
+        r = run(order(origSz="0.01"), [fill("0.01", tid=1, oid=6), fill("0.01", tid=2)], others={6: order(oid=6, origSz="0.01")})
         self.assertEqual((r["status"], r["fills"]["order_ids"]), ("valid", [6, 7]))
 
     def test_fill_outside_terms(self):
@@ -109,10 +111,39 @@ class TestTradeBinding(unittest.TestCase):
         a = dict(ARGS, max_verdict_age_seconds=60)          # the signed window beats the caller's
         self.assertEqual(run(order(t=T0 + 90), args=a, max_verdict_age_seconds=300)["status"], "stale")
 
-    def test_reject_is_reported(self):
+    def test_verdict_must_permit_the_trade(self):
         a = dict(ARGS, proceed_on=["approve"], accountable_party="desk")
         r = run(args=a, ev=event(a, "reject"))
-        self.assertEqual((r["valid"], r["executed_despite_reject"], r["declared_execution_policy"]["followed"]), (True, True, False))
+        self.fails(r, "not_approved", "verdict_permits")
+        self.assertEqual((r["executed_despite_reject"], r["declared_execution_policy"]["followed"]), (True, False))
+        self.fails(run(ev=event(verdict="reject")), "not_approved")
+        self.fails(run(args=a, ev=event(a, "approve_with_concerns")), "not_approved")
+        self.assertEqual(run(ev=event(verdict="approve_with_concerns"))["status"], "valid")
+        for po in (["reject"], ["approve", "reject"], [], "reject"):        # nothing signed makes a reject count as an approval
+            b = dict(ARGS, proceed_on=po)
+            self.fails(run(args=b, ev=event(b, "reject")), "not_approved")
+        self.fails(run(ev=event(verdict=None)), "not_approved")
+        self.fails(run(order(t=T0 + 500), ev=event(verdict="reject")), "not_approved")      # not hidden behind stale
+
+    def test_nothing_under_the_id_may_be_older_than_the_verdict(self):
+        self.fails(run(order(t=T0 - 299), [fill(t=T0 - 299)]), "invalid", "after_verdict")
+        self.fails(run(order(t=T0 - 3), [fill()]), "invalid", "after_verdict")
+        self.fails(run(fills=[fill("0.01", tid=1, t=T0 - 3), fill("0.01", tid=2)]), "invalid", "after_verdict")
+        self.fails(run(order(origSz="0.01"), [fill("0.01", oid=6), fill("0.01", tid=2)], others={6: order(oid=6, origSz="0.01", t=T0 - 60)}),
+                   "invalid", "after_verdict")
+        self.assertEqual(run(order(t=T0), [fill(t=T0)])["status"], "valid")
+
+    def test_every_order_under_the_id_needs_the_approved_terms(self):
+        a = dict(ARGS, size="1", reduce_only=True)
+        two = [fill("0.01", tid=1), fill("0.99", tid=2, oid=8)]
+        st = order(origSz="0.01", reduceOnly=True)
+        r = run(st, two, args=a, others={8: order(oid=8, origSz="0.99", reduceOnly=False)})
+        self.fails(r, "invalid", "order_matches")
+        self.assertIn("order 8: reduce-only is False", r["status_reasons"][0])
+        self.assertEqual(run(st, two, args=a, others={8: order(oid=8, origSz="0.99", reduceOnly=True)})["status"], "valid")
+        self.fails(run(st, two, args=a), "unconfirmed", "order_matches")
+        many = [fill("0.01", tid=i, oid=100 + i) for i in range(tb.MAX_ORDERS + 1)]
+        self.fails(run(st, [fill("0.01", tid=99)] + many, args=a, others={100 + i: order(oid=100 + i, origSz="0.01", reduceOnly=True) for i in range(20)}), "unconfirmed")
 
     def test_bad_args_never_pass(self):
         for kw in ({"venue": "x"}, {"network": "x"}, {"account": "0x1"}, {"side": "B"}, {"size": 0.02}, {"size": "0"}, {"size": "NaN"},

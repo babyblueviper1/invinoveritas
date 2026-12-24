@@ -2,8 +2,8 @@
 
 The payment version is services/execution_binding.py. Here the carrier is the order's own client order id (`cloid`, 16 bytes):
 the agent places the order with cloid = the first 16 bytes of the verdict's `decision_ref`. The decision_ref is a sha256 over the
-verdict, so the id could not have been chosen before the verdict existed, and Hyperliquid's public API returns the cloid with the
-order and with every fill. Nobody has to trust us or the agent for that part.
+verdict's fields, one of them a 128-bit random nonce our server draws for each verdict, so the id could not have been worked out
+before the verdict was issued, and Hyperliquid's public API returns the cloid with the order and with every fill. Nobody has to trust us or the agent for that part.
 
 Privacy: signed verdicts are published, so an unsalted cloid lets anyone tie the verdict to the trading account. Put a random
 `salt` (openssl rand -hex 16) in the args and it goes into the cloid too; only those given the args can make the link.
@@ -14,9 +14,12 @@ The verdict binds these args (sha256 over RFC 8785 JCS, /review's action_binding
   size is the most that may trade in total, limit_px the worst price allowed. Optional: salt, trigger_px (needed for a trigger order),
   max_verdict_age_seconds, valid_before, proceed_on, accountable_party, and anything else you want on the record.
 
-Checks: proof_valid, args_bound, order_found, order_matches (coin, side, size, limit, reduce-only, trigger), fills_within_size
-(everything traded under this cloid, over all its orders), fills_within_limit, fills_match_market.
-status: unsigned | invalid | no_order | unconfirmed | unfilled | stale | valid, in that order of precedence.
+Checks: proof_valid, args_bound, order_found, order_matches (coin, side, size, limit, reduce-only, trigger; every order that traded
+under this cloid), after_verdict (no order or fill is older than the verdict), fills_within_size (everything traded under this
+cloid, over all its orders), fills_within_limit, fills_match_market, verdict_permits (the verdict is in the signed proceed_on, or
+is approve / approve_with_concerns when none was signed; a reject never permits).
+status: unsigned | invalid | no_order | unconfirmed | unfilled | not_approved | stale | valid, in that order of precedence.
+2026-12-24, after an outside review of the first version: after_verdict, verdict_permits and the check of every order are new.
 `valid` is true only when something traded, every check passed and the fill history could be read in full (`stale` keeps it true:
 the trade is the one approved, but the order was placed or last changed after the verdict's freshness window).
 """
@@ -33,13 +36,17 @@ INFO_URLS = {"mainnet": "https://api.hyperliquid.xyz/info", "testnet": "https://
 DEFAULT_MAX_VERDICT_AGE_S = 120
 MAX_VERDICT_AGE_CAP_S = 86_400
 PAGE, MAX_PAGES = 2000, 4             # userFillsByTime returns at most 2000 fills a call
-CLOCK_SLACK_MS = 300_000
+CLOCK_SLACK_MS = 300_000              # fills are read from this long before the verdict, so an early one is seen and refused
+EARLY_SLACK_MS = 2_000                # our clock against Hyperliquid's block time
+MAX_ORDERS = 10                       # other orders under the same id that are looked up
+PERMITTING = ("approve", "approve_with_concerns")
 
 ESTABLISHES = [
     "the verdict was issued by the published invinoveritas key and has not been altered",
     "the verdict committed to these exact order terms (account, coin, side, largest size, worst price)",
+    "the verdict was one that permits the trade, and no order or fill under its id is older than the verdict",
     "the order carries the verdict's fingerprint as its client order id, so that id was chosen after the verdict existed",
-    "everything traded under that id stayed within the approved size and price",
+    "every order that traded under that id had the approved terms, and together they stayed within the approved size and price",
 ]
 DOES_NOT_ESTABLISH = [
     "that the reviewer saw complete and accurate context (the artifact is caller-supplied)",
@@ -167,7 +174,7 @@ def recordable(r: dict) -> bool:
     """A result worth signing: the verdict and args are ours to speak for, and there is an order with a settled answer. A
     mismatch counts; a missing order, an unfilled one or an unreadable history does not."""
     c = r.get("checks") or {}
-    return bool(c.get("proof_valid") and c.get("args_bound") and c.get("order_found") and r.get("status") in ("valid", "stale", "invalid"))
+    return bool(c.get("proof_valid") and c.get("args_bound") and c.get("order_found") and r.get("status") in ("valid", "stale", "invalid", "not_approved"))
 
 
 def record_body(event: dict, args: dict, r: dict, now: Optional[int] = None) -> dict:
@@ -182,8 +189,8 @@ def record_body(event: dict, args: dict, r: dict, now: Optional[int] = None) -> 
                          "verified_at": r.get("verified_at"), "verdict_event_id": event.get("id")},
             "approved_terms": args, "approved_terms_sha256": args_hash(args), **{k: r[k] for k in keep if k in r},
             "establishes": ([x for x in ESTABLISHES] if r["valid"] else
-                            ["the verdict committed to the approved terms above, and the order carrying its fingerprint did not "
-                             "stay within them, for the reasons in status_reasons"]),
+                            ["the verdict committed to the terms above, and the trade carrying its fingerprint is not one this "
+                             "verdict approved, for the reasons in status_reasons"]),
             "does_not_establish": DOES_NOT_ESTABLISH + ["anything traded under this client order id after checked_at"]}
 
 
@@ -197,7 +204,7 @@ def verify_trade(event: dict, args: dict, verify_fn: Callable[[dict], dict], inf
     def done(status: str, *why: str) -> dict:
         out["status"], out["valid"] = status, status in ("valid", "stale")
         out["status_reasons"] = [w for w in why if w]
-        out["executed_despite_reject"] = bool(out["valid"] and out.get("verdict") == "reject")
+        out["executed_despite_reject"] = bool(status == "not_approved" and out.get("verdict") == "reject")
         return out
 
     checks["proof_valid"] = bool((verify_fn(event) or {}).get("valid"))
@@ -225,6 +232,8 @@ def verify_trade(event: dict, args: dict, verify_fn: Callable[[dict], dict], inf
         return done("invalid", str(e))
     out["cloid"] = cloid
     po, who = args.get("proceed_on"), args.get("accountable_party")
+    allowed = PERMITTING if po is None else po if isinstance(po, list) else []
+    checks["verdict_permits"] = out["verdict"] != "reject" and out["verdict"] in allowed
     out["declared_execution_policy"] = (
         {"proceed_on": po, "accountable_party": who, "followed": (out["verdict"] in po) if isinstance(po, list) else None}
         if po is not None or who is not None else
@@ -242,18 +251,27 @@ def verify_trade(event: dict, args: dict, verify_fn: Callable[[dict], dict], inf
     buy, size, limit = args["side"] == "buy", _dec(args["size"]), _dec(args["limit_px"])
     side = "B" if buy else "A"
     within = lambda px: px is not None and (px <= limit if buy else px >= limit)
-    o_sz, o_px = _dec(o.get("origSz")), _dec(o.get("limitPx"))
-    bad = []
-    if str(o.get("cloid") or "").lower() != cloid: bad.append("client order id")
-    if o.get("coin") != args["coin"]: bad.append(f"coin is {o.get('coin')}")
-    if o.get("side") != side: bad.append("side is " + {"B": "buy", "A": "sell"}.get(o.get("side"), "unknown"))
-    if o_sz is None or o_sz > size: bad.append(f"size {o.get('origSz')} is over {args['size']}")
-    if not within(o_px): bad.append(f"limit {o.get('limitPx')} is worse than {args['limit_px']}")
-    if bool(o.get("reduceOnly")) != args.get("reduce_only", False): bad.append(f"reduce-only is {bool(o.get('reduceOnly'))}")
-    trig = _dec(args.get("trigger_px"))
-    if bool(o.get("isTrigger")) != (trig is not None) or (trig is not None and _dec(o.get("triggerPx")) != trig):
-        bad.append("trigger differs from the approved one")
-    checks["order_matches"] = not bad
+    trig, at = _dec(args.get("trigger_px")), _int(content.get("verified_at"))
+    not_before = at * 1000 - EARLY_SLACK_MS if at is not None else None
+
+    def problems(o: dict) -> list:
+        """Where an order under this id departs from the approved terms."""
+        bad, sz = [], _dec(o.get("origSz"))
+        if str(o.get("cloid") or "").lower() != cloid: bad.append("client order id")
+        if o.get("coin") != args["coin"]: bad.append(f"coin is {o.get('coin')}")
+        if o.get("side") != side: bad.append("side is " + {"B": "buy", "A": "sell"}.get(o.get("side"), "unknown"))
+        if sz is None or sz > size: bad.append(f"size {o.get('origSz')} is over {args['size']}")
+        if not within(_dec(o.get("limitPx"))): bad.append(f"limit {o.get('limitPx')} is worse than {args['limit_px']}")
+        if bool(o.get("reduceOnly")) != args.get("reduce_only", False): bad.append(f"reduce-only is {bool(o.get('reduceOnly'))}")
+        if bool(o.get("isTrigger")) != (trig is not None) or (trig is not None and _dec(o.get("triggerPx")) != trig):
+            bad.append("trigger differs from the approved one")
+        return bad
+
+    def early(ms: Any) -> bool:
+        ms = _int(ms)
+        return not_before is None or ms is None or ms < not_before
+
+    o_sz, bad = _dec(o.get("origSz")), problems(o)
     placed = (_int(o.get("timestamp")) or 0) // 1000 or None
     out["order"] = {"oid": o.get("oid"), "coin": o.get("coin"), "side": {"B": "buy", "A": "sell"}.get(o.get("side")),
                     "size": o.get("origSz"), "limit_px": o.get("limitPx"), "reduce_only": bool(o.get("reduceOnly")),
@@ -279,11 +297,26 @@ def verify_trade(event: dict, args: dict, verify_fn: Callable[[dict], dict], inf
     exp, basis = _window(content, args, max_verdict_age_seconds)
     out.update(verdict_expires_at=exp, freshness_basis=basis)
 
-    failed = [k for k in ("fills_within_size", "fills_within_limit", "fills_match_market") if not checks[k]]
+    # The id can carry more than one order (a changed order gets a new number): each one that traded must have the approved terms.
+    others, unread, late_first = sorted({f.get("oid") for f in fills} - {o.get("oid")}, key=str), [], [o.get("timestamp")]
+    for oid in others[:MAX_ORDERS]:
+        x = call({"type": "orderStatus", "user": account, "oid": oid}) or {}
+        x = ((x.get("order") or {}).get("order") if x.get("status") == "order" else None) or None
+        if not isinstance(x, dict):
+            unread.append(oid)
+            continue
+        late_first.append(x.get("timestamp"))
+        bad += [f"order {oid}: {w}" for w in problems(x)]
+    unread += others[MAX_ORDERS:]
+    checks["order_matches"] = not bad and not unread
+    checks["after_verdict"] = not any(early(t) for t in late_first) and not any(early(f.get("time")) for f in fills)
+    failed = [k for k in ("after_verdict", "fills_within_size", "fills_within_limit", "fills_match_market") if not checks[k]]
     if bad or failed:
         return done("invalid", ("order does not match: " + "; ".join(bad)) if bad else "", ("failed " + ", ".join(failed)) if failed else "")
     # A filled order must have its fills in the history we read, or the total above means nothing.
     of_order = sum((s for f, s in zip(fills, szs) if f.get("oid") == o.get("oid")), Decimal(0))
+    if unread:
+        return done("unconfirmed", f"Hyperliquid did not return {len(unread)} other order(s) that traded under this id, so their terms are unknown")
     if not complete:
         return done("unconfirmed", "the account's fill history is too long to read to its end here")
     # "filled" also covers an IOC that traded only partly: `sz` is what was left, so origSz - sz is what traded.
@@ -291,6 +324,9 @@ def verify_trade(event: dict, args: dict, verify_fn: Callable[[dict], dict], inf
         return done("unconfirmed", "Hyperliquid reports more traded on this order than its fill history shows")
     if not fills:
         return done("unfilled", f"the order matches the verdict; nothing has traded (order is {wrap.get('status')})")
+    if not checks["verdict_permits"]:
+        return done("not_approved", f"the order and its fills match the terms, but the verdict was {out['verdict']}"
+                                    + ("" if po is None else f" and the signed proceed_on is {po}"))
     if exp is not None and placed and placed > exp:
         out["seconds_late"] = placed - exp
         return done("stale", f"order placed or last changed {placed - exp} s after the verdict's freshness window")

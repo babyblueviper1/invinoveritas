@@ -89,7 +89,7 @@
     },
     {
       "name": "verify_trade",
-      "description": "Checks whether a Hyperliquid trade is the one a prior signed review verdict approved. Input: the signed verdict event and the order terms it bound (account, coin, side, largest size, worst price). Before an order exists it returns status no_order and the client order id to put on the order. Afterwards it returns valid, stale, unfilled, unconfirmed or invalid, with each check. Reads Hyperliquid's public API; places no orders. Free, no sign-in."
+      "description": "Checks whether a Hyperliquid trade is the one a prior signed review verdict approved. Input: the signed verdict event and the order terms it bound (account, coin, side, largest size, worst price). Before an order exists it returns status no_order and the client order id to put on the order. Afterwards it returns valid, stale, unfilled, unconfirmed, not_approved or invalid, with each check. Reads Hyperliquid's public API; places no orders. Free, no sign-in."
     },
     {
       "name": "trade_record",
