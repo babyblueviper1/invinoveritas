@@ -47,7 +47,7 @@ only the people you give the args to can.
 charging: no order or no fill costs nothing, and a trade that broke its terms is recorded as such.
 
 **Changed 2026-12-24.** The first version returned `valid` in three cases it should not have: an order placed up to 300 s before the
-verdict, a second order under the same id that was not reduce-only when the approval was, and a trade made on a `reject`. An outside
-reviewer found all three. Each now fails, with a test.
+verdict, a second order under the same id that was not reduce-only when the approval was, and a trade made on a `reject`. Tiago Pinto
+found all three and wrote `trade-binding-probe.py`, which replays them against any copy of the module. Each now fails, with a test.
 
 `trade_binding.py` is the same file our service runs. `test_trade_binding.py` changes one thing at a time and expects each check to fail.
