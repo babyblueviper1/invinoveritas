@@ -2,7 +2,7 @@
 """Independent checker for the ERC-XXXX "Verifiable Abstention" v2 draft vectors (18 vectors, 2026-12-25 package).
 
 Written from the text of erc-xxxx.md only; the author's verify-vectors.py was not read.
-Usage: python3 check_verifiable_abstention.py verdict-vectors.json     (needs: pip install eth-utils eth-hash[pycryptodome])
+Usage: python3 check_verifiable_abstention.py verdict-vectors.json [witnesses.json]     (needs: pip install eth-utils eth-hash[pycryptodome])
 Part 1 recomputes digests and decisions. Part 2 switches off one rule at a time and reports whether any vector notices.
 """
 import json, sys
@@ -139,3 +139,10 @@ if __name__ == "__main__":
     for i in ("V04", "V07"):
         v = next(x for x in V if x["id"] == i); g = decide(v["receipt"], dict(v["context"], expectedCriteriaHash=V[0]["receipt"]["criteriaHash"]), sep, chain)
         print(i, "when the consumer expects criteria A instead of 0:", g["disposition"], g.get("error"))
+    if len(sys.argv) > 2:      # Pavlo Tvardovskyi's ten extra inputs (witnesses.json): one field each, with the rule on and with it off
+        W = json.load(open(sys.argv[2])); sw, cw = domain_separator(W["domain"]), W["domain"]["chainId"]; good = 0; caught = {r for r in RULES if any(diffs(v, sep, chain, (r,)) for v in V)}
+        for rule, w in sorted(W["cases"].items()):
+            get = lambda off=(): decide(w["receipt"], w["context"], sw, cw, off)[w["field"]]
+            only = [r for r in RULES if get((r,)) != get()]; ok = get() == w["expected"] and get((rule,)) == w["withoutRule"] and only == [rule]; good += ok; caught |= {rule} if ok else set()
+            print(f"extra input {rule:24s}{w['field']}: {get()}, rule off: {get((rule,))}", "match" if ok else f"DIFFERENT, file says {w['expected']} / {w['withoutRule']}")
+        print(f"{good}/{len(W['cases'])} extra inputs match, each noticed by its own rule only; vectors and extra inputs together notice {len(caught)}/{len(RULES)} rules")

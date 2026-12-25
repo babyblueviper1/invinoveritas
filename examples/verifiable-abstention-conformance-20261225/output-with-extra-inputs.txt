@@ -1,0 +1,56 @@
+{'type string': True, 'type hash': True, 'domain type hash': True, 'domain separator': True, 'criteria A': True, 'criteria B': True}
+V01 match
+V02 match
+V03 match
+V04 match
+V05 match
+V06 match
+V07 match
+V08 match
+V09 match
+V10 match
+V11 match
+V12 match
+V13 match
+V14 match
+V15 match
+V16 match
+V17 match
+V18 match
+18/18 match
+differ if an independence policy also requires the separate attestation (Independence rule 3, step 5): ['V01', 'V11']
+rule off s2_evaluator             NOT NOTICED by any vector
+rule off s2_target                NOT NOTICED by any vector
+rule off s3_evidence              NOT NOTICED by any vector
+rule off s3_deliverable           NOT NOTICED by any vector
+rule off s3_window                NOT NOTICED by any vector
+rule off s4_criteria              noticed by V16
+rule off s5_validUntil            NOT NOTICED by any vector
+rule off s5_deadline              NOT NOTICED by any vector
+rule off s6_independence          noticed by V14
+rule off s7_unspecified           NOT NOTICED by any vector
+rule off b_chain                  noticed by V10
+rule off b_targetContract         noticed by V10
+rule off b_subjectId              noticed by V10
+rule off b_criteriaHash           noticed by V12
+rule off b_deliverableHash        noticed by V10
+rule off f_now_before_observed    NOT NOTICED by any vector
+rule off f_first_seen             noticed by V17
+rule off f_expired                NOT NOTICED by any vector
+rule off p_independence           noticed by V02, V15
+rule off i_conflict               noticed by V09, V13
+rule off i_consumed               noticed by V08
+vectors carrying a signature: 0
+V04 when the consumer expects criteria A instead of 0: REJECT BindingMismatch
+V07 when the consumer expects criteria A instead of 0: REJECT BindingMismatch
+extra input f_expired               effectiveVerdict: STALE, rule off: PASS match
+extra input f_now_before_observed   effectiveVerdict: UNKNOWN, rule off: PASS match
+extra input s2_evaluator            structuralValid: False, rule off: True match
+extra input s2_target               structuralValid: False, rule off: True match
+extra input s3_deliverable          disposition: REJECT, rule off: EXECUTE match
+extra input s3_evidence             disposition: REJECT, rule off: EXECUTE match
+extra input s3_window               disposition: REJECT, rule off: HOLD match
+extra input s5_deadline             disposition: REJECT, rule off: EXECUTE match
+extra input s5_validUntil           disposition: REJECT, rule off: BLOCK match
+extra input s7_unspecified          disposition: REJECT, rule off: HOLD match
+10/10 extra inputs match, each noticed by its own rule only; vectors and extra inputs together notice 21/21 rules
