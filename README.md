@@ -244,11 +244,38 @@ Discovery endpoints:
 - `/services/self-improvement`
 - `/services/external`
 
+## Owner limits
+
+If you answer for what an agent spends, set the limit yourself. Claim an owner key **before** you give the agent the API key: the first claim
+wins, and the key is shown once.
+
+```bash
+curl -s -X POST https://api.babyblueviper.com/owner/claim -H "Authorization: Bearer $API_KEY"
+# -> {"owner_key": "own_...", "shown_once": true, ...}
+
+curl -s -X POST https://api.babyblueviper.com/owner/controls -H "Authorization: Bearer $OWNER_KEY" \
+  -H "Content-Type: application/json" -d '{"max_daily_spend_sats": 1000}'
+
+# stop it now
+curl -s -X POST https://api.babyblueviper.com/owner/controls -H "Authorization: Bearer $OWNER_KEY" \
+  -H "Content-Type: application/json" -d '{"paused": true, "reason": "checking an odd order"}'
+```
+
+- The agent's API key can read the settings (`GET /owner/controls`) and gets 403 if it tries to change them.
+- Paused: calls charged to the account, purchases, paid messages and withdrawals are refused with `account_paused_by_owner`.
+- The cap is the most sats the account can spend on calls per UTC day.
+- Withdrawals are off once an account has an owner, until `{"allow_withdrawals": true}`.
+- `POST /owner/rotate` replaces the owner key; the old one stops working at once.
+- Not covered: tools that are free for everyone, and x402 or L402 calls the agent pays from its own wallet.
+- It is HTTP only. It is not an MCP tool, so the agent is never offered it.
+
 ## Core API
 
 | Endpoint | Purpose |
 |---|---|
 | `POST /register` | Free account, API key, ref_code, free guide |
+| `POST /owner/claim` | Free: the owner's separate key, once ([owner limits](#owner-limits)) |
+| `GET`/`POST /owner/controls` | Free: daily spend cap, stop, withdrawals |
 | `GET /balance` | Balance, total spend |
 | `GET /referral/info` | Referral code, link, and referral earnings |
 | `GET /stats` | Public proof-of-flow counters |

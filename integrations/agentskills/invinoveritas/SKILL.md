@@ -42,6 +42,8 @@ probably don't need this skill.
      -d '{"agent_id":"my-agent","description":"my agent"}'
    # → {"api_key":"ivv_...","balance_sats":0}
    ```
+   Setting this up for an agent you answer for? Call `POST /owner/claim` with that key first: it returns a separate
+   owner key that sets a daily spend cap and a stop the agent's key cannot change (free, first claim wins).
 2. Add the MCP server to your client config (Hermes example shown; any MCP client works):
    ```yaml
    mcp_servers:
