@@ -10,11 +10,12 @@ python3 -I check.py
 
 - All 45 outcomes match the published table.
 - Two rules in their README are not exercised by any trace. An implementation that accepts the first backup verdict after its deadline, or lets a third verdict undo a conflict, still gets all 45 right.
-- Two added traces cover them. Letters as in the post:
+- G1 and G2 cover them. G3 is ThoughtProof's ([post 519](https://ethereum-magicians.org/t/27902/519)): it catches a third verdict that restarts the five-tick wait, which G1 and G2 miss when only the final outcome is compared. Letters as in the post:
 
 | ID | Events | Immediate | Cutoff | Until settlement |
 |---|---|---|---|---|
 | G1 | Y91 → S97 | F101 | F101 | F101 |
 | G2 | Y90 → N94 → Y95 → S97 | C90 | F101 | F101 |
+| G3 | Y85 → N89 → Y90 → S97 | C85 | F101 | F101 |
 
 Not evaluated: the 12 admission checks, the step history in `results.json`, signatures, and any contract.

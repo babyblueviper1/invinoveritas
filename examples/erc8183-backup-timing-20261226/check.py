@@ -27,15 +27,17 @@ E5 | N90 N94 S95 | R90 | R95 | R95
 F1 | Y90 N95 S95 | C90 | C95 | F101
 F2 | Y90 S95 N95 | C90 | C95 | C95
 """
-# Two cases we add. Each covers a rule that is in their README and that none of the 15 traces exercises.
+# G1 and G2 are ours: each covers a rule in their README that none of the 15 traces exercises. G3 is ThoughtProof's (post 519):
+# it catches a third verdict that restarts the wait, which G1 and G2 let through when only the final outcome is compared.
 ADDED = """
 G1 | Y91 S97 | F101 | F101 | F101
 G2 | Y90 N94 Y95 S97 | C90 | F101 | F101
+G3 | Y85 N89 Y90 S97 | C85 | F101 | F101
 """
 
 
-def outcome(events, policy, due=DUE, void_is_final=True):
-    """due and void_is_final exist only so that main() can break one rule at a time."""
+def outcome(events, policy, due=DUE, void_is_final=True, restart=False):
+    """due, void_is_final and restart exist only so that main() can break one rule at a time."""
     first = None
     void = False
     for kind, t in events:
@@ -48,6 +50,8 @@ def outcome(events, policy, due=DUE, void_is_final=True):
             elif kind != first[0]:
                 if policy == "until" or (policy == "cutoff" and t < first[1] + WAIT):
                     void = True
+            elif void and restart:
+                first, void = (kind, t), False
             elif void and not void_is_final:
                 void = False
         elif first and not void and first[1] + WAIT <= t < SETTLE_BY:
@@ -70,8 +74,8 @@ def wrong(table, **broken):
 def main():
     bad = wrong(PUBLISHED) + wrong(ADDED)
     print("published: %d of 45 outcomes match" % (45 - len(wrong(PUBLISHED))))
-    print("added:     %d of 6 outcomes as expected" % (6 - len(wrong(ADDED))))
-    for label, broken in (("late first verdict accepted", {"due": 10**9}), ("third verdict undoes a conflict", {"void_is_final": False})):
+    print("added:     %d of 9 outcomes as expected" % (9 - len(wrong(ADDED))))
+    for label, broken in (("late first verdict accepted", {"due": 10**9}), ("third verdict undoes a conflict", {"void_is_final": False}), ("third verdict restarts the wait", {"restart": True})):
         a, b = wrong(PUBLISHED, **broken), wrong(ADDED, **broken)
         print("%-33s published rows that notice: %s | added rows that notice: %s" % (label, ", ".join(a) or "none", ", ".join(b) or "none"))
         if a or not b:
