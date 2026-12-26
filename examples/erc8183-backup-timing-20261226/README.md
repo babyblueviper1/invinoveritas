@@ -1,0 +1,20 @@
+# ERC-8183 backup evaluator timing: independent check of 15 traces
+
+ThoughtProof published 15 timing traces for a backup evaluator under three settlement policies ([post](https://ethereum-magicians.org/t/27902/517), [package TP8183-B01T v0.2](https://github.com/ThoughtProof/erc8183-reference/tree/cbb7f5e49bc70cbdf6e8a57a187c333aed07846c/TP8183-B01T-v0.2), ZIP SHA-256 `1659c3695ecf6e64a4925965154ddcb923ff7291246b4abf6e35aab27f674291`).
+
+`check.py` works out the outcomes from the rules in the post. Their code was read afterwards and not run.
+
+```
+python3 -I check.py
+```
+
+- All 45 outcomes match the published table.
+- Two rules in their README are not exercised by any trace. An implementation that accepts the first backup verdict after its deadline, or lets a third verdict undo a conflict, still gets all 45 right.
+- Two added traces cover them. Letters as in the post:
+
+| ID | Events | Immediate | Cutoff | Until settlement |
+|---|---|---|---|---|
+| G1 | Y91 → S97 | F101 | F101 | F101 |
+| G2 | Y90 → N94 → Y95 → S97 | C90 | F101 | F101 |
+
+Not evaluated: the 12 admission checks, the step history in `results.json`, signatures, and any contract.

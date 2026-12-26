@@ -1,0 +1,4 @@
+published: 45 of 45 outcomes match
+added:     6 of 6 outcomes as expected
+late first verdict accepted       published rows that notice: none | added rows that notice: G1/immediate, G1/cutoff, G1/until
+third verdict undoes a conflict   published rows that notice: none | added rows that notice: G2/cutoff, G2/until
