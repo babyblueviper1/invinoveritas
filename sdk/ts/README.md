@@ -24,9 +24,9 @@ const res = await verifyAttachedProof(proofEvent, { expectedPubkey: "<their publ
 if (!res.valid) throw new Error("unverifiable output");   // valid-but-wrong-signer is caught too
 
 // Or verify the SAME proof OFFLINE — no network, no API, no trust in us. Recomputes the NIP-01 event
-// id + BIP-340 schnorr signature against the published key on your machine. Byte-identical verdict.
+// id + BIP-340 schnorr signature against the published key on your machine. A stated decision_ref is rebuilt too (1.1.5+).
 import { verifyProofLocal } from "invinoveritas-verify";
-const local = verifyProofLocal(proofEvent);   // { valid, checks: { id_integrity, signature_valid, issued_by_invinoveritas, is_proof_event, strict_json_literals } }
+const local = verifyProofLocal(proofEvent);   // { valid, checks: { id_integrity, signature_valid, issued_by_invinoveritas, is_proof_event, strict_json_literals, decision_ref_recomputes? } }
 if (!local.valid) throw new Error("proof did not verify locally");
 
 // If you have the exact raw text the proof was parsed from (not just the parsed object), pass it as
@@ -36,7 +36,7 @@ const strict = verifyProofLocal(proofEvent, { rawText: rawProofText });
 ```
 
 > **Online vs offline.** `verifyAttachedProof` is the convenient path (one call to the verifier).
-> `verifyProofLocal` is the *trustless* path — it computes the same four checks yourself, so you depend
+> `verifyProofLocal` is the *trustless* path — you run the checks yourself, so you depend
 > on neither our uptime nor our honesty. That's "recomputable, not a score" in your hands.
 
 ## What it reads

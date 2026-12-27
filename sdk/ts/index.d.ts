@@ -60,6 +60,8 @@ export interface LocalProofResult {
     issued_by_invinoveritas: boolean;
     is_proof_event: boolean;
     strict_json_literals: boolean;
+    /** Present when the proof states a decision_ref: true if it rebuilds from the signed content. */
+    decision_ref_recomputes?: boolean;
   };
   issued_by_invinoveritas: boolean;
   /** True only when `opts.rawText` was actually a string and the strict literal scan ran; false
@@ -72,6 +74,8 @@ export interface LocalProofResult {
 }
 
 export function nostrEventId(ev: Record<string, unknown>): string;
+
+export function decisionRefOk(body: Record<string, unknown>): boolean;
 
 export function verifyProofLocal(
   proof: Record<string, unknown>,
@@ -86,5 +90,6 @@ declare const _default: {
   verifyAttachedProof: typeof verifyAttachedProof;
   verifyProofLocal: typeof verifyProofLocal;
   nostrEventId: typeof nostrEventId;
+  decisionRefOk: typeof decisionRefOk;
 };
 export default _default;

@@ -4,7 +4,9 @@
  */
 import assert from "node:assert";
 import { readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
 import {
+  decisionRefOk,
   preflightVerify, discoverVerification, verifyAttachedProof,
   verifyProofLocal, nostrEventId, _rawIntegerLiteral,
 } from "./index.js";
@@ -243,6 +245,15 @@ await test("offline: matching created_at/kind alone is NOT sufficient correspond
   assert.equal(r.strict_json_literals_checked, false,
     "matching created_at/kind alone must not be treated as correspondence -- the id must be a genuine hash of the WHOLE decoy, and must equal SAMPLE.id");
   assert.equal(r.valid, true, "SAMPLE itself is still genuinely valid regardless of the unusable rawText");
+});
+
+await test("decision_ref is rebuilt from the signed content, not trusted", () => {
+  const body = { verdict: "approve", verified_at: 1, decision_ref_preimage_fields: ["verified_at", "verdict", "absent"] };
+  body.decision_ref = "sha256:" + createHash("sha256").update('{"absent":null,"verdict":"approve","verified_at":1}').digest("hex");
+  assert.equal(decisionRefOk(body), true);
+  assert.equal(decisionRefOk({ ...body, decision_ref: "sha256:" + "5e".repeat(32) }), false);
+  assert.equal(decisionRefOk({ ...body, verdict: "reject" }), false);
+  assert.equal(decisionRefOk({ ...body, decision_ref_preimage_fields: [] }), false);
 });
 
 if (process.argv.includes("--live")) {

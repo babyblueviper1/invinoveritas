@@ -296,6 +296,18 @@ export function _rawIntegerLiteral(rawText, key) {
   return !/[.eE]/.test(lit);
 }
 
+/** decision_ref == sha256(JCS({field: value})) over the fields the signed content lists; absent fields count as null. */
+export function decisionRefOk(body) {
+  const fields = body && body.decision_ref_preimage_fields;
+  if (!Array.isArray(fields) || !fields.length || !fields.every((f) => typeof f === "string")) return false;
+  const jcs = (v) => Array.isArray(v) ? `[${v.map(jcs).join(",")}]`
+    : v && typeof v === "object" ? `{${Object.keys(v).sort().map((k) => `${JSON.stringify(k)}:${jcs(v[k])}`).join(",")}}`
+    : JSON.stringify(v);
+  const val = (f) => (Object.prototype.hasOwnProperty.call(body, f) ? body[f] : null);
+  const raw = `{${[...new Set(fields)].sort().map((f) => `${JSON.stringify(f)}:${jcs(val(f))}`).join(",")}}`;
+  return `sha256:${_toHex(sha256(new TextEncoder().encode(raw)))}` === body.decision_ref;
+}
+
 /**
  * Recompute the canonical NIP-01 event id from a signed event's fields.
  * @param {Object} ev @returns {string} hex id
@@ -314,8 +326,9 @@ export function nostrEventId(ev) {
 /**
  * Verify an invinoveritas proof OFFLINE — recompute the event id, BIP-340 schnorr-check it against the
  * published key, confirm authorship + proof shape — entirely on your machine, with no API call and no
- * trust in us. Never throws; returns { valid, checks, ... }. Verdicts are byte-identical to the online
- * /verify-proof endpoint; this is the same check without the round trip.
+ * trust in us. Never throws; returns { valid, checks, ... }. From 1.1.5 a stated
+ * decision_ref is rebuilt from the signed content. The online /verify-proof runs these checks and a few more (field
+ * registry, freshness, companion signature), so it can refuse a proof this accepts.
  * @param {Object} proof signed event {id,pubkey,created_at,kind,tags,content,sig}
  * @param {{expectedPubkey?: string, rawText?: string}} [opts] rawText: the exact source text `proof` was
  *   parsed from (before JSON.parse) -- when given, catches a created_at/kind written as a non-integer
@@ -398,6 +411,11 @@ export function verifyProofLocal(proof, opts = {}) {
     try { schema = (JSON.parse(String(proof.content)).schema) || ""; } catch (_) { schema = ""; }
     checks.is_proof_event = Number.isSafeInteger(proof.kind) && proof.kind === PROOF_KIND
       && typeof schema === "string" && schema.startsWith(SCHEMA_PREFIX);
+    // decision_ref, when the proof states one, is rebuilt from the signed content instead of being trusted.
+    if (checks.is_proof_event) {
+      const body = JSON.parse(proof.content);
+      if (body.decision_ref != null && "decision_ref_preimage_fields" in body) checks.decision_ref_recomputes = decisionRefOk(body);
+    }
   } catch (e) {
     out.error = `malformed event: ${e}`;
     return out;
@@ -417,5 +435,5 @@ export function verifyProofLocal(proof, opts = {}) {
 
 export default {
   DEFAULT_VERIFIER, PUBLISHED_PUBKEY,
-  discoverVerification, preflightVerify, verifyAttachedProof, verifyProofLocal, nostrEventId,
+  discoverVerification, preflightVerify, verifyAttachedProof, verifyProofLocal, nostrEventId, decisionRefOk,
 };
