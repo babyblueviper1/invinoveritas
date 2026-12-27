@@ -106,7 +106,9 @@ for run, req_file in (("4-short", "request-short.json"), ("5-long", "request-lon
     check("4 authorization fields == bound args", (auth["from"].lower(), auth["to"].lower(), str(auth["value"]), str(auth["validAfter"]), str(auth["validBefore"]))
           == (args["from"].lower(), args["to"].lower(), args["amount_atomic"], args["valid_after"], args["valid_before"]))
     check("4 verdict event id = sha256(NIP-01)", nip01(verdict["proof_event"]) == verdict["proof_event"]["id"])
-    check("4 verdict event carries this decision_ref", dref in json.dumps(content))
+    pf = content["decision_ref_preimage_fields"]
+    check("4 decision_ref recomputes from the signed content", content["decision_ref"] == "sha256:" + dref
+          and {"verdict", "verified_at", "action_binding_args_hash"} <= set(pf) and sha(canon({k: content.get(k) for k in pf})) == content["decision_ref"])
     check("5 receipt request carries terms_hash and output_hash", rec["request"]["terms_hash"] == terms_hash and rec["request"]["output_hash"] == output_hash)
     check("5 receipt observed amount and payee on chain", receipt.get("amount_matches") is True and receipt.get("payee_matches") is True
           and receipt.get("observed_amount") == args["amount_atomic"])

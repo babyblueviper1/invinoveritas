@@ -11,7 +11,7 @@ pure Python (stdlib hashlib only). A verifier that shipped a sketchy crypto depe
 self-defeating — here there is nothing to trust but ~120 lines you can read, and the only input that
 matters is a PUBLIC key (no secret ships, by design).
 
-Verdicts are byte-identical to the live endpoint https://api.babyblueviper.com/verify-proof.
+The live endpoint https://api.babyblueviper.com/verify-proof runs these checks and a few more (field registry, freshness, companion signature).
 
 Usage:
     python verify_proof.py path/to/proof.json      # or '-' / stdin
@@ -117,9 +117,19 @@ def nostr_event_id(event: dict) -> str:
     return hashlib.sha256(serial.encode("utf-8")).hexdigest()
 
 
+def decision_ref_ok(body: dict) -> bool:
+    """decision_ref == sha256(JCS({field: value})) over the fields the signed content lists."""
+    fields = body.get("decision_ref_preimage_fields")
+    if not isinstance(fields, list) or not fields or not all(isinstance(f, str) for f in fields):
+        return False
+    raw = json.dumps({f: body.get(f) for f in fields}, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+    return "sha256:" + hashlib.sha256(raw.encode("utf-8")).hexdigest() == body["decision_ref"]
+
+
 def verify_proof(event: dict, expect_pubkey: str = PUBLISHED_PUBKEY) -> dict:
     """Trustlessly verify an invinoveritas proof event. Returns {valid, checks{...}, ...}; never raises.
-    `valid` is True only if all four checks hold — same logic as the live /verify-proof endpoint."""
+    `valid` is True only if every check in `checks` holds. The live endpoint also checks the field list against our registry,
+    freshness and any companion signature, so it can refuse a proof this accepts."""
     pin = (expect_pubkey or "").strip().lower()
     checks = {"id_integrity": False, "signature_valid": False,
               "issued_by_invinoveritas": False, "is_proof_event": False}
@@ -160,6 +170,11 @@ def verify_proof(event: dict, expect_pubkey: str = PUBLISHED_PUBKEY) -> dict:
             schema = ""
         checks["is_proof_event"] = (type(event["kind"]) is int and event["kind"] == PROOF_KIND
                                     and isinstance(schema, str) and schema.startswith(SCHEMA_PREFIX))
+        # 5. decision_ref, when the proof states one, rebuilt from the signed content (absent fields count as null). Added in
+        # 0.4.3: before that a stated decision_ref was returned without being recomputed.
+        body = json.loads(event["content"]) if checks["is_proof_event"] else {}
+        if body.get("decision_ref") is not None and "decision_ref_preimage_fields" in body:
+            checks["decision_ref_recomputes"] = decision_ref_ok(body)
     except Exception as exc:
         out["error"] = f"malformed event: {type(exc).__name__}: {exc}"
         return out

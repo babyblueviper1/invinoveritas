@@ -75,6 +75,17 @@ def test_tags_must_be_a_list_and_content_a_string():
     assert V.verify_proof(ev)["valid"] is False
 
 
+def test_decision_ref_is_rebuilt_not_trusted():
+    fields = ["verdict", "verified_at", "vantage_limitation"]
+    body = {"verdict": "approve", "verified_at": 1, "decision_ref_preimage_fields": fields}
+    raw = json.dumps({f: body.get(f) for f in fields}, sort_keys=True, separators=(",", ":"))
+    body["decision_ref"] = "sha256:" + V.hashlib.sha256(raw.encode()).hexdigest()
+    assert V.decision_ref_ok(body)
+    assert not V.decision_ref_ok({**body, "decision_ref": "sha256:" + "5e" * 32})   # a stated value that is not the digest
+    assert not V.decision_ref_ok({**body, "verdict": "reject"})
+    assert not V.decision_ref_ok({**body, "decision_ref_preimage_fields": []})
+
+
 if __name__ == "__main__":
     fns = [v for k, v in sorted(globals().items()) if k.startswith("test_") and callable(v)]
     passed = 0

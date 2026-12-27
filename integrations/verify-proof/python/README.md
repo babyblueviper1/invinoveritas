@@ -92,7 +92,7 @@ If a proof's `pubkey` ≠ that key, it is **not** an invinoveritas verdict.
 
 - `valid` ⇒ invinoveritas issued exactly this verdict (id integrity + schnorr + our key + proof shape).
 - It does **not** assert freshness or that the proof was meant for *your* interaction — bind it to your input and check recency yourself.
-- Verdicts are **byte-identical** to `POST https://api.babyblueviper.com/verify-proof`. The endpoint is a convenience; this is the same check without the round trip — "recomputable, not a score."
+- `valid` here means the event id, signature, author, proof shape and (from 0.4.3) the `decision_ref` rebuilt from the signed content. `POST https://api.babyblueviper.com/verify-proof` runs these and a few more: the field list against our registry, freshness, and any companion signature. So it can refuse a proof this accepts.
 
 ## Related
 

@@ -150,6 +150,13 @@ def verify_bundle(
         f"decision_ref={decision_ref[:24]}..",
     )
 
+    pf = vc.get("decision_ref_preimage_fields") or []
+    check(
+        "4 decision_ref recomputes from the signed content",
+        {"verdict", "verified_at", "action_binding_args_hash"} <= set(pf) and sha(canon({k: vc.get(k) for k in pf})) == decision_ref,
+        f"{len(pf)} fields",
+    )
+
     v_str = str(verdict.get("verdict", "")).lower()
     if execution is None:
         check("5 verdict is reject", v_str == "reject", f"verdict={v_str}")

@@ -1,0 +1,423 @@
+{
+ "about": "Receipt-first binding for exact/EIP-3009. Draft layout, proposed in x402 issue 4932; not adopted text.",
+ "receiptDigest": "0x + sha256(JCS(receipt without signature))",
+ "cases": [
+  {
+   "name": "bound",
+   "expect": "BOUND",
+   "why": "five required fields; the nonce is the receipt's digest",
+   "receipt": {
+    "termsHash": "0x6df8119637cf522cbca84b9a1a2f762f0a965afb7d9c5aaee52c2358d0e1723e",
+    "verdict": "approve",
+    "payer": "0xc3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
+    "checkedAt": 1798300000,
+    "expiry": 1798300300
+   },
+   "accepted": {
+    "scheme": "exact",
+    "network": "eip155:8453",
+    "asset": "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+    "payTo": "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+    "amount": "10000",
+    "resource": "https://seller.example/data"
+   },
+   "settledAt": 1798300060,
+   "authorization": {
+    "from": "0xc3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
+    "to": "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+    "value": "10000",
+    "validAfter": "0",
+    "validBefore": "1798300300",
+    "nonce": "0xea137282f45959769b4e0c6d4df7947df910d5ece73a95c1cd25075fd18c44ac"
+   }
+  },
+  {
+   "name": "extra_fields_covered",
+   "expect": "BOUND",
+   "why": "extra fields are allowed and the digest covers them",
+   "receipt": {
+    "termsHash": "0x6df8119637cf522cbca84b9a1a2f762f0a965afb7d9c5aaee52c2358d0e1723e",
+    "verdict": "approve",
+    "payer": "0xc3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
+    "checkedAt": 1798300000,
+    "expiry": 1798300300,
+    "policyVersion": "example.v1",
+    "evidenceHashes": [
+     "0x1111111111111111111111111111111111111111111111111111111111111111"
+    ]
+   },
+   "accepted": {
+    "scheme": "exact",
+    "network": "eip155:8453",
+    "asset": "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+    "payTo": "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+    "amount": "10000",
+    "resource": "https://seller.example/data"
+   },
+   "settledAt": 1798300060,
+   "authorization": {
+    "from": "0xc3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
+    "to": "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+    "value": "10000",
+    "validAfter": "0",
+    "validBefore": "1798300300",
+    "nonce": "0x2504b63757d15f17ecc600d92ff7a72f65721d6dcacd6fb680f02b4c6161eb5e"
+   }
+  },
+  {
+   "name": "key_order_and_signature_ignored",
+   "expect": "BOUND",
+   "why": "same receipt, keys reordered and a signature attached",
+   "receipt": {
+    "evidenceHashes": [
+     "0x1111111111111111111111111111111111111111111111111111111111111111"
+    ],
+    "policyVersion": "example.v1",
+    "expiry": 1798300300,
+    "checkedAt": 1798300000,
+    "payer": "0xc3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
+    "verdict": "approve",
+    "termsHash": "0x6df8119637cf522cbca84b9a1a2f762f0a965afb7d9c5aaee52c2358d0e1723e",
+    "signature": "0x00"
+   },
+   "accepted": {
+    "scheme": "exact",
+    "network": "eip155:8453",
+    "asset": "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+    "payTo": "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+    "amount": "10000",
+    "resource": "https://seller.example/data"
+   },
+   "settledAt": 1798300060,
+   "authorization": {
+    "from": "0xc3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
+    "to": "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+    "value": "10000",
+    "validAfter": "0",
+    "validBefore": "1798300300",
+    "nonce": "0x2504b63757d15f17ecc600d92ff7a72f65721d6dcacd6fb680f02b4c6161eb5e"
+   }
+  },
+  {
+   "name": "backfilled_stated_digest",
+   "expect": "NONCE_NOT_RECEIPT_DIGEST",
+   "why": "receipt written after settlement that names the used nonce as its own digest; a checker that trusts the stated value accepts it",
+   "receipt": {
+    "termsHash": "0x6df8119637cf522cbca84b9a1a2f762f0a965afb7d9c5aaee52c2358d0e1723e",
+    "verdict": "approve",
+    "payer": "0xc3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
+    "checkedAt": 1798300000,
+    "expiry": 1798300300,
+    "receiptDigest": "0x5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e"
+   },
+   "accepted": {
+    "scheme": "exact",
+    "network": "eip155:8453",
+    "asset": "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+    "payTo": "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+    "amount": "10000",
+    "resource": "https://seller.example/data"
+   },
+   "settledAt": 1798300060,
+   "authorization": {
+    "from": "0xc3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
+    "to": "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+    "value": "10000",
+    "validAfter": "0",
+    "validBefore": "1798300300",
+    "nonce": "0x5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e"
+   }
+  },
+  {
+   "name": "nonce_in_receipt",
+   "expect": "NONCE_IN_RECEIPT",
+   "why": "nonce-first receipt offered as receipt-first; it does not show it came before the payment",
+   "receipt": {
+    "termsHash": "0x6df8119637cf522cbca84b9a1a2f762f0a965afb7d9c5aaee52c2358d0e1723e",
+    "verdict": "approve",
+    "payer": "0xc3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
+    "checkedAt": 1798300000,
+    "expiry": 1798300300,
+    "nonce": "0x5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e"
+   },
+   "accepted": {
+    "scheme": "exact",
+    "network": "eip155:8453",
+    "asset": "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+    "payTo": "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+    "amount": "10000",
+    "resource": "https://seller.example/data"
+   },
+   "settledAt": 1798300060,
+   "authorization": {
+    "from": "0xc3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
+    "to": "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+    "value": "10000",
+    "validAfter": "0",
+    "validBefore": "1798300300",
+    "nonce": "0x5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e"
+   }
+  },
+  {
+   "name": "verdict_changed",
+   "expect": "NONCE_NOT_RECEIPT_DIGEST",
+   "why": "a reject edited to approve after the payment",
+   "receipt": {
+    "termsHash": "0x6df8119637cf522cbca84b9a1a2f762f0a965afb7d9c5aaee52c2358d0e1723e",
+    "verdict": "approve",
+    "payer": "0xc3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
+    "checkedAt": 1798300000,
+    "expiry": 1798300300
+   },
+   "accepted": {
+    "scheme": "exact",
+    "network": "eip155:8453",
+    "asset": "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+    "payTo": "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+    "amount": "10000",
+    "resource": "https://seller.example/data"
+   },
+   "settledAt": 1798300060,
+   "authorization": {
+    "from": "0xc3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
+    "to": "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+    "value": "10000",
+    "validAfter": "0",
+    "validBefore": "1798300300",
+    "nonce": "0x856736cbb7fafba92c876b22f383d6b3d3d297cbf0bb489f19a6955b42e2a141"
+   }
+  },
+  {
+   "name": "extra_field_changed",
+   "expect": "NONCE_NOT_RECEIPT_DIGEST",
+   "why": "an optional field edited afterwards; a fixed five-field digest would miss it",
+   "receipt": {
+    "termsHash": "0x6df8119637cf522cbca84b9a1a2f762f0a965afb7d9c5aaee52c2358d0e1723e",
+    "verdict": "approve",
+    "payer": "0xc3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
+    "checkedAt": 1798300000,
+    "expiry": 1798300300,
+    "policyVersion": "example.v2"
+   },
+   "accepted": {
+    "scheme": "exact",
+    "network": "eip155:8453",
+    "asset": "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+    "payTo": "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+    "amount": "10000",
+    "resource": "https://seller.example/data"
+   },
+   "settledAt": 1798300060,
+   "authorization": {
+    "from": "0xc3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
+    "to": "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+    "value": "10000",
+    "validAfter": "0",
+    "validBefore": "1798300300",
+    "nonce": "0x54f44f75746f9ecc4a0e7ee63b80a7ef970a53b1b40c3ae936b2835c7138391f"
+   }
+  },
+  {
+   "name": "time_moved",
+   "expect": "NONCE_NOT_RECEIPT_DIGEST",
+   "why": "checkedAt edited afterwards",
+   "receipt": {
+    "termsHash": "0x6df8119637cf522cbca84b9a1a2f762f0a965afb7d9c5aaee52c2358d0e1723e",
+    "verdict": "approve",
+    "payer": "0xc3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
+    "checkedAt": 1798299000,
+    "expiry": 1798300300
+   },
+   "accepted": {
+    "scheme": "exact",
+    "network": "eip155:8453",
+    "asset": "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+    "payTo": "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+    "amount": "10000",
+    "resource": "https://seller.example/data"
+   },
+   "settledAt": 1798300060,
+   "authorization": {
+    "from": "0xc3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
+    "to": "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+    "value": "10000",
+    "validAfter": "0",
+    "validBefore": "1798300300",
+    "nonce": "0xea137282f45959769b4e0c6d4df7947df910d5ece73a95c1cd25075fd18c44ac"
+   }
+  },
+  {
+   "name": "missing_expiry",
+   "expect": "MISSING_FIELD",
+   "why": "a required field is absent",
+   "receipt": {
+    "termsHash": "0x6df8119637cf522cbca84b9a1a2f762f0a965afb7d9c5aaee52c2358d0e1723e",
+    "verdict": "approve",
+    "payer": "0xc3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
+    "checkedAt": 1798300000
+   },
+   "accepted": {
+    "scheme": "exact",
+    "network": "eip155:8453",
+    "asset": "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+    "payTo": "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+    "amount": "10000",
+    "resource": "https://seller.example/data"
+   },
+   "settledAt": 1798300060,
+   "authorization": {
+    "from": "0xc3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
+    "to": "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+    "value": "10000",
+    "validAfter": "0",
+    "validBefore": "1798300300",
+    "nonce": "0x4d1e73e5511884bb850f3e9648363bb78e6498047f5fac173f59b544b64ff1c7"
+   }
+  },
+  {
+   "name": "other_terms",
+   "expect": "TERMS_MISMATCH",
+   "why": "the receipt covers a different price than the one accepted",
+   "receipt": {
+    "termsHash": "0x6df8119637cf522cbca84b9a1a2f762f0a965afb7d9c5aaee52c2358d0e1723e",
+    "verdict": "approve",
+    "payer": "0xc3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
+    "checkedAt": 1798300000,
+    "expiry": 1798300300
+   },
+   "accepted": {
+    "scheme": "exact",
+    "network": "eip155:8453",
+    "asset": "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+    "payTo": "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+    "amount": "20000",
+    "resource": "https://seller.example/data"
+   },
+   "settledAt": 1798300060,
+   "authorization": {
+    "from": "0xc3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
+    "to": "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+    "value": "20000",
+    "validAfter": "0",
+    "validBefore": "1798300300",
+    "nonce": "0xea137282f45959769b4e0c6d4df7947df910d5ece73a95c1cd25075fd18c44ac"
+   }
+  },
+  {
+   "name": "other_payer",
+   "expect": "PAYER_MISMATCH",
+   "why": "someone else pays with this receipt",
+   "receipt": {
+    "termsHash": "0x6df8119637cf522cbca84b9a1a2f762f0a965afb7d9c5aaee52c2358d0e1723e",
+    "verdict": "approve",
+    "payer": "0xc3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
+    "checkedAt": 1798300000,
+    "expiry": 1798300300
+   },
+   "accepted": {
+    "scheme": "exact",
+    "network": "eip155:8453",
+    "asset": "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+    "payTo": "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+    "amount": "10000",
+    "resource": "https://seller.example/data"
+   },
+   "settledAt": 1798300060,
+   "authorization": {
+    "from": "0xd4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4",
+    "to": "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+    "value": "10000",
+    "validAfter": "0",
+    "validBefore": "1798300300",
+    "nonce": "0xea137282f45959769b4e0c6d4df7947df910d5ece73a95c1cd25075fd18c44ac"
+   }
+  },
+  {
+   "name": "other_payee",
+   "expect": "PAYMENT_NOT_TERMS",
+   "why": "the authorization pays an address the terms do not name",
+   "receipt": {
+    "termsHash": "0x6df8119637cf522cbca84b9a1a2f762f0a965afb7d9c5aaee52c2358d0e1723e",
+    "verdict": "approve",
+    "payer": "0xc3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
+    "checkedAt": 1798300000,
+    "expiry": 1798300300
+   },
+   "accepted": {
+    "scheme": "exact",
+    "network": "eip155:8453",
+    "asset": "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+    "payTo": "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+    "amount": "10000",
+    "resource": "https://seller.example/data"
+   },
+   "settledAt": 1798300060,
+   "authorization": {
+    "from": "0xc3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
+    "to": "0xe5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5",
+    "value": "10000",
+    "validAfter": "0",
+    "validBefore": "1798300300",
+    "nonce": "0xea137282f45959769b4e0c6d4df7947df910d5ece73a95c1cd25075fd18c44ac"
+   }
+  },
+  {
+   "name": "rejected_but_paid",
+   "expect": "NOT_APPROVED",
+   "why": "correctly bound, but the check said no",
+   "receipt": {
+    "termsHash": "0x6df8119637cf522cbca84b9a1a2f762f0a965afb7d9c5aaee52c2358d0e1723e",
+    "verdict": "reject",
+    "payer": "0xc3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
+    "checkedAt": 1798300000,
+    "expiry": 1798300300
+   },
+   "accepted": {
+    "scheme": "exact",
+    "network": "eip155:8453",
+    "asset": "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+    "payTo": "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+    "amount": "10000",
+    "resource": "https://seller.example/data"
+   },
+   "settledAt": 1798300060,
+   "authorization": {
+    "from": "0xc3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
+    "to": "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+    "value": "10000",
+    "validAfter": "0",
+    "validBefore": "1798300300",
+    "nonce": "0x856736cbb7fafba92c876b22f383d6b3d3d297cbf0bb489f19a6955b42e2a141"
+   }
+  },
+  {
+   "name": "after_expiry",
+   "expect": "OUTSIDE_RECEIPT_WINDOW",
+   "why": "settled after the receipt expired",
+   "receipt": {
+    "termsHash": "0x6df8119637cf522cbca84b9a1a2f762f0a965afb7d9c5aaee52c2358d0e1723e",
+    "verdict": "approve",
+    "payer": "0xc3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
+    "checkedAt": 1798300000,
+    "expiry": 1798300300
+   },
+   "accepted": {
+    "scheme": "exact",
+    "network": "eip155:8453",
+    "asset": "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+    "payTo": "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+    "amount": "10000",
+    "resource": "https://seller.example/data"
+   },
+   "settledAt": 1798300301,
+   "authorization": {
+    "from": "0xc3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
+    "to": "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+    "value": "10000",
+    "validAfter": "0",
+    "validBefore": "1798300300",
+    "nonce": "0xea137282f45959769b4e0c6d4df7947df910d5ece73a95c1cd25075fd18c44ac"
+   }
+  }
+ ]
+}
