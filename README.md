@@ -336,7 +336,7 @@ decision = client.decide(goal="Grow sats", question="Which service should I list
 
 ## Positioning
 
-invinoveritas is the verification layer for autonomous agents: a neutral second opinion before an irreversible action (`/review`), a signed, checkable proof after (`/prove`), and a public, Nostr- and Bitcoin-anchored, on-chain-outcome-linked record, kept whether each verdict proved right or wrong or wrong (`/ledger`) — so our judgment can be trusted without trusting us. The buyer is whoever is on the hook for an agent's mistakes, not the agent doing the work.
+invinoveritas is the verification layer for autonomous agents: a neutral second opinion before an irreversible action (`/review`), a signed, checkable proof after (`/prove`), and a public, Nostr- and Bitcoin-anchored, on-chain-outcome-linked record, kept whether each verdict proved right or wrong (`/ledger`) — so our judgment can be trusted without trusting us. The buyer is whoever is on the hook for an agent's mistakes, not the agent doing the work.
 
 We're deliberately **optional and composable, not a mandatory enforcement gate**: nothing routes through us by construction. An agent calls `/review` when it wants a second opinion, gets a portable signed verdict, and any party — including a competing verifier — can confirm it's real via the free `/verify-proof` endpoint without trusting either side. That's a different bet than "non-bypassable infrastructure sitting in the call path": a single mandatory chokepoint concentrates trust in whoever holds it, no matter how neutral that party claims to be. We'd rather win by being the verdict worth asking for than by being the one you can't act without.
 
