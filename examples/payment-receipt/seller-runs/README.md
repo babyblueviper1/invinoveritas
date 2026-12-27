@@ -11,7 +11,7 @@ One minimum-price call to each of six live sellers listed in the Coinbase CDP x4
 | Bitrefill | `GET api.bitrefill.com/x402/gift-cards/search` | 0.002 | `0xa847a499666d4dcc0d46f3d53dfe416e072d8068d2f81de54dca8f956129912f` |
 | Grey Ridge (sigrunner) | `GET x402-data-api.sigrunner.workers.dev/gate/swap` (pre-swap go/hold/block) | 0.008 | `0xe83ab5772a3367f40674e2ee60efc44e4ca2335ee76501f0737984a269399970` |
 
-All five settled, returned HTTP 200, and pass every check below. Payer: `0x161DbdD73D025E9aEdd4918a67c28e5bf9A87Fb9`.
+All six settled, returned HTTP 200, and pass every check below. Payer: `0x161DbdD73D025E9aEdd4918a67c28e5bf9A87Fb9`.
 
 ## Batch 2 (2026-12-09)
 
@@ -39,7 +39,7 @@ was then issued from the same saved request; its `checked_at` (and the signed ev
 
 ## One purchase that was refused
 
-`runs/synap402-rejected/`: the same morning, a purchase from Synap402 was proposed with the payee address taken only from the seller's own 402 response. The review signed REJECT (confidence 0.93): "this irrevocably authorizes payment to an address supplied by an unverified external endpoint". The buyer stopped before signing any authorization, and nothing was paid. `check_run.py runs/synap402-rejected` checks that the signed reject binds those terms and that no authorization exists in the trace. The five purchases above went ahead only after the payee was matched against a second source, the Bazaar catalog's listing.
+`runs/synap402-rejected/`: the same morning, a purchase from Synap402 was proposed with the payee address taken only from the seller's own 402 response. The review signed REJECT (confidence 0.93): "this irrevocably authorizes payment to an address supplied by an unverified external endpoint". The buyer stopped before signing any authorization, and nothing was paid. `check_run.py runs/synap402-rejected` checks that the signed reject binds those terms and that no authorization exists in the trace. The purchases above went ahead only after the payee was matched against a second source, the Bazaar catalog's listing.
 
 ## Check it
 
