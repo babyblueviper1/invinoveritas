@@ -2,45 +2,71 @@
 """check.py -- does an EIP-3009 payment commit to a check that was signed before it? Standard library only.
 
   python3 check.py                 # runs every case in vectors.json
-  python3 check.py my_case.json    # one case: {"receipt", "accepted", "authorization", "settledAt"}
+  python3 check.py my_case.json    # one case: {"receipt", "accepted", "requestedUrl", "authorization", "settledAt"}
 
 Receipt-first: the verifier signs the receipt, and the payer uses the receipt's digest as the authorization nonce.
   receiptDigest = sha256(JCS(receipt without "signature")), as 0x-prefixed bytes32
 The digest is always rebuilt from the receipt's own fields. A digest the receipt states about itself is never used.
-This checks the binding only. Verify the receipt's signature against a key you trust separately.
-JCS here covers strings, integers, booleans, null, arrays and objects with ASCII keys; floats are refused.
+This checks the fields and the binding. It requires a signature to be present and does not verify it.
+JCS here covers every JSON value with ASCII keys; integers beyond 2^53 are refused.
 """
-import hashlib, json, sys
+import hashlib, json, math, sys
+from decimal import Decimal
 from pathlib import Path
 
-REQUIRED = ("termsHash", "verdict", "payer", "checkedAt", "expiry")
+REQUIRED = ("version", "mode", "issuer", "payer", "resource", "termsHash", "verdict", "standing", "intentBinding", "payToProof", "checkedAt", "expiry", "signature")
+PAYTO_OK = ("verified", "absent", "unchecked", "forwarded", "malformed")      # x402 issue 4524; "mismatch" and anything unknown stop the payment
+
+
+def number(x):
+    """A JSON number the way JCS (ECMAScript) writes it."""
+    if isinstance(x, int):
+        if abs(x) > 2 ** 53: raise ValueError("integer too large for JCS")
+        return str(x)
+    if not math.isfinite(x): raise ValueError("not a JSON number")
+    if x == 0: return "0"
+    sign, digits, e = Decimal(repr(x)).normalize().as_tuple(); d = "".join(map(str, digits)); k = len(d); n = k + e
+    if k <= n <= 21: s = d + "0" * (n - k)
+    elif 0 < n <= 21: s = d[:n] + "." + d[n:]
+    elif -6 < n <= 0: s = "0." + "0" * -n + d
+    else: s = d[0] + ("." + d[1:] if k > 1 else "") + "e" + ("+" if n > 0 else "-") + str(abs(n - 1))
+    return "-" * sign + s
 
 
 def jcs(o):
-    def walk(x):
-        if isinstance(x, float): raise ValueError("float in receipt")
+    def w(x):
         if isinstance(x, dict):
-            for k, v in x.items():
-                if not k.isascii(): raise ValueError("non-ASCII key")
-                walk(v)
-        if isinstance(x, list): [walk(v) for v in x]
-    walk(o)
-    return json.dumps(o, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()
+            if any(not k.isascii() for k in x): raise ValueError("non-ASCII key")
+            return "{" + ",".join(json.dumps(k) + ":" + w(x[k]) for k in sorted(x)) + "}"
+        if isinstance(x, list): return "[" + ",".join(map(w, x)) + "]"
+        if isinstance(x, (int, float)) and not isinstance(x, bool): return number(x)
+        return json.dumps(x, ensure_ascii=False)
+    return w(o).encode()
 
 
 digest = lambda o: "0x" + hashlib.sha256(jcs(o)).hexdigest()
 low = lambda s: str(s).lower()
 
 
+def outcome(r, k): return r[k].get("outcome") if isinstance(r[k], dict) else None
+
+
 def check(c):
     r, acc, au = c["receipt"], c["accepted"], c["authorization"]
-    if any(r.get(k) in (None, "") for k in REQUIRED): return "MISSING_FIELD"
     if "nonce" in r or "authorizationHash" in r: return "NONCE_IN_RECEIPT"
-    if low(au["nonce"]) != digest({k: v for k, v in r.items() if k != "signature"}): return "NONCE_NOT_RECEIPT_DIGEST"
-    if low(r["termsHash"]) != digest(acc): return "TERMS_MISMATCH"
+    if any(r.get(k) in (None, "") for k in REQUIRED): return "MISSING_FIELD"
+    if (r["version"], r["mode"]) != ("1", "receipt_first_eip3009_nonce"): return "WRONG_MODE"
+    try: rd, th = digest({k: v for k, v in r.items() if k != "signature"}), digest(acc)
+    except ValueError: return "NOT_CANONICAL"
+    if low(au["nonce"]) != rd: return "NONCE_NOT_RECEIPT_DIGEST"
+    if low(r["termsHash"]) != th: return "TERMS_MISMATCH"
+    if r["resource"] != c["requestedUrl"]: return "RESOURCE_MISMATCH"
     if low(r["payer"]) != low(au["from"]): return "PAYER_MISMATCH"
     if low(au["to"]) != low(acc["payTo"]) or str(au["value"]) != str(acc["amount"]): return "PAYMENT_NOT_TERMS"
     if r["verdict"] != "approve": return "NOT_APPROVED"
+    if outcome(r, "standing") != "pass" or outcome(r, "intentBinding") != "pass": return "EVIDENCE_FAILED"
+    if outcome(r, "payToProof") not in PAYTO_OK: return "PAYTO_FAILED"
+    if int(au["validBefore"]) > int(r["expiry"]): return "AUTHORIZATION_OUTLIVES_RECEIPT"
     if not int(r["checkedAt"]) <= int(c["settledAt"]) <= int(r["expiry"]): return "OUTSIDE_RECEIPT_WINDOW"
     return "BOUND"
 
