@@ -48,7 +48,7 @@ python3 check_run.py runs/exa                                         # offline,
 python3 check_run.py runs/exa --rpc https://base-rpc.publicnode.com   # also reads the settlement on Base
 ```
 
-It makes no call to us. Per run it recomputes the terms, request and output hashes; verifies the verdict's and receipt's BIP-340 signatures under our published key (`keys/governance-pubkey.json`); checks the authorization equals the signed args, carries the verdict's `decision_ref` as its nonce, and that its EIP-3009 signature recovers the bound payer; and, with `--rpc`, finds `Transfer(payer -> payTo, amount)` and `AuthorizationUsed(payer, decision_ref)` in the settlement tx.
+It makes no call to us. Per run it recomputes the terms, request and output hashes; verifies the verdict's and receipt's BIP-340 signatures under our published key (`keys/governance-pubkey.json`); rebuilds the verdict's `decision_ref` from the signed content; checks the authorization equals the signed args, carries the verdict's `decision_ref` as its nonce, and that its EIP-3009 signature recovers the bound payer; and, with `--rpc`, finds `Transfer(payer -> payTo, amount)` and `AuthorizationUsed(payer, decision_ref)` in the settlement tx.
 
 ## Files per run (`runs/<seller>/`)
 

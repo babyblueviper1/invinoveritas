@@ -9,7 +9,8 @@ Offline:
   2 request_hash = sha256(canonical {method, url, body_sha256}); body_sha256 recomputes from request.bin when present
   3 output_hash = sha256(canonical {status, content_type, content_encoding, body_sha256}); body_sha256 recomputes from delivered.bin
   4 the verdict binds the seller's payTo, amount and resource url; it is not a reject
-  5 verdict event: NIP-01 id, BIP-340 signature under our published key, signed args hash = sha256(canonical args), carries decision_ref
+  5 verdict event: NIP-01 id, BIP-340 signature under our published key, signed args hash = sha256(canonical args), and
+    decision_ref = sha256(canonical {every field the signed content lists as its preimage}), so it is a digest and not a chosen value
   6 the EIP-3009 authorization equals the signed args, its nonce is the decision_ref, and its signature recovers the bound payer
   7 receipt event: NIP-01 id, BIP-340 signature under our published key; its request names this tx, terms_hash and output_hash
 With --rpc: the tx succeeded, Transfer(payer -> payTo, amount) and AuthorizationUsed(payer, decision_ref) are in its logs.
@@ -45,6 +46,15 @@ def sig_ok(e):
     return e["pubkey"] == PUBLISHED_KEY and nip01(e) == e["id"] and bip340.verify(bytes.fromhex(e["pubkey"]), bytes.fromhex(e["id"]), bytes.fromhex(e["sig"]))
 
 
+MUST_COVER = {"verdict", "artifact_hash", "policy_version", "verified_at", "action_binding_args_hash"}
+
+
+def ref_ok(vc):
+    """decision_ref rebuilt from the signed content: absent fields count as null, and the fields that matter must be covered."""
+    f = vc["decision_ref_preimage_fields"]
+    return MUST_COVER <= set(f) and sha(canon({k: vc.get(k) for k in f})) == vc["decision_ref"]
+
+
 d = Path(sys.argv[1]).resolve()
 j = lambda f: json.loads((d / f).read_text())
 step = {x["step"]: x for x in j("trace.json")}
@@ -59,6 +69,7 @@ if "authorization_signed" not in step:
     check("1 terms_hash recomputes and the verdict bound it", sha(canon(acc)) == terms["terms_hash"] == args["terms_hash"])
     check("5 verdict event: NIP-01 id + BIP-340 signature under the published key", sig_ok(ve), ve["pubkey"][:16] + "..")
     check("5 signed action_binding_args_hash = sha256(canonical args)", vc["action_binding_args_hash"] == sha(canon(args)))
+    check("5 decision_ref recomputes from the signed content", ref_ok(vc), vc["decision_ref"])
     check("4 verdict is reject", review["verdict"] == "reject", review["verdict"])
     check("6 gate stopped: no authorization was signed, nothing delivered", "gate_blocked" in step and not ({"authorization_signed", "delivered"} & set(step)))
     print("ALL PASS" if ok else "SOME CHECKS FAILED"); sys.exit(0 if ok else 1)
@@ -84,6 +95,7 @@ ve = review["proof"]["event"]; vc = json.loads(ve["content"])
 dref = vc["decision_ref"].split(":", 1)[1]
 check("5 verdict event: NIP-01 id + BIP-340 signature under the published key", sig_ok(ve), ve["pubkey"][:16] + "..")
 check("5 signed action_binding_args_hash = sha256(canonical args)", vc["action_binding_args_hash"] == sha(canon(args)))
+check("5 decision_ref recomputes from the signed content", ref_ok(vc), vc["decision_ref"])
 check("5 every key the signed content names is the published key", all(k in (None, PUBLISHED_KEY) for k in (vc.get("key_id"), vc.get("verifier_pubkey"))))
 
 au = step["authorization_signed"]["authorization"]
