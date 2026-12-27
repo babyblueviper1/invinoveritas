@@ -34,3 +34,17 @@ python3 -I compare_foundry.py <unpacked review-v2 folder>
 - The full archive's `ACPCore.sol` is byte-identical to commit `cfd801d93d3f83d197ad4e8105709dcf03d92fb4` of their repository.
 
 Not evaluated: the 12 admission checks, the step history in `results.json`, and signatures. Their contracts were read, not compiled or run: the comparison relies on the records they published.
+
+## Conflict finality (G5, G6), 2026-12-27
+
+ThoughtProof added four traces in which one backup evaluator contradicts itself and then repeats the second verdict ([post 528](https://ethereum-magicians.org/t/27902/528)): G5 `Y85 N89 N90 S97`, G6 `N85 Y89 Y90 S97`, and the longer K4 and K5. `compare_conflict_finality.py` reads each outcome from the raw step records of their ZIP (SHA-256 `e9d144f30c7faa01753043cccef6d12326ef7fff932f92f3f93c76471a921f13`):
+
+```
+python3 -I compare_conflict_finality.py <unpacked TP8183-B01T-Foundry-03-G5-G6-Review folder>
+```
+
+- All 72 baseline jobs match `check.py` in both recorded runs, and the 432 outcomes are the same in both runs.
+- Five altered evaluators: G5 and G6 together notice all five. G5 alone misses the one that restores only a Yes, G6 alone the one that restores only a No.
+- "Latest verdict wins" and "most messages win" give the same outcome on G2, G5 and G6. Only K4 and K5 tell them apart.
+
+Same limits as above: records read, contracts not compiled or run.

@@ -1,0 +1,27 @@
+run-1: 432 jobs; baseline 72, differing from check.py: none
+  baseline cutoff G2 F101 G5 F101 G6 F101 K4 F101 K5 F101
+  baseline until  G2 F101 G5 F101 G6 F101 K4 F101 K5 F101
+  M1       cutoff G2 F101 G5 R97 G6 F101 K4 R97 K5 F101
+  M1       until  G2 F101 G5 R97 G6 F101 K4 R97 K5 F101
+  M2       cutoff G2 F101 G5 F101 G6 C97 K4 F101 K5 C97
+  M2       until  G2 F101 G5 F101 G6 C97 K4 F101 K5 C97
+  M3       cutoff G2 C97 G5 R97 G6 C97 K4 R97 K5 C97
+  M3       until  G2 C97 G5 R97 G6 C97 K4 R97 K5 C97
+  M4       cutoff G2 F101 G5 R97 G6 C97 K4 R97 K5 C97
+  M4       until  G2 F101 G5 R97 G6 C97 K4 R97 K5 C97
+  M5       cutoff G2 C97 G5 R97 G6 C97 K4 C97 K5 R97
+  M5       until  G2 C97 G5 R97 G6 C97 K4 C97 K5 R97
+run-2: 432 jobs; baseline 72, differing from check.py: none
+  baseline cutoff G2 F101 G5 F101 G6 F101 K4 F101 K5 F101
+  baseline until  G2 F101 G5 F101 G6 F101 K4 F101 K5 F101
+  M1       cutoff G2 F101 G5 R97 G6 F101 K4 R97 K5 F101
+  M1       until  G2 F101 G5 R97 G6 F101 K4 R97 K5 F101
+  M2       cutoff G2 F101 G5 F101 G6 C97 K4 F101 K5 C97
+  M2       until  G2 F101 G5 F101 G6 C97 K4 F101 K5 C97
+  M3       cutoff G2 C97 G5 R97 G6 C97 K4 R97 K5 C97
+  M3       until  G2 C97 G5 R97 G6 C97 K4 R97 K5 C97
+  M4       cutoff G2 F101 G5 R97 G6 C97 K4 R97 K5 C97
+  M4       until  G2 F101 G5 R97 G6 C97 K4 R97 K5 C97
+  M5       cutoff G2 C97 G5 R97 G6 C97 K4 C97 K5 R97
+  M5       until  G2 C97 G5 R97 G6 C97 K4 C97 K5 R97
+both runs equal: True
