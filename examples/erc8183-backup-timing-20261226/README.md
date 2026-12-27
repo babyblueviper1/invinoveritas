@@ -17,5 +17,20 @@ python3 -I check.py
 | G1 | Y91 → S97 | F101 | F101 | F101 |
 | G2 | Y90 → N94 → Y95 → S97 | C90 | F101 | F101 |
 | G3 | Y85 → N89 → Y90 → S97 | C85 | F101 | F101 |
+| G4 | N90 → S100 | R90 | F101 | F101 |
 
-Not evaluated: the 12 admission checks, the step history in `results.json`, signatures, and any contract.
+- G4 (added 2026-12-27): E4 is the only published trace that settles at the deadline, and its verdict is Yes. An implementation that checks the deadline only before `complete()` and not before `reject()` passes the 15 traces and G1 to G3. The client gets the units back either way; the job ends Rejected instead of Expired.
+
+## Foundry run, 2026-12-27
+
+ThoughtProof ran the 15 traces and G1 to G3 through contracts ([post 524](https://ethereum-magicians.org/t/27902/524)). `compare_foundry.py` reads each outcome from the raw step records of their review ZIP (SHA-256 `95f42bc2ad8a6316a0ecd5af61477b6eccb45f7249c2ccac114c24d66b233f3d`) and compares it with `check.py`:
+
+```
+python3 -I compare_foundry.py <unpacked review-v2 folder>
+```
+
+- 54 of 54 operations and ticks match, in both recorded runs. In all 111 jobs the 100 test units end with the party the job status names.
+- With the deadline check removed, only E4 under the two waiting policies changes: C100 instead of F101.
+- The full archive's `ACPCore.sol` is byte-identical to commit `cfd801d93d3f83d197ad4e8105709dcf03d92fb4` of their repository.
+
+Not evaluated: the 12 admission checks, the step history in `results.json`, and signatures. Their contracts were read, not compiled or run: the comparison relies on the records they published.
