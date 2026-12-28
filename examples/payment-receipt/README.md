@@ -51,6 +51,10 @@ signature offline against `response.receipt.verifier_pubkey`, and recompute the 
 amount, so comparing the two documents alone passes it. `python3 settlement-amount/check_vectors.py` runs offline; `--rpc <url>`
 re-reads the transaction from the chain. The mandate and receipt amounts are test inputs, and fee splits are not covered.
 
+holistis [reports](https://github.com/google-agentic-commerce/AP2/issues/424#issuecomment-8142324456) that the amount reader in
+[agent-receipt-verify](https://github.com/holistis/agent-receipt-verify) gives the expected receipt vs settlement result on all five, from the logs in the
+file and from a public Base RPC (2026-12-28; their run, not repeated by us).
+
 ## Delivered resource
 
 `delivered-resource/`: a real purchase from an outside x402 seller (OneSource, 0.001 USDC on Base). The verdict binds the seller's terms hash, the payment nonce is the verdict's `decision_ref`, and the receipt records `output_hash` over the delivered bytes (`job_state: paid_output_recorded`). `python3 check.py --rpc https://mainnet.base.org` recomputes it.
