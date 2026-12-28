@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Rebuilds vectors.json. Needs the `cryptography` package for signing. The addresses, sites and keys are made up;
+"""Rebuilds vectors.json and buyer_list.json. Needs the `cryptography` package for signing. The addresses, sites and keys are made up;
 the private keys are the sha256 of a public string, so never trust them. Nothing here was settled."""
 import base64, copy, hashlib, json
 from pathlib import Path
 
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
-from check import digest
+from check import digest, thumbprint
 
 test_key = lambda name: Ed25519PrivateKey.from_private_bytes(hashlib.sha256(f"receipt-first test key {name}".encode()).digest())
 jwk = lambda k, kid: {"kty": "OKP", "crv": "Ed25519", "kid": kid, "x": base64.urlsafe_b64encode(k.public_key().public_bytes_raw()).decode().rstrip("=")}
@@ -103,4 +103,29 @@ C = [
 doc = {"about": "Mode 1 (receipt-first) for exact/EIP-3009, following the text in x402 issue 4932 as of 2026-12-28 00:44Z. Draft, not adopted. Keys, sites and addresses are made up.",
        "receiptDigest": "0x + sha256(JCS(receipt without signature))", "cases": C}
 Path(__file__).with_name("vectors.json").write_text(json.dumps(doc, indent=1) + "\n")
-print(len(C), "cases")
+
+T = lambda *ks: [thumbprint(k.public_key().public_bytes_raw()) for k in ks]
+
+
+def buyer(name, expect, why, accepted, signer=K1, kid="key-1", publishes=((K1, "key-1"),), **f):
+    r = w(keyId=kid, **f); r["signature"] = sign(r, signer)
+    return {**case(name, expect, why, r, jwks={"keys": [jwk(*p) for p in publishes]}), "acceptedKeys": accepted}
+
+
+L = [
+    buyer("listed_key", "BOUND", "the key that signed is on the buyer's list", T(K1)),
+    buyer("no_list", "BOUND", "no list given: the receipt holds together, and the buyer still has to decide about the issuer", None),
+    buyer("empty_list", "ISSUER_NOT_ALLOWED", "the buyer accepts nobody; an empty list is not the same as no list", []),
+    buyer("handover_same_key_id", "ISSUER_NOT_ALLOWED", "same host, new owner, new key under the old id; a list of domains or of key ids accepts it", T(K1), K2, publishes=((K2, "key-1"),)),
+    buyer("handover_new_key_id", "ISSUER_NOT_ALLOWED", "same host, new owner, who keeps the old public key in the list next to the new one", T(K1), K2, "key-2", ((K2, "key-2"), (K1, "key-1"))),
+    buyer("rotation_not_accepted_yet", "ISSUER_NOT_ALLOWED", "the same owner changed keys; byte for byte the same input as handover_new_key_id, so the result has to be the same", T(K1), K2, "key-2", ((K2, "key-2"), (K1, "key-1"))),
+    buyer("rotation_accepted", "BOUND", "the buyer added the new key", T(K1, K2), K2, "key-2", ((K2, "key-2"), (K1, "key-1"))),
+    buyer("old_receipt_after_rotation", "BOUND", "signed with the old key, which is still published and still on the buyer's list", T(K1, K2), publishes=((K2, "key-2"), (K1, "key-1"))),
+    buyer("key_moved_to_another_host", "BOUND", "the list names keys, not hosts: whoever holds the accepted key is accepted, also after a sale that includes the private key", T(K1), issuer="https://new-name.example"),
+    buyer("lookalike_not_listed", "ISSUER_NOT_ALLOWED", "lookalike_of_seller from vectors.json, stopped by the buyer's list", T(K1), K2, publishes=((K2, "key-1"),), issuer="https://seller.example.other.example"),
+    buyer("seller_with_listed_key", "ISSUER_IS_SELLER", "being on the list does not let a seller approve itself", T(K1), issuer="https://seller.example"),
+    buyer("listed_key_published_by_a_stranger", "BAD_SIGNATURE", "another host publishes the accepted public key but cannot sign with it", T(K1), K2, issuer="https://stranger.example"),
+]
+doc = {"about": "The buyer's own list of issuer keys, as RFC 7638 thumbprints, applied after a Mode 1 receipt has passed every check in vectors.json. Proposed in x402 issue 4932 on 2026-12-28; not part of the frozen text. Keys, sites and addresses are made up.", "cases": L}
+Path(__file__).with_name("buyer_list.json").write_text(json.dumps(doc, indent=1) + "\n")
+print(len(C), "+", len(L), "cases")

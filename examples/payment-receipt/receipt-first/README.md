@@ -6,10 +6,10 @@ Does an EIP-3009 payment commit to a check that existed before it was signed? Th
 receiptDigest = 0x + sha256(JCS(every field of the receipt except "signature"))
 ```
 
-**Status:** follows the Mode 1 text in [x402 issue 4932](https://github.com/x402-foundation/x402/issues/4932) as of 2026-12-28 00:44Z. It is a draft, not adopted, and the cases will change with it.
+**Status:** follows the Mode 1 text in [x402 issue 4932](https://github.com/x402-foundation/x402/issues/4932) as of 2026-12-28 01:23Z, when its author froze the text and pinned the 57 cases in `vectors.json` at [f020dda](https://github.com/babyblueviper1/invinoveritas/tree/f020dda1516bda10c6a78fcf8a70fd4fadc52429/examples/payment-receipt/receipt-first). It is a draft, not adopted. `buyer_list.json` is newer and not part of the frozen text.
 
 ```
-python3 check.py                # all 57 cases, standard library only, no network
+python3 check.py                # the 57 frozen cases and the 12 buyer-list cases, standard library only, no network
 python3 check.py my_case.json   # your own case
 python3 settled_runs.py         # 16 real settled purchases against the same text
 ```
@@ -37,9 +37,23 @@ python3 settled_runs.py         # 16 real settled purchases against the same tex
 
 The second row is the one to watch. A checker that compares the nonce with a digest the receipt states about itself accepts it. Rebuild the digest from the fields.
 
-**Same owner.** The issuer and the paid site must have different registrable domains by the [Public Suffix List](https://publicsuffix.org). When no rule matches a name, `check.py` applies the list's own default rule, `*`, so the owner of `approve.seller.example` is `seller.example`. The issue text says to compare exact hosts in that situation. Read that way, `seller_subdomain` and `seller_parent_domain` pass, because `.example` is not on the list.
+**Same owner.** The issuer and the paid site must have different registrable domains by the [Public Suffix List](https://publicsuffix.org). When no rule matches a name, `check.py` applies the list's own default rule, `*`, so the owner of `approve.seller.example` is `seller.example`. The frozen text requires this. With exact host comparison instead, `seller_subdomain` and `seller_parent_domain` would pass, because `.example` is not on the list.
 
-**What the binding does not show.** A seller can register a second domain and run a checker there, and `lookalike_of_seller` passes for the same reason. The receipt shows who signed and that it came first. The buyer has to keep a list of issuers it accepts; `check.py my_case.json` prints the issuer for that.
+**What the binding does not show.** A seller can register a second domain and run a checker there, and `lookalike_of_seller` passes for the same reason. The receipt shows who signed and that it came first. The buyer has to keep a list of issuers it accepts; `check.py my_case.json` prints the issuer and its key thumbprint for that.
+
+**The buyer's list.** `buyer_list.json` adds `acceptedKeys`, the [RFC 7638](https://www.rfc-editor.org/rfc/rfc7638) thumbprints of the issuer keys a buyer accepts. It is applied last, to a receipt that is otherwise `BOUND`.
+
+| Case | Result |
+|---|---|
+| the domain has a new owner with a new key, under the old key id or a new one | `ISSUER_NOT_ALLOWED` |
+| the same owner changed keys and the buyer has not added the new one | `ISSUER_NOT_ALLOWED` |
+| the buyer added the new key; an older receipt under the old key | `BOUND` |
+| a lookalike that is not listed; an empty list | `ISSUER_NOT_ALLOWED` |
+| the seller's own key is on the list | `ISSUER_IS_SELLER` |
+| a stranger publishes the accepted public key and signs with another | `BAD_SIGNATURE` |
+| the accepted key signs from another host; no list given | `BOUND` |
+
+A key change and a change of owner can be the same input, byte for byte (`rotation_not_accepted_yet`, `handover_new_key_id`), so they get the same result and the buyer has to ask the issuer some other way. The list does not catch a sale that includes the private key.
 
 **Inputs, not fetched:** `jwks` is what the issuer serves at `/.well-known/jwks.json`, `policyObject` is what it serves for the digest in the receipt (`null` if it could not be fetched), `publicSuffixes` is the list's rules in ASCII form (a case carries only the ones it needs), `requestedUrl` is the URL from the payer's own request and not from the seller's 402, and `settledAt` is the settlement time. Sites, keys and addresses are made up. `ed25519.py` is a plain RFC 8032 check for these cases, not for production.
 
@@ -58,4 +72,4 @@ The second row is the one to watch. A checker that compares the nonce with a dig
 
 So none of them is a valid Mode 1 receipt.
 
-`make_vectors.py` rebuilds `vectors.json` and needs the `cryptography` package.
+`make_vectors.py` rebuilds both files and needs the `cryptography` package.

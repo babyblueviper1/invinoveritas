@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """check.py -- does an EIP-3009 payment commit to a check that was signed before it? Standard library only.
 
-  python3 check.py                 # runs every case in vectors.json
+  python3 check.py                 # runs every case in vectors.json and buyer_list.json
   python3 check.py my_case.json    # one case: {"receipt", "accepted", "requestedUrl", "authorization", "settledAt",
                                    #            "jwks", "policyObject", "publicSuffixes"}
 
@@ -12,6 +12,8 @@ The signature is Ed25519 over the 32 raw bytes of that digest. "jwks" is what th
 {issuer}/.well-known/jwks.json, "policyObject" is what it serves for the policy digest named in the receipt
 (null: could not be fetched). "publicSuffixes" is the rules of the Public Suffix List that the verifier loaded
 (publicsuffix.org); in ASCII form (xn--); a case carries only the ones it needs. Nothing is fetched here.
+"acceptedKeys" is the buyer's own list: RFC 7638 thumbprints of the issuer keys it accepts. Without one, the receipt is
+only checked against itself and the buyer still has to decide about the issuer.
 JCS here covers every JSON value with ASCII keys; integers beyond 2^53 are refused.
 """
 import base64, hashlib, ipaddress, json, math, re, sys
@@ -112,12 +114,25 @@ def check(c):
     return "BOUND"
 
 
+def thumbprint(pk):
+    """RFC 7638 thumbprint of an Ed25519 key (members per RFC 8037)."""
+    b64 = lambda b: base64.urlsafe_b64encode(b).decode().rstrip("=")
+    return b64(hashlib.sha256(jcs({"crv": "Ed25519", "kty": "OKP", "x": b64(pk)})).digest())
+
+
+def decide(c):
+    """check(), then the buyer's own list if there is one. An empty list accepts nobody."""
+    out, listed = check(c), c.get("acceptedKeys")
+    if out != "BOUND" or listed is None: return out
+    return "BOUND" if thumbprint(key(c["jwks"], c["receipt"]["keyId"])) in listed else "ISSUER_NOT_ALLOWED"
+
+
 if __name__ == "__main__":
     if len(sys.argv) > 1:
-        c = json.loads(Path(sys.argv[1]).read_text()); out = check(c)
-        print(out, *(["-- issuer:", c["receipt"]["issuer"], "(accept it only if it is on the buyer's own list)"] if out == "BOUND" else [])); sys.exit(out != "BOUND")
+        c = json.loads(Path(sys.argv[1]).read_text()); out = decide(c)
+        print(out, *(["-- issuer:", c["receipt"]["issuer"], "key:", thumbprint(key(c["jwks"], c["receipt"]["keyId"])), "(no buyer list given: accept it only if you know this key)"] if out == "BOUND" and c.get("acceptedKeys") is None else [])); sys.exit(out != "BOUND")
     bad = 0
-    for c in json.loads((Path(__file__).parent / "vectors.json").read_text())["cases"]:
-        got = check(c); bad += got != c["expect"]
+    for c in [c for f in ("vectors.json", "buyer_list.json") for c in json.loads((Path(__file__).parent / f).read_text())["cases"]]:
+        got = decide(c); bad += got != c["expect"]
         print("PASS" if got == c["expect"] else "FAIL", c["name"], got)
     print("ALL PASS" if not bad else f"{bad} FAILED"); sys.exit(bool(bad))
