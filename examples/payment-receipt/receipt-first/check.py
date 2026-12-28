@@ -3,19 +3,21 @@
 
   python3 check.py                 # runs every case in vectors.json
   python3 check.py my_case.json    # one case: {"receipt", "accepted", "requestedUrl", "authorization", "settledAt",
-                                   #            "jwks", "policyObject"}
+                                   #            "jwks", "policyObject", "publicSuffixes"}
 
 Receipt-first: the verifier signs the receipt, and the payer uses the receipt's digest as the authorization nonce.
   receiptDigest = sha256(JCS(receipt without "signature")), as 0x-prefixed bytes32
 The digest is always rebuilt from the receipt's own fields. A digest the receipt states about itself is never used.
 The signature is Ed25519 over the 32 raw bytes of that digest. "jwks" is what the issuer serves at
 {issuer}/.well-known/jwks.json, "policyObject" is what it serves for the policy digest named in the receipt
-(null: could not be fetched). Nothing is fetched here.
+(null: could not be fetched). "publicSuffixes" is the rules of the Public Suffix List that the verifier loaded
+(publicsuffix.org); in ASCII form (xn--); a case carries only the ones it needs. Nothing is fetched here.
 JCS here covers every JSON value with ASCII keys; integers beyond 2^53 are refused.
 """
-import base64, hashlib, json, math, re, sys
+import base64, hashlib, ipaddress, json, math, re, sys
 from decimal import Decimal
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from ed25519 import verify
 
@@ -63,6 +65,22 @@ def key(jwks, kid):
     return base64.urlsafe_b64decode(k[0]["x"] + "=" * (-len(k[0]["x"]) % 4))
 
 
+def owner(host, rules):
+    """The registrable domain by the list's own algorithm (longest rule, "*." wildcards, "!" exceptions, and "*" when no
+    rule matches). An IP address, or a name that is itself a public suffix, stands for itself."""
+    try: return str(ipaddress.ip_address(host))
+    except ValueError: pass
+    p = host.split("."); tail = lambda n: ".".join(p[len(p) - n:])
+    n = 1
+    for i in range(1, len(p) + 1):
+        if "!" + tail(i) in rules: n = i - 1; break
+        if tail(i) in rules or (i > 1 and "*." + tail(i - 1) in rules): n = i
+    return tail(n + 1) if len(p) > n else host
+
+
+host = lambda url: (urlsplit(url).hostname or "").rstrip(".")
+
+
 def check(c):
     r, acc, au = c["receipt"], c["accepted"], c["authorization"]
     if "nonce" in r or "authorizationHash" in r: return "NONCE_IN_RECEIPT"
@@ -71,13 +89,15 @@ def check(c):
     try: rd, th = digest({k: v for k, v in r.items() if k != "signature"}), digest(acc)
     except ValueError: return "NOT_CANONICAL"
     if low(au["nonce"]) != rd: return "NONCE_NOT_RECEIPT_DIGEST"
-    if not re.fullmatch(r"https://[a-z0-9.-]+(:[0-9]+)?", r["issuer"]): return "ISSUER_NOT_ORIGIN"
-    if r.get("alg", "Ed25519") != "Ed25519": return "WRONG_ALGORITHM"
+    if not re.fullmatch(r"https://([a-z0-9.-]+|\[[0-9a-f:]+\])(:[0-9]+)?", r["issuer"]): return "ISSUER_NOT_ORIGIN"
+    if r.get("alg") in (None, ""): return "MISSING_ALGORITHM"
+    if r["alg"] != "Ed25519": return "WRONG_ALGORITHM"
     pk = key(c["jwks"], r["keyId"])
-    if pk is None: return "KEY_NOT_FOUND"
+    if pk is None: return "KEY_NOT_PUBLISHED"
     if not re.fullmatch(r"0x[0-9a-f]{128}", r["signature"]) or not verify(pk, bytes.fromhex(rd[2:]), bytes.fromhex(r["signature"][2:])): return "BAD_SIGNATURE"
     if low(r["termsHash"]) != th: return "TERMS_MISMATCH"
     if r["resource"] != c["requestedUrl"]: return "RESOURCE_MISMATCH"
+    if owner(host(r["issuer"]), c["publicSuffixes"]) == owner(host(r["resource"]), c["publicSuffixes"]): return "ISSUER_IS_SELLER"
     if low(r["payer"]) != low(au["from"]): return "PAYER_MISMATCH"
     if low(au["to"]) != low(acc["payTo"]) or str(au["value"]) != str(acc["amount"]): return "PAYMENT_NOT_TERMS"
     if r["verdict"] != "approve": return "NOT_APPROVED"
@@ -94,7 +114,8 @@ def check(c):
 
 if __name__ == "__main__":
     if len(sys.argv) > 1:
-        out = check(json.loads(Path(sys.argv[1]).read_text())); print(out); sys.exit(out != "BOUND")
+        c = json.loads(Path(sys.argv[1]).read_text()); out = check(c)
+        print(out, *(["-- issuer:", c["receipt"]["issuer"], "(accept it only if it is on the buyer's own list)"] if out == "BOUND" else [])); sys.exit(out != "BOUND")
     bad = 0
     for c in json.loads((Path(__file__).parent / "vectors.json").read_text())["cases"]:
         got = check(c); bad += got != c["expect"]

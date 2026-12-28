@@ -6,10 +6,10 @@ Does an EIP-3009 payment commit to a check that existed before it was signed? Th
 receiptDigest = 0x + sha256(JCS(every field of the receipt except "signature"))
 ```
 
-**Status:** follows the Mode 1 text in [x402 issue 4932](https://github.com/x402-foundation/x402/issues/4932) as of 2026-12-27 23:53Z. It is a draft, not adopted, and the cases will change with it.
+**Status:** follows the Mode 1 text in [x402 issue 4932](https://github.com/x402-foundation/x402/issues/4932) as of 2026-12-28 00:44Z. It is a draft, not adopted, and the cases will change with it.
 
 ```
-python3 check.py                # all 44 cases, standard library only, no network
+python3 check.py                # all 57 cases, standard library only, no network
 python3 check.py my_case.json   # your own case
 python3 settled_runs.py         # 16 real settled purchases against the same text
 ```
@@ -25,22 +25,23 @@ python3 settled_runs.py         # 16 real settled purchases against the same tex
 | failed `standing` or `intentBinding`; `payToProof` of `mismatch` or an unknown value | `EVIDENCE_FAILED`, `PAYTO_FAILED` |
 | authorization still valid after the receipt expires; settled after expiry | `AUTHORIZATION_OUTLIVES_RECEIPT`, `OUTSIDE_RECEIPT_WINDOW` |
 | signed by an unpublished key, over the hex text, or in uppercase hex | `BAD_SIGNATURE` |
-| key retired or of another type; another algorithm named | `KEY_NOT_FOUND`, `WRONG_ALGORITHM` |
+| key retired and still published | `BOUND` |
+| key gone from the list or of another type; key id given to another key | `KEY_NOT_PUBLISHED`, `BAD_SIGNATURE` |
+| no `alg`; another algorithm named | `MISSING_ALGORITHM`, `WRONG_ALGORITHM` |
 | issuer is an address, plain http, or has a path | `ISSUER_NOT_ORIGIN` |
 | `intentBinding` names no policy digest, or only a version label | `POLICY_NOT_PINNED` |
 | policy replaced; policy no longer served | `POLICY_MISMATCH`, `POLICY_UNAVAILABLE` |
-| the seller is its own issuer | `BOUND`, see below |
+| the seller is its own issuer: same host, other port, subdomain, parent domain, same IP address | `ISSUER_IS_SELLER` |
+| two owners on one shared suffix (`co.uk`, `github.io`); a lookalike of the seller's name | `BOUND`, see below |
 | missing field; other terms; other payer; other payee | one code each |
 
 The second row is the one to watch. A checker that compares the nonce with a digest the receipt states about itself accepts it. Rebuild the digest from the fields.
 
-**What the binding does not show.** `seller_is_the_issuer` passes every rule. The seller hosts the key list, signs its own `approve`, and the payment commits to it. The digest and the signature show who signed and that it came first. Whether the issuer is independent of the payee is for the buyer to decide, from a list of issuers it trusts.
+**Same owner.** The issuer and the paid site must have different registrable domains by the [Public Suffix List](https://publicsuffix.org). When no rule matches a name, `check.py` applies the list's own default rule, `*`, so the owner of `approve.seller.example` is `seller.example`. The issue text says to compare exact hosts in that situation. Read that way, `seller_subdomain` and `seller_parent_domain` pass, because `.example` is not on the list.
 
-**Two readings of the text**
-- `alg` may be left out, which means `Ed25519`. If present it must say `Ed25519`.
-- A receipt is checked against the keys the issuer serves now. Policies must stay available for the retention window; the text does not say the same for keys, so `key_not_published` fails even though the receipt was valid when signed.
+**What the binding does not show.** A seller can register a second domain and run a checker there, and `lookalike_of_seller` passes for the same reason. The receipt shows who signed and that it came first. The buyer has to keep a list of issuers it accepts; `check.py my_case.json` prints the issuer for that.
 
-**Inputs, not fetched:** `jwks` is what the issuer serves at `/.well-known/jwks.json`, `policyObject` is what it serves for the digest in the receipt (`null` if it could not be fetched), `requestedUrl` is the URL from the payer's own request and not from the seller's 402, and `settledAt` is the settlement time. Sites, keys and addresses are made up. `ed25519.py` is a plain RFC 8032 check for these cases, not for production.
+**Inputs, not fetched:** `jwks` is what the issuer serves at `/.well-known/jwks.json`, `policyObject` is what it serves for the digest in the receipt (`null` if it could not be fetched), `publicSuffixes` is the list's rules in ASCII form (a case carries only the ones it needs), `requestedUrl` is the URL from the payer's own request and not from the seller's 402, and `settledAt` is the settlement time. Sites, keys and addresses are made up. `ed25519.py` is a plain RFC 8032 check for these cases, not for production.
 
 ## The settled purchases
 

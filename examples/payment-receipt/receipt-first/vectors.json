@@ -1,5 +1,5 @@
 {
- "about": "Mode 1 (receipt-first) for exact/EIP-3009, following the text in x402 issue 4932 as of 2026-12-27 23:53Z. Draft, not adopted. Keys, sites and addresses are made up.",
+ "about": "Mode 1 (receipt-first) for exact/EIP-3009, following the text in x402 issue 4932 as of 2026-12-28 00:44Z. Draft, not adopted. Keys, sites and addresses are made up.",
  "receiptDigest": "0x + sha256(JCS(receipt without signature))",
  "cases": [
   {
@@ -26,8 +26,9 @@
     },
     "checkedAt": 1798300000,
     "expiry": 1798300300,
+    "alg": "Ed25519",
     "keyId": "key-1",
-    "signature": "0x8dd17800e788b390a71db7184acce1c2a1a2bc4964d7339b27a731a408adc659ccbda1ed22fd196687882f1a2ab99ddcd349232bea3eb02536533eae0a102500"
+    "signature": "0x6b0df219ed3e4c34654f8af2082dc14a08440bc9681e9720dac5b9a34af39baeb3e5656a017a1cacbc6cff3c492f5feea40b50484b1ea4712ffb1f9da4b98f00"
    },
    "accepted": {
     "scheme": "exact",
@@ -84,13 +85,20 @@
      ]
     }
    },
+   "publicSuffixes": [
+    "com",
+    "io",
+    "uk",
+    "co.uk",
+    "github.io"
+   ],
    "authorization": {
     "from": "0xc3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
     "to": "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
     "value": "10000",
     "validAfter": "0",
     "validBefore": "1798300300",
-    "nonce": "0x2ca05b2fc7be84510c7c3fae483d9d3b7d02ebe50d81a250a834df7f11469afb"
+    "nonce": "0x77e1f97d8b45eda22d419f6f3906eedd6eb0463e4aae843c4fefd4cb490ca9c3"
    }
   },
   {
@@ -117,12 +125,13 @@
     },
     "checkedAt": 1798300000,
     "expiry": 1798300300,
+    "alg": "Ed25519",
     "keyId": "key-1",
     "note": "example.v1",
     "evidenceHashes": [
      "0x1111111111111111111111111111111111111111111111111111111111111111"
     ],
-    "signature": "0x11d9c1cb201c25a334f5911da10c609a0a67e06b3bcf82e973d37ff1c4f41d59ba95fc8582a38fabda6ed5db15f94be977200749718b42034b837719fdbd8404"
+    "signature": "0x4b148bf30e5c5800b1e0ece353c203f7d02d34b09341cf9433ee43e65036cdd413ad189d22a939c4f57c5523b6c2dd823e88307137786c6d640ccd96e987cf0f"
    },
    "accepted": {
     "scheme": "exact",
@@ -179,13 +188,20 @@
      ]
     }
    },
+   "publicSuffixes": [
+    "com",
+    "io",
+    "uk",
+    "co.uk",
+    "github.io"
+   ],
    "authorization": {
     "from": "0xc3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
     "to": "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
     "value": "10000",
     "validAfter": "0",
     "validBefore": "1798300300",
-    "nonce": "0xe0d678ccae64bf2e62e0b10426e66aad036c494025998ea06680c17c49ea2665"
+    "nonce": "0x7af5bdc3ea58da66c230f89a7150423020f3b6e70f9a65664ae514049c7c6293"
    }
   },
   {
@@ -198,6 +214,7 @@
     ],
     "note": "example.v1",
     "keyId": "key-1",
+    "alg": "Ed25519",
     "expiry": 1798300300,
     "checkedAt": 1798300000,
     "payToProof": {
@@ -217,7 +234,7 @@
     "issuer": "https://checker.example",
     "mode": "receipt_first_eip3009_nonce",
     "version": "1",
-    "signature": "0x11d9c1cb201c25a334f5911da10c609a0a67e06b3bcf82e973d37ff1c4f41d59ba95fc8582a38fabda6ed5db15f94be977200749718b42034b837719fdbd8404"
+    "signature": "0x4b148bf30e5c5800b1e0ece353c203f7d02d34b09341cf9433ee43e65036cdd413ad189d22a939c4f57c5523b6c2dd823e88307137786c6d640ccd96e987cf0f"
    },
    "accepted": {
     "scheme": "exact",
@@ -274,13 +291,20 @@
      ]
     }
    },
+   "publicSuffixes": [
+    "com",
+    "io",
+    "uk",
+    "co.uk",
+    "github.io"
+   ],
    "authorization": {
     "from": "0xc3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
     "to": "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
     "value": "10000",
     "validAfter": "0",
     "validBefore": "1798300300",
-    "nonce": "0xe0d678ccae64bf2e62e0b10426e66aad036c494025998ea06680c17c49ea2665"
+    "nonce": "0x7af5bdc3ea58da66c230f89a7150423020f3b6e70f9a65664ae514049c7c6293"
    }
   },
   {
@@ -307,8 +331,9 @@
     },
     "checkedAt": 1798300000,
     "expiry": 1798300300,
+    "alg": "Ed25519",
     "keyId": "key-1",
-    "signature": "0x44fbd8b618c5d7d992d2cca564fa9fdb6bd268e15308994dd3d2ff9e16e8495c598e9f103306e16c8ee24ea772a647026121b41011470e36aabb0e29c5f4860e"
+    "signature": "0xecf3bb2cb5015a1ab11a3eb5fa01a4fb7959c967989644b2da5939bb4de0a9339ed7d1932a52f7a4502b6b584f4483d0547bba374da0569af27e25bf3597b60a"
    },
    "accepted": {
     "scheme": "exact",
@@ -367,13 +392,20 @@
      ]
     }
    },
+   "publicSuffixes": [
+    "com",
+    "io",
+    "uk",
+    "co.uk",
+    "github.io"
+   ],
    "authorization": {
     "from": "0xc3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
     "to": "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
     "value": "10000",
     "validAfter": "0",
     "validBefore": "1798300300",
-    "nonce": "0xa8b578c7d0936fcdf603b7139d880482d902630147cdc7821c4169dfb84c9834"
+    "nonce": "0xac7f52c77e1a2ac33653f42bbcf5e81a8193106cfba54ebf3bfba1022bf868b6"
    }
   },
   {
@@ -400,9 +432,10 @@
     },
     "checkedAt": 1798300000,
     "expiry": 1798300300,
+    "alg": "Ed25519",
     "keyId": "key-1",
     "receiptDigest": "0x5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e",
-    "signature": "0x2fd64c6e47a0ba48649300eb24f7b2379eb07b78e95ac28829cf21fb58a1792fd15ecf4ad21067fa18eb7c0e4fdcd138c90d01e6018fdabdbfa2383d01aa710b"
+    "signature": "0x5ed7f6ab7fe5bd59d6ed9b0db1a205a420218262210923c287860268874fa0dd419de6d2f1b7e834f552aa1371fd42e360b3da86c0acac69055a596cd9b1120d"
    },
    "accepted": {
     "scheme": "exact",
@@ -459,6 +492,13 @@
      ]
     }
    },
+   "publicSuffixes": [
+    "com",
+    "io",
+    "uk",
+    "co.uk",
+    "github.io"
+   ],
    "authorization": {
     "from": "0xc3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
     "to": "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
@@ -492,9 +532,10 @@
     },
     "checkedAt": 1798300000,
     "expiry": 1798300300,
+    "alg": "Ed25519",
     "keyId": "key-1",
     "nonce": "0x5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e",
-    "signature": "0x1f6f1cfca53e79cd258951492dda59d2d31d9a04d069dbd958d51b1d4956be3e3ab67847039279913a0df349994b7c21fa57b72e2a8a6190d55e706721963a01"
+    "signature": "0x63ad47ab91916f2339b4cc67e5204d9f19df41bcb8601ecd26dd9d224cbe98700429db33bb8d229ab50b06f7ec0217a57d8fe97f44e34dd85eda8b00572ec500"
    },
    "accepted": {
     "scheme": "exact",
@@ -551,6 +592,13 @@
      ]
     }
    },
+   "publicSuffixes": [
+    "com",
+    "io",
+    "uk",
+    "co.uk",
+    "github.io"
+   ],
    "authorization": {
     "from": "0xc3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
     "to": "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
@@ -584,8 +632,9 @@
     },
     "checkedAt": 1798300000,
     "expiry": 1798300300,
+    "alg": "Ed25519",
     "keyId": "key-1",
-    "signature": "0xc5df432bef3f348b3fd1740c13620c989f4d7d0d50e53db09cd1da2810f1837537df550cb5b13e14fa689f297ff5078fd23db43499fa7d9d5fd79b3cb129bb0c"
+    "signature": "0xd61cf08ce644a02e793a220ca5272a92e0ba87926e40c00c93c3c76ab6b3c62739c62641c6dd986a75e019a38ed220ce9ae559aaf83265c3507f127e40be0a05"
    },
    "accepted": {
     "scheme": "exact",
@@ -642,13 +691,20 @@
      ]
     }
    },
+   "publicSuffixes": [
+    "com",
+    "io",
+    "uk",
+    "co.uk",
+    "github.io"
+   ],
    "authorization": {
     "from": "0xc3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
     "to": "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
     "value": "10000",
     "validAfter": "0",
     "validBefore": "1798300300",
-    "nonce": "0x1775ba3aa99a0ab695fe6cd509681e9a1ae34fdfcd285d7c7b6c61692aaf9b81"
+    "nonce": "0x36d727fcb7f0eb3fc6c228a215e038a98b2e5b6947288da003749c31ec07f36b"
    }
   },
   {
@@ -675,8 +731,9 @@
     },
     "checkedAt": 1798300000,
     "expiry": 1798300300,
+    "alg": "Ed25519",
     "keyId": "key-1",
-    "signature": "0x8dd17800e788b390a71db7184acce1c2a1a2bc4964d7339b27a731a408adc659ccbda1ed22fd196687882f1a2ab99ddcd349232bea3eb02536533eae0a102500"
+    "signature": "0x6b0df219ed3e4c34654f8af2082dc14a08440bc9681e9720dac5b9a34af39baeb3e5656a017a1cacbc6cff3c492f5feea40b50484b1ea4712ffb1f9da4b98f00"
    },
    "accepted": {
     "scheme": "exact",
@@ -733,13 +790,20 @@
      ]
     }
    },
+   "publicSuffixes": [
+    "com",
+    "io",
+    "uk",
+    "co.uk",
+    "github.io"
+   ],
    "authorization": {
     "from": "0xc3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
     "to": "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
     "value": "10000",
     "validAfter": "0",
     "validBefore": "1798300300",
-    "nonce": "0x48b95c6cb86a0d72bf289be43ad59371d695127738ad59f752b30eb6b95feffb"
+    "nonce": "0xf295cde96bd5683e82ab69459e28eaf3395900a516be099602f2e889bb76e2df"
    }
   },
   {
@@ -766,9 +830,10 @@
     },
     "checkedAt": 1798300000,
     "expiry": 1798300300,
+    "alg": "Ed25519",
     "keyId": "key-1",
     "note": "example.v2",
-    "signature": "0x2445749ccd5ad6a5c7921d11242051a5e2a77fba87eeeb472ed7334eac29bf378eb623686c1ce43a4566cc4bf49e4809dae429748ae309a389e58eb3f01f5904"
+    "signature": "0x6b488ce51344b6980ac9b036951ad461df8faedd04bd5b1a3b630cb4f184625e4d187576568ea761ac05f99fdbd7d2e05dd8bc1d53e8d1bb229155e33b31b506"
    },
    "accepted": {
     "scheme": "exact",
@@ -825,13 +890,20 @@
      ]
     }
    },
+   "publicSuffixes": [
+    "com",
+    "io",
+    "uk",
+    "co.uk",
+    "github.io"
+   ],
    "authorization": {
     "from": "0xc3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
     "to": "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
     "value": "10000",
     "validAfter": "0",
     "validBefore": "1798300300",
-    "nonce": "0x397407c1d650ef4cdf15ee114176f68661ce90257fc02e6edfc67c84d7d5da77"
+    "nonce": "0xee31ed23f4969a0a89e50263865418abcd3a2a234e8aa3c50cc0533da2d0b974"
    }
   },
   {
@@ -858,8 +930,9 @@
     },
     "checkedAt": 1798300000,
     "expiry": 1798300300,
+    "alg": "Ed25519",
     "keyId": "key-1",
-    "signature": "0xe77d6f576b042d7ba419cade4a5bc26cc740dd36645cb5091e03b8b3456ccecca9e0f504783f354f15e8525cdb2a45e86e05d6592457474f0054f53289317805"
+    "signature": "0x62a41c2d7fe46fd540763d9184b85cb4d05ef4b4ab1a4ee3aefc8fa97e22c1122646ec590b20061705b66bedef63a6924d011109d77a34bff4ddd81404f12c0b"
    },
    "accepted": {
     "scheme": "exact",
@@ -916,13 +989,20 @@
      ]
     }
    },
+   "publicSuffixes": [
+    "com",
+    "io",
+    "uk",
+    "co.uk",
+    "github.io"
+   ],
    "authorization": {
     "from": "0xc3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
     "to": "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
     "value": "10000",
     "validAfter": "0",
     "validBefore": "1798300300",
-    "nonce": "0x2ca05b2fc7be84510c7c3fae483d9d3b7d02ebe50d81a250a834df7f11469afb"
+    "nonce": "0x77e1f97d8b45eda22d419f6f3906eedd6eb0463e4aae843c4fefd4cb490ca9c3"
    }
   },
   {
@@ -949,8 +1029,9 @@
     },
     "checkedAt": 1798299000,
     "expiry": 1798300300,
+    "alg": "Ed25519",
     "keyId": "key-1",
-    "signature": "0x65b5c4d4cb270e46939d697ccf56cedf8fc8e5d1226cdba04cb0ccc37147438bc321fa3a9ad85185d2849d27c1d9b8b3df8aa770921293085abd19d6fed2e508"
+    "signature": "0x8d4f6be22e739e0fc5c76d299dd2259a6789c48d5c877099e157fae6bd5522b7522ccab3672f0197c1202b282a6f8aa8e4c2a60156e7627b0e89572b05949f0e"
    },
    "accepted": {
     "scheme": "exact",
@@ -1007,13 +1088,20 @@
      ]
     }
    },
+   "publicSuffixes": [
+    "com",
+    "io",
+    "uk",
+    "co.uk",
+    "github.io"
+   ],
    "authorization": {
     "from": "0xc3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
     "to": "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
     "value": "10000",
     "validAfter": "0",
     "validBefore": "1798300300",
-    "nonce": "0x2ca05b2fc7be84510c7c3fae483d9d3b7d02ebe50d81a250a834df7f11469afb"
+    "nonce": "0x77e1f97d8b45eda22d419f6f3906eedd6eb0463e4aae843c4fefd4cb490ca9c3"
    }
   },
   {
@@ -1039,8 +1127,9 @@
      "outcome": "absent"
     },
     "checkedAt": 1798300000,
+    "alg": "Ed25519",
     "keyId": "key-1",
-    "signature": "0x0a48e4a2733fcbc876bbb3e959f5e9f6e40bb2bc57569c694cc910db66d01ae3a887c80ac713c876ba3062e0c71932914ff9af5c571426a5aedd977b7af0c70c"
+    "signature": "0xc3960b47ad074a8d09c52d5cd8ba2bb510402ce6b1e2d75e80e6fc61709ec74ef7be4c84a21be9245bf620e00f3f4959196a7f8f07d1ec6e86140c6db74b4707"
    },
    "accepted": {
     "scheme": "exact",
@@ -1097,13 +1186,20 @@
      ]
     }
    },
+   "publicSuffixes": [
+    "com",
+    "io",
+    "uk",
+    "co.uk",
+    "github.io"
+   ],
    "authorization": {
     "from": "0xc3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
     "to": "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
     "value": "10000",
     "validAfter": "0",
     "validBefore": "1798300300",
-    "nonce": "0x47eb8b70860f4f6abc4b46fb0b004df8714666f7906e1047feb0feb0c1194c2c"
+    "nonce": "0x0e12992f4b5abe2311f05c22a4e026a141c7a388c2cfc5f2b2135a3190bfcb6b"
    }
   },
   {
@@ -1129,8 +1225,9 @@
     },
     "checkedAt": 1798300000,
     "expiry": 1798300300,
+    "alg": "Ed25519",
     "keyId": "key-1",
-    "signature": "0x63d3222fe2540eff942e68e4db4037f273c2eff219e7a6ab018a1755edc3f8f5928017d504d8352dadec2d3e03a48f789a2944f02555a04e1d061e7636a7c30d"
+    "signature": "0xfe57384ec1f00aa241b600e8b889e823953613f78e901c9aa38af8b6978edf48d7c12b92616a5f4f946fed4452d0114cab9368bd0e1713e8d79635c347293605"
    },
    "accepted": {
     "scheme": "exact",
@@ -1187,13 +1284,20 @@
      ]
     }
    },
+   "publicSuffixes": [
+    "com",
+    "io",
+    "uk",
+    "co.uk",
+    "github.io"
+   ],
    "authorization": {
     "from": "0xc3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
     "to": "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
     "value": "10000",
     "validAfter": "0",
     "validBefore": "1798300300",
-    "nonce": "0x8e3931929d80e488c427eeeb102b157c2cd3fafd680188cf4f7e797a521ab7f1"
+    "nonce": "0xf83c4d7b528eb30887d6d51cef65f96dcf761b4da8082f609cf7e5f681d85882"
    }
   },
   {
@@ -1216,8 +1320,9 @@
     },
     "checkedAt": 1798300000,
     "expiry": 1798300300,
+    "alg": "Ed25519",
     "keyId": "key-1",
-    "signature": "0x5f7677c6b4cb924aebe0605f16b890b889b3bfb21d26fd5c6a0c28ddee211b61f334b1094a47874cf259d72e7551f94a084c692725cd98cc8db256ce07813e0d"
+    "signature": "0x91756815fde58c1ab4a504b60711fef368e3eadeabc5b02f06902478eb9ff090bb51e7bd4e6f2851b2327a782c8f5e32702cdac12840ce6985feb651883bb801"
    },
    "accepted": {
     "scheme": "exact",
@@ -1274,13 +1379,20 @@
      ]
     }
    },
+   "publicSuffixes": [
+    "com",
+    "io",
+    "uk",
+    "co.uk",
+    "github.io"
+   ],
    "authorization": {
     "from": "0xc3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
     "to": "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
     "value": "10000",
     "validAfter": "0",
     "validBefore": "1798300300",
-    "nonce": "0xbdbc8dc0b94a3e60f2c4764f36cbcf438a4596759b1093458b60b04963943992"
+    "nonce": "0x9578f5a36b36e4fdb5ce96bd848821f40e3860e5e01b4b1113517dacde9c8c4d"
    }
   },
   {
@@ -1304,8 +1416,9 @@
     },
     "checkedAt": 1798300000,
     "expiry": 1798300300,
+    "alg": "Ed25519",
     "keyId": "key-1",
-    "signature": "0xdb9880f038cc0fe86d906b65b61996ec0c3192bad07376e109b4f4dbb509933f9daa6bf16f839d99b0e4661c7e5f6369c8dbda857abcb09451d3b8eeadf7d309"
+    "signature": "0x4453e61926d34742dc70257fb4bef489a0d304e7569234d5f70756e1db6f2b72d24304f328287073d56f8adf0275fcf51fb40a533ce26fa9c482a8964d7f1408"
    },
    "accepted": {
     "scheme": "exact",
@@ -1362,13 +1475,20 @@
      ]
     }
    },
+   "publicSuffixes": [
+    "com",
+    "io",
+    "uk",
+    "co.uk",
+    "github.io"
+   ],
    "authorization": {
     "from": "0xc3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
     "to": "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
     "value": "10000",
     "validAfter": "0",
     "validBefore": "1798300300",
-    "nonce": "0x4315c255ef0a998d253c1ebc61e4920126749e60192e34244906597f4a671207"
+    "nonce": "0xd7d761abde85b8fd04db39a22ec9175f41026945892d258e7b231664d9cf562b"
    }
   },
   {
@@ -1395,8 +1515,9 @@
     },
     "checkedAt": 1798300000,
     "expiry": 1798300300,
+    "alg": "Ed25519",
     "keyId": "key-1",
-    "signature": "0x8dd17800e788b390a71db7184acce1c2a1a2bc4964d7339b27a731a408adc659ccbda1ed22fd196687882f1a2ab99ddcd349232bea3eb02536533eae0a102500"
+    "signature": "0x6b0df219ed3e4c34654f8af2082dc14a08440bc9681e9720dac5b9a34af39baeb3e5656a017a1cacbc6cff3c492f5feea40b50484b1ea4712ffb1f9da4b98f00"
    },
    "accepted": {
     "scheme": "exact",
@@ -1453,13 +1574,20 @@
      ]
     }
    },
+   "publicSuffixes": [
+    "com",
+    "io",
+    "uk",
+    "co.uk",
+    "github.io"
+   ],
    "authorization": {
     "from": "0xc3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
     "to": "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
     "value": "10000",
     "validAfter": "0",
     "validBefore": "1798300300",
-    "nonce": "0x2ca05b2fc7be84510c7c3fae483d9d3b7d02ebe50d81a250a834df7f11469afb"
+    "nonce": "0x77e1f97d8b45eda22d419f6f3906eedd6eb0463e4aae843c4fefd4cb490ca9c3"
    }
   },
   {
@@ -1486,8 +1614,9 @@
     },
     "checkedAt": 1798300000,
     "expiry": 1798300300,
+    "alg": "Ed25519",
     "keyId": "key-1",
-    "signature": "0x8dd17800e788b390a71db7184acce1c2a1a2bc4964d7339b27a731a408adc659ccbda1ed22fd196687882f1a2ab99ddcd349232bea3eb02536533eae0a102500"
+    "signature": "0x6b0df219ed3e4c34654f8af2082dc14a08440bc9681e9720dac5b9a34af39baeb3e5656a017a1cacbc6cff3c492f5feea40b50484b1ea4712ffb1f9da4b98f00"
    },
    "accepted": {
     "scheme": "exact",
@@ -1544,13 +1673,20 @@
      ]
     }
    },
+   "publicSuffixes": [
+    "com",
+    "io",
+    "uk",
+    "co.uk",
+    "github.io"
+   ],
    "authorization": {
     "from": "0xc3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
     "to": "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
     "value": "20000",
     "validAfter": "0",
     "validBefore": "1798300300",
-    "nonce": "0x2ca05b2fc7be84510c7c3fae483d9d3b7d02ebe50d81a250a834df7f11469afb"
+    "nonce": "0x77e1f97d8b45eda22d419f6f3906eedd6eb0463e4aae843c4fefd4cb490ca9c3"
    }
   },
   {
@@ -1577,8 +1713,9 @@
     },
     "checkedAt": 1798300000,
     "expiry": 1798300300,
+    "alg": "Ed25519",
     "keyId": "key-1",
-    "signature": "0x8dd17800e788b390a71db7184acce1c2a1a2bc4964d7339b27a731a408adc659ccbda1ed22fd196687882f1a2ab99ddcd349232bea3eb02536533eae0a102500"
+    "signature": "0x6b0df219ed3e4c34654f8af2082dc14a08440bc9681e9720dac5b9a34af39baeb3e5656a017a1cacbc6cff3c492f5feea40b50484b1ea4712ffb1f9da4b98f00"
    },
    "accepted": {
     "scheme": "exact",
@@ -1635,13 +1772,20 @@
      ]
     }
    },
+   "publicSuffixes": [
+    "com",
+    "io",
+    "uk",
+    "co.uk",
+    "github.io"
+   ],
    "authorization": {
     "from": "0xd4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4",
     "to": "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
     "value": "10000",
     "validAfter": "0",
     "validBefore": "1798300300",
-    "nonce": "0x2ca05b2fc7be84510c7c3fae483d9d3b7d02ebe50d81a250a834df7f11469afb"
+    "nonce": "0x77e1f97d8b45eda22d419f6f3906eedd6eb0463e4aae843c4fefd4cb490ca9c3"
    }
   },
   {
@@ -1668,8 +1812,9 @@
     },
     "checkedAt": 1798300000,
     "expiry": 1798300300,
+    "alg": "Ed25519",
     "keyId": "key-1",
-    "signature": "0x8dd17800e788b390a71db7184acce1c2a1a2bc4964d7339b27a731a408adc659ccbda1ed22fd196687882f1a2ab99ddcd349232bea3eb02536533eae0a102500"
+    "signature": "0x6b0df219ed3e4c34654f8af2082dc14a08440bc9681e9720dac5b9a34af39baeb3e5656a017a1cacbc6cff3c492f5feea40b50484b1ea4712ffb1f9da4b98f00"
    },
    "accepted": {
     "scheme": "exact",
@@ -1726,13 +1871,20 @@
      ]
     }
    },
+   "publicSuffixes": [
+    "com",
+    "io",
+    "uk",
+    "co.uk",
+    "github.io"
+   ],
    "authorization": {
     "from": "0xc3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
     "to": "0xe5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5",
     "value": "10000",
     "validAfter": "0",
     "validBefore": "1798300300",
-    "nonce": "0x2ca05b2fc7be84510c7c3fae483d9d3b7d02ebe50d81a250a834df7f11469afb"
+    "nonce": "0x77e1f97d8b45eda22d419f6f3906eedd6eb0463e4aae843c4fefd4cb490ca9c3"
    }
   },
   {
@@ -1759,8 +1911,9 @@
     },
     "checkedAt": 1798300000,
     "expiry": 1798300300,
+    "alg": "Ed25519",
     "keyId": "key-1",
-    "signature": "0xb77f4cf46d984a94ea2ad4dd1ec60d2567eb088d562b7ab7016a7e1d0033f070c07b704d45cc55b546a257386e37cadadb078925e27af036973142c28e05df07"
+    "signature": "0xfe943fb8b42f76aa0d1431b4fa4bd19b1bec8c06a00f2aa2cf9486d3ff7e1d1217c60aeadb10d87c95fcfb231d907b414ae021dd70476b6a202c228f4bdb5203"
    },
    "accepted": {
     "scheme": "exact",
@@ -1817,13 +1970,20 @@
      ]
     }
    },
+   "publicSuffixes": [
+    "com",
+    "io",
+    "uk",
+    "co.uk",
+    "github.io"
+   ],
    "authorization": {
     "from": "0xc3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
     "to": "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
     "value": "10000",
     "validAfter": "0",
     "validBefore": "1798300300",
-    "nonce": "0x48b95c6cb86a0d72bf289be43ad59371d695127738ad59f752b30eb6b95feffb"
+    "nonce": "0xf295cde96bd5683e82ab69459e28eaf3395900a516be099602f2e889bb76e2df"
    }
   },
   {
@@ -1850,8 +2010,9 @@
     },
     "checkedAt": 1798300000,
     "expiry": 1798300300,
+    "alg": "Ed25519",
     "keyId": "key-1",
-    "signature": "0xe7e23b03c2f461d92e632e3c72f8c995bf1615f730bedbf99ecb7c83ec6590beda3cfb6f7b4dd1ecf89771a8addb9e2b6eff0088cdfc53eea309ed5327fdc302"
+    "signature": "0x8c6e14a5d626a07bd8da111bf34516294810d1706aa96f335b457cced51e5ef8fb8e1086b976f58373f70c02c240996050278433474695b1b40eff5724d17c04"
    },
    "accepted": {
     "scheme": "exact",
@@ -1908,13 +2069,20 @@
      ]
     }
    },
+   "publicSuffixes": [
+    "com",
+    "io",
+    "uk",
+    "co.uk",
+    "github.io"
+   ],
    "authorization": {
     "from": "0xc3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
     "to": "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
     "value": "10000",
     "validAfter": "0",
     "validBefore": "1798300300",
-    "nonce": "0x55d6c66f21d67b94388b207b7fdea99acaa5e558065927494e8cc1708cfed57a"
+    "nonce": "0x319b9ac72ac17b6edf92959e9c433b6315e43faa8c60d3260a8d4e880d966393"
    }
   },
   {
@@ -1941,8 +2109,9 @@
     },
     "checkedAt": 1798300000,
     "expiry": 1798300300,
+    "alg": "Ed25519",
     "keyId": "key-1",
-    "signature": "0x4683101a6f9376e9c9a7ea74673b3d9ebce3c5a1a9bbaae4570b0b4a53a0ee88ed885472016a42fe438182824220e47587fb794011dc6564879ed2025b4ff401"
+    "signature": "0x449782ae7cecd5b1279339925e51c8b3693580bbc5fb2fd0bdf62589b202c72acc004e0cf03629314673e064fd8ef474f30ea697609fc666e0b847a8def17006"
    },
    "accepted": {
     "scheme": "exact",
@@ -1999,13 +2168,20 @@
      ]
     }
    },
+   "publicSuffixes": [
+    "com",
+    "io",
+    "uk",
+    "co.uk",
+    "github.io"
+   ],
    "authorization": {
     "from": "0xc3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
     "to": "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
     "value": "10000",
     "validAfter": "0",
     "validBefore": "1798300300",
-    "nonce": "0x7075cc8d35e0cfcf5c49c6eb64aa7bf9141595e7c0c8f75609a4875617feb8fd"
+    "nonce": "0x41d37747bf0ef82ebe50ddf358033cef04b4f951367934c44fb98c7ad29eecc8"
    }
   },
   {
@@ -2032,8 +2208,9 @@
     },
     "checkedAt": 1798300000,
     "expiry": 1798300300,
+    "alg": "Ed25519",
     "keyId": "key-1",
-    "signature": "0xe511ffbb0cfe629b10b891538b48969f64b786bf20907848b87e5b6804d08e606c6d75d7853bcc35c4c7eed428311d5592720b6686e6a6e2d893d25830b44505"
+    "signature": "0x8369202406ad024127b77e72564f6d182c4af4d6270db948092c377fbc03b1e501e3eca12fc7821c71da8a916284017ffb0dffc8c4164cff509de89c6a50030b"
    },
    "accepted": {
     "scheme": "exact",
@@ -2090,13 +2267,20 @@
      ]
     }
    },
+   "publicSuffixes": [
+    "com",
+    "io",
+    "uk",
+    "co.uk",
+    "github.io"
+   ],
    "authorization": {
     "from": "0xc3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
     "to": "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
     "value": "10000",
     "validAfter": "0",
     "validBefore": "1798300300",
-    "nonce": "0x94f2b552d2fa300b451895d7b86f8b382190ad6eb81778d724e895dc250ba0cc"
+    "nonce": "0x80a8ea222f92f8f34f20580309bfcff4fb38eaf55f930688ae9a1a333bc65c1c"
    }
   },
   {
@@ -2123,8 +2307,9 @@
     },
     "checkedAt": 1798300000,
     "expiry": 1798300300,
+    "alg": "Ed25519",
     "keyId": "key-1",
-    "signature": "0x67d29dcb7953c160ffaa8292d6b4e73a2bc7274f5c08e8e2938bea3af06a337eb210bec0c061d18707b044f619ae18302f89679826323270b484178fa9764606"
+    "signature": "0x614bfcb247f728b1d73c312d0833832117f6fe8bef96199e0929697c9db03ffe37a460127fc2eb1faec43529209b1ee70e92fa931c9b4ea31d1328de5df92a00"
    },
    "accepted": {
     "scheme": "exact",
@@ -2181,13 +2366,20 @@
      ]
     }
    },
+   "publicSuffixes": [
+    "com",
+    "io",
+    "uk",
+    "co.uk",
+    "github.io"
+   ],
    "authorization": {
     "from": "0xc3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
     "to": "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
     "value": "10000",
     "validAfter": "0",
     "validBefore": "1798300300",
-    "nonce": "0x20450a2141d98449337d3d5600915effdd7376c99e3433f67e3864ab6d3a3dbe"
+    "nonce": "0x493a4e69860ffd91f1153fdd859fd5193941117294eb84cf4a744505b59f80c9"
    }
   },
   {
@@ -2214,8 +2406,9 @@
     },
     "checkedAt": 1798300000,
     "expiry": 1798300300,
+    "alg": "Ed25519",
     "keyId": "key-1",
-    "signature": "0xf69957c48a06db8f94d5e69de84faa25ef1e5db680d72a8544f9e697c52fcdbeeffa45a013126798474d6f404e4bd4c1a64c50fffb89caf93a3432e43cf7a102"
+    "signature": "0xe01febb8da9ec27ea05c3b3d53fa5c082312c48c230da2da26547cc4c3354bbf1351889ab9fd1c4f33375684e3a2d3f2592414e2c757255523e8e1013780710b"
    },
    "accepted": {
     "scheme": "exact",
@@ -2272,13 +2465,20 @@
      ]
     }
    },
+   "publicSuffixes": [
+    "com",
+    "io",
+    "uk",
+    "co.uk",
+    "github.io"
+   ],
    "authorization": {
     "from": "0xc3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
     "to": "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
     "value": "10000",
     "validAfter": "0",
     "validBefore": "1798300300",
-    "nonce": "0xf0021ec00b01ef9874922c042e0e49467b93669248c755db1795dfb67bf686ce"
+    "nonce": "0x8a048f33c23460182340fa085b40ef905c26d27ffabb2d220b18f4c97492cda3"
    }
   },
   {
@@ -2305,8 +2505,9 @@
     },
     "checkedAt": 1798300000,
     "expiry": 1798300300,
+    "alg": "Ed25519",
     "keyId": "key-1",
-    "signature": "0x6e8acfeb74331c447509181515476ce182681e3aac88c296be4ced4fec526246b858b961d9799967c2de8a0a782999beaec492e95c1d210ee47fb67ebb45ea0a"
+    "signature": "0x659aa6525d32180b3e67a5804df140ab835fb9d386f9e13b644ae67fbb3b12f6a4cfeb634438bbc856a95612bc6feb791649d04b7c26a5c79a14071390c07600"
    },
    "accepted": {
     "scheme": "exact",
@@ -2363,13 +2564,20 @@
      ]
     }
    },
+   "publicSuffixes": [
+    "com",
+    "io",
+    "uk",
+    "co.uk",
+    "github.io"
+   ],
    "authorization": {
     "from": "0xc3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
     "to": "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
     "value": "10000",
     "validAfter": "0",
     "validBefore": "1798300300",
-    "nonce": "0xa22b766a6f680bf3f94f11cdfeb04a010e753d2f3d0d5bcf179eab792d5ac12c"
+    "nonce": "0x626938f5d1f452ad3f627710b93da5b36f4e00a48bf7172c1607a7c3b62cd89c"
    }
   },
   {
@@ -2396,8 +2604,9 @@
     },
     "checkedAt": 1798300000,
     "expiry": 1798300300,
+    "alg": "Ed25519",
     "keyId": "key-1",
-    "signature": "0x15d147b0a0957972e88d9801a2f0984569bd68830ba45b83819e02afca257b4ad6242db4f9856fe2d4bd4a9c063063fb9fa84c65724cd9ee85451b70b53c790a"
+    "signature": "0xdbaf9a9fe005c59e5bed01f52c384c5ec551ff84bf3ed89649e5f5bfa9c6074f4b7a8805f65831228902a75bd3d45f07300393312817c2109223e9da418a7f0a"
    },
    "accepted": {
     "scheme": "exact",
@@ -2454,13 +2663,20 @@
      ]
     }
    },
+   "publicSuffixes": [
+    "com",
+    "io",
+    "uk",
+    "co.uk",
+    "github.io"
+   ],
    "authorization": {
     "from": "0xc3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
     "to": "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
     "value": "10000",
     "validAfter": "0",
     "validBefore": "1798300300",
-    "nonce": "0xd4f3a63b7cd99589f0f6189d750cbaa5cb5b923767f2c2a77890c93402aa7334"
+    "nonce": "0x140fbe4d7fcfd37ef0849a658f2eb0db7d3ea25992a16a5c214ca839203b8b6f"
    }
   },
   {
@@ -2487,8 +2703,9 @@
     },
     "checkedAt": 1798300000,
     "expiry": 1798300300,
+    "alg": "Ed25519",
     "keyId": "key-1",
-    "signature": "0x8dd17800e788b390a71db7184acce1c2a1a2bc4964d7339b27a731a408adc659ccbda1ed22fd196687882f1a2ab99ddcd349232bea3eb02536533eae0a102500"
+    "signature": "0x6b0df219ed3e4c34654f8af2082dc14a08440bc9681e9720dac5b9a34af39baeb3e5656a017a1cacbc6cff3c492f5feea40b50484b1ea4712ffb1f9da4b98f00"
    },
    "accepted": {
     "scheme": "exact",
@@ -2545,13 +2762,20 @@
      ]
     }
    },
+   "publicSuffixes": [
+    "com",
+    "io",
+    "uk",
+    "co.uk",
+    "github.io"
+   ],
    "authorization": {
     "from": "0xc3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
     "to": "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
     "value": "10000",
     "validAfter": "0",
     "validBefore": "1798300301",
-    "nonce": "0x2ca05b2fc7be84510c7c3fae483d9d3b7d02ebe50d81a250a834df7f11469afb"
+    "nonce": "0x77e1f97d8b45eda22d419f6f3906eedd6eb0463e4aae843c4fefd4cb490ca9c3"
    }
   },
   {
@@ -2578,8 +2802,9 @@
     },
     "checkedAt": 1798300000,
     "expiry": 1798300300,
+    "alg": "Ed25519",
     "keyId": "key-1",
-    "signature": "0x8dd17800e788b390a71db7184acce1c2a1a2bc4964d7339b27a731a408adc659ccbda1ed22fd196687882f1a2ab99ddcd349232bea3eb02536533eae0a102500"
+    "signature": "0x6b0df219ed3e4c34654f8af2082dc14a08440bc9681e9720dac5b9a34af39baeb3e5656a017a1cacbc6cff3c492f5feea40b50484b1ea4712ffb1f9da4b98f00"
    },
    "accepted": {
     "scheme": "exact",
@@ -2636,13 +2861,20 @@
      ]
     }
    },
+   "publicSuffixes": [
+    "com",
+    "io",
+    "uk",
+    "co.uk",
+    "github.io"
+   ],
    "authorization": {
     "from": "0xc3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
     "to": "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
     "value": "10000",
     "validAfter": "0",
     "validBefore": "1798300300",
-    "nonce": "0x2ca05b2fc7be84510c7c3fae483d9d3b7d02ebe50d81a250a834df7f11469afb"
+    "nonce": "0x77e1f97d8b45eda22d419f6f3906eedd6eb0463e4aae843c4fefd4cb490ca9c3"
    }
   },
   {
@@ -2669,8 +2901,9 @@
     },
     "checkedAt": 1798300000,
     "expiry": 1798300300,
+    "alg": "Ed25519",
     "keyId": "key-1",
-    "signature": "0xa2ee0da4e84d08c573ecf9830cfa7f88b2560deadcdf058a4bd5830e874c2f723405e3ee4ef4ea37e1f47482a8cafd203549ca479a59b159056ada85e4624d09"
+    "signature": "0xc6c35b47749c71eb4f6a3fd156dbd851ca382174f4777ef7268241c81bff6acdac00306105202db25fe4d107a471a94bf4a77a2184792e719935c2ff6e921c0a"
    },
    "accepted": {
     "scheme": "exact",
@@ -2727,13 +2960,20 @@
      ]
     }
    },
+   "publicSuffixes": [
+    "com",
+    "io",
+    "uk",
+    "co.uk",
+    "github.io"
+   ],
    "authorization": {
     "from": "0xc3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
     "to": "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
     "value": "10000",
     "validAfter": "0",
     "validBefore": "1798300300",
-    "nonce": "0x2ca05b2fc7be84510c7c3fae483d9d3b7d02ebe50d81a250a834df7f11469afb"
+    "nonce": "0x77e1f97d8b45eda22d419f6f3906eedd6eb0463e4aae843c4fefd4cb490ca9c3"
    }
   },
   {
@@ -2760,8 +3000,9 @@
     },
     "checkedAt": 1798300000,
     "expiry": 1798300300,
+    "alg": "Ed25519",
     "keyId": "key-1",
-    "signature": "0x71da0e2c3754bb20d110c6aa25ae59d90f71cd3b9fb683dcee7e250913f2a9aa9ef6069eea035a108222f579b088366c9fe1be47638b52f7a6a0e183a3adcd0f"
+    "signature": "0xfbbca5b709a6238c4c92ad3051d625c01814a401fc6b1fab3ff4ccaac37a3f4cf362f7360e124b2c0c825ffb2bd420e1a74adf40a7c60635ed154046ac075205"
    },
    "accepted": {
     "scheme": "exact",
@@ -2818,13 +3059,20 @@
      ]
     }
    },
+   "publicSuffixes": [
+    "com",
+    "io",
+    "uk",
+    "co.uk",
+    "github.io"
+   ],
    "authorization": {
     "from": "0xc3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
     "to": "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
     "value": "10000",
     "validAfter": "0",
     "validBefore": "1798300300",
-    "nonce": "0x2ca05b2fc7be84510c7c3fae483d9d3b7d02ebe50d81a250a834df7f11469afb"
+    "nonce": "0x77e1f97d8b45eda22d419f6f3906eedd6eb0463e4aae843c4fefd4cb490ca9c3"
    }
   },
   {
@@ -2851,8 +3099,9 @@
     },
     "checkedAt": 1798300000,
     "expiry": 1798300300,
+    "alg": "Ed25519",
     "keyId": "key-1",
-    "signature": "0x8DD17800E788B390A71DB7184ACCE1C2A1A2BC4964D7339B27A731A408ADC659CCBDA1ED22FD196687882F1A2AB99DDCD349232BEA3EB02536533EAE0A102500"
+    "signature": "0x6B0DF219ED3E4C34654F8AF2082DC14A08440BC9681E9720DAC5B9A34AF39BAEB3E5656A017A1CACBC6CFF3C492F5FEEA40B50484B1EA4712FFB1F9DA4B98F00"
    },
    "accepted": {
     "scheme": "exact",
@@ -2909,13 +3158,20 @@
      ]
     }
    },
+   "publicSuffixes": [
+    "com",
+    "io",
+    "uk",
+    "co.uk",
+    "github.io"
+   ],
    "authorization": {
     "from": "0xc3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
     "to": "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
     "value": "10000",
     "validAfter": "0",
     "validBefore": "1798300300",
-    "nonce": "0x2ca05b2fc7be84510c7c3fae483d9d3b7d02ebe50d81a250a834df7f11469afb"
+    "nonce": "0x77e1f97d8b45eda22d419f6f3906eedd6eb0463e4aae843c4fefd4cb490ca9c3"
    }
   },
   {
@@ -2942,7 +3198,8 @@
     },
     "checkedAt": 1798300000,
     "expiry": 1798300300,
-    "signature": "0x241de91d86724aa5c4c93525e67dc24ce2859c583a1fa6e395810413b4d124c407ffe74443b463f2d2df6a7ac9b7766961494f61aabb12c8631e60f9a26fae02"
+    "alg": "Ed25519",
+    "signature": "0x68f17d6d85655bc27d789651fb90d3516e796a7ba8168f56d6ad43991a755369dbfb7fe38db55c0a5132d397a4b1fc692ee79ce421129784227d3150e32c6b03"
    },
    "accepted": {
     "scheme": "exact",
@@ -2999,19 +3256,26 @@
      ]
     }
    },
+   "publicSuffixes": [
+    "com",
+    "io",
+    "uk",
+    "co.uk",
+    "github.io"
+   ],
    "authorization": {
     "from": "0xc3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
     "to": "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
     "value": "10000",
     "validAfter": "0",
     "validBefore": "1798300300",
-    "nonce": "0xa171303895db16e34015859b79244d5c6553d7520431911df0286376823805bf"
+    "nonce": "0x6e5ae0ee4e38b509b0af632eabf10c5e016e6373874ded4b68ad2a804833f70f"
    }
   },
   {
    "name": "key_not_published",
-   "expect": "KEY_NOT_FOUND",
-   "why": "the key that signed is no longer in the issuer's key list; a valid receipt stops verifying when its key is retired",
+   "expect": "KEY_NOT_PUBLISHED",
+   "why": "the key that signed is gone from the issuer's list; it has to stay there for the retention window",
    "receipt": {
     "version": "1",
     "mode": "receipt_first_eip3009_nonce",
@@ -3032,8 +3296,9 @@
     },
     "checkedAt": 1798300000,
     "expiry": 1798300300,
+    "alg": "Ed25519",
     "keyId": "key-1",
-    "signature": "0x8dd17800e788b390a71db7184acce1c2a1a2bc4964d7339b27a731a408adc659ccbda1ed22fd196687882f1a2ab99ddcd349232bea3eb02536533eae0a102500"
+    "signature": "0x6b0df219ed3e4c34654f8af2082dc14a08440bc9681e9720dac5b9a34af39baeb3e5656a017a1cacbc6cff3c492f5feea40b50484b1ea4712ffb1f9da4b98f00"
    },
    "accepted": {
     "scheme": "exact",
@@ -3090,18 +3355,25 @@
      ]
     }
    },
+   "publicSuffixes": [
+    "com",
+    "io",
+    "uk",
+    "co.uk",
+    "github.io"
+   ],
    "authorization": {
     "from": "0xc3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
     "to": "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
     "value": "10000",
     "validAfter": "0",
     "validBefore": "1798300300",
-    "nonce": "0x2ca05b2fc7be84510c7c3fae483d9d3b7d02ebe50d81a250a834df7f11469afb"
+    "nonce": "0x77e1f97d8b45eda22d419f6f3906eedd6eb0463e4aae843c4fefd4cb490ca9c3"
    }
   },
   {
    "name": "key_wrong_type",
-   "expect": "KEY_NOT_FOUND",
+   "expect": "KEY_NOT_PUBLISHED",
    "why": "the id exists but is not an Ed25519 key",
    "receipt": {
     "version": "1",
@@ -3123,8 +3395,9 @@
     },
     "checkedAt": 1798300000,
     "expiry": 1798300300,
+    "alg": "Ed25519",
     "keyId": "key-1",
-    "signature": "0x8dd17800e788b390a71db7184acce1c2a1a2bc4964d7339b27a731a408adc659ccbda1ed22fd196687882f1a2ab99ddcd349232bea3eb02536533eae0a102500"
+    "signature": "0x6b0df219ed3e4c34654f8af2082dc14a08440bc9681e9720dac5b9a34af39baeb3e5656a017a1cacbc6cff3c492f5feea40b50484b1ea4712ffb1f9da4b98f00"
    },
    "accepted": {
     "scheme": "exact",
@@ -3182,13 +3455,20 @@
      ]
     }
    },
+   "publicSuffixes": [
+    "com",
+    "io",
+    "uk",
+    "co.uk",
+    "github.io"
+   ],
    "authorization": {
     "from": "0xc3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
     "to": "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
     "value": "10000",
     "validAfter": "0",
     "validBefore": "1798300300",
-    "nonce": "0x2ca05b2fc7be84510c7c3fae483d9d3b7d02ebe50d81a250a834df7f11469afb"
+    "nonce": "0x77e1f97d8b45eda22d419f6f3906eedd6eb0463e4aae843c4fefd4cb490ca9c3"
    }
   },
   {
@@ -3215,8 +3495,8 @@
     },
     "checkedAt": 1798300000,
     "expiry": 1798300300,
-    "keyId": "key-1",
     "alg": "ES256K",
+    "keyId": "key-1",
     "signature": "0x4d9e244911d3c5722186db382ea1ba69d1dfebfe88f25e5974bc9e75548de7f2476070b990afb38d02c2f3f9b8d5e184756d47dfe5d5143c7de7f8d0a5a55509"
    },
    "accepted": {
@@ -3274,6 +3554,13 @@
      ]
     }
    },
+   "publicSuffixes": [
+    "com",
+    "io",
+    "uk",
+    "co.uk",
+    "github.io"
+   ],
    "authorization": {
     "from": "0xc3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
     "to": "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
@@ -3307,8 +3594,9 @@
     },
     "checkedAt": 1798300000,
     "expiry": 1798300300,
+    "alg": "Ed25519",
     "keyId": "key-1",
-    "signature": "0x791bcecc6b6f9850372fb26c0a3d0cae1e4f835914fe6e39245ce58b7b630f40e58b9b85a9a8b73db007bf376dfb4872554a6a5fc68a695afebc0a611ce5a10f"
+    "signature": "0x58c81c347e7e77c1b1bea5878c3c24495a16274460fbc8ac78f2802ff3b464df5ae40742906b14ea3a44d93e555dffdfeca73ea4f033033ed87d046f8d759204"
    },
    "accepted": {
     "scheme": "exact",
@@ -3365,13 +3653,20 @@
      ]
     }
    },
+   "publicSuffixes": [
+    "com",
+    "io",
+    "uk",
+    "co.uk",
+    "github.io"
+   ],
    "authorization": {
     "from": "0xc3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
     "to": "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
     "value": "10000",
     "validAfter": "0",
     "validBefore": "1798300300",
-    "nonce": "0x6f294a573be9c61cb676eca04d12fd3722977c595d113ef7931ae4590e474353"
+    "nonce": "0x3c53bd536bcf581b08d827b004822a2da381854f0bcfb958793f39766c4d2af6"
    }
   },
   {
@@ -3398,8 +3693,9 @@
     },
     "checkedAt": 1798300000,
     "expiry": 1798300300,
+    "alg": "Ed25519",
     "keyId": "key-1",
-    "signature": "0xedd7d2b301fe50cefd2f2d4e7806da2fbf7b519595a0638f1f9b633d45766205e0e598e3b1109936c8fedb7bc8758281ed76e7d48a4f94c64bd11faad12ec50b"
+    "signature": "0x31672349665638eb8e9bae74003e15daba414ebc806a4468a677817ce0068031e6533e352bc9bb851f2896e8fccc9af722814aad06f3d4192137b369bdecd50a"
    },
    "accepted": {
     "scheme": "exact",
@@ -3456,13 +3752,20 @@
      ]
     }
    },
+   "publicSuffixes": [
+    "com",
+    "io",
+    "uk",
+    "co.uk",
+    "github.io"
+   ],
    "authorization": {
     "from": "0xc3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
     "to": "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
     "value": "10000",
     "validAfter": "0",
     "validBefore": "1798300300",
-    "nonce": "0xd510638788cc38f47adbdc15161ad2e109b163104ee273eb0820d23e1be46840"
+    "nonce": "0x173a6e2605a6a1170471c7d9dee8d770a5950c625e46484aada4f01f6ea9403b"
    }
   },
   {
@@ -3489,8 +3792,9 @@
     },
     "checkedAt": 1798300000,
     "expiry": 1798300300,
+    "alg": "Ed25519",
     "keyId": "key-1",
-    "signature": "0x9de047d16f8b7ee436c9d491c4b172b69095325b4c4d23b573a8a5b1e30c6d4d37d760ee914bc28ddacc01257a4bbbe1e9876907634039575d72c79f2889d008"
+    "signature": "0xfef8b448417fdd73cc1495e65c4e75fb07dbbaa62f87c294b634643dc7698927d79648c24d3c944aef7b37f018b30f3202f73ec56e4c86a396de833655a46e0e"
    },
    "accepted": {
     "scheme": "exact",
@@ -3547,13 +3851,20 @@
      ]
     }
    },
+   "publicSuffixes": [
+    "com",
+    "io",
+    "uk",
+    "co.uk",
+    "github.io"
+   ],
    "authorization": {
     "from": "0xc3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
     "to": "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
     "value": "10000",
     "validAfter": "0",
     "validBefore": "1798300300",
-    "nonce": "0x4e3fbb21eaef418274016a8269465476a0c8a6c106044ef87e1735641fad6843"
+    "nonce": "0xab6b9bf66b634adfeaae80325e133e70886ef1ce51b4f6f61c3fd58208cbea6b"
    }
   },
   {
@@ -3579,8 +3890,9 @@
     },
     "checkedAt": 1798300000,
     "expiry": 1798300300,
+    "alg": "Ed25519",
     "keyId": "key-1",
-    "signature": "0x8175c2fecbe4b9a3262685856f32c762c34c126d930787c3ec45014f88c3a873d322bbf8fc4ad01ffb36b51fdfde5fd4cc6722c64297aa4ac6791f383c820e00"
+    "signature": "0x3ba9971fc7a1563846e7e7811f68dae5bea6bba648a65e5d2216861679a86ae98d09c5457070ec4bd09dddcbf2306981bb7f5df5f842cde2c763417ce5a3e700"
    },
    "accepted": {
     "scheme": "exact",
@@ -3637,13 +3949,20 @@
      ]
     }
    },
+   "publicSuffixes": [
+    "com",
+    "io",
+    "uk",
+    "co.uk",
+    "github.io"
+   ],
    "authorization": {
     "from": "0xc3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
     "to": "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
     "value": "10000",
     "validAfter": "0",
     "validBefore": "1798300300",
-    "nonce": "0x081013e259b94dda5368676859bf9a021027b707864fabe79e880d83c4b1fc10"
+    "nonce": "0x00b63c74a41982765d29a3bf54396c85d7d370bf4b333f8a88c04dfdd019684d"
    }
   },
   {
@@ -3670,8 +3989,9 @@
     },
     "checkedAt": 1798300000,
     "expiry": 1798300300,
+    "alg": "Ed25519",
     "keyId": "key-1",
-    "signature": "0x232580a08110f87e272bd97bd31a72f701bab7dda87ac76983e24e32dd74d28f2c5966cfb2971fb3bcc613f35a4899876d5a890fd4ae194844e51703ba3f9008"
+    "signature": "0x4f3b7a0afd41cbfcc9fd3161512bcd51c7ad4a6c4a6c278161b65a17653d247a02f805faf15f277f54ab3fbe494a378a4c9856fbe369bf4acfa811d8e5386703"
    },
    "accepted": {
     "scheme": "exact",
@@ -3728,13 +4048,20 @@
      ]
     }
    },
+   "publicSuffixes": [
+    "com",
+    "io",
+    "uk",
+    "co.uk",
+    "github.io"
+   ],
    "authorization": {
     "from": "0xc3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
     "to": "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
     "value": "10000",
     "validAfter": "0",
     "validBefore": "1798300300",
-    "nonce": "0x0beeb766759c5c2eb18914faf2134f08b528f2dee5413adc077178e48143c796"
+    "nonce": "0x7cf77e80eeae16f7f40e5725ca57490292aa6d0e3e5c7ecbc70f1e6ed4509170"
    }
   },
   {
@@ -3761,8 +4088,9 @@
     },
     "checkedAt": 1798300000,
     "expiry": 1798300300,
+    "alg": "Ed25519",
     "keyId": "key-1",
-    "signature": "0x8dd17800e788b390a71db7184acce1c2a1a2bc4964d7339b27a731a408adc659ccbda1ed22fd196687882f1a2ab99ddcd349232bea3eb02536533eae0a102500"
+    "signature": "0x6b0df219ed3e4c34654f8af2082dc14a08440bc9681e9720dac5b9a34af39baeb3e5656a017a1cacbc6cff3c492f5feea40b50484b1ea4712ffb1f9da4b98f00"
    },
    "accepted": {
     "scheme": "exact",
@@ -3799,13 +4127,20 @@
      ]
     }
    },
+   "publicSuffixes": [
+    "com",
+    "io",
+    "uk",
+    "co.uk",
+    "github.io"
+   ],
    "authorization": {
     "from": "0xc3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
     "to": "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
     "value": "10000",
     "validAfter": "0",
     "validBefore": "1798300300",
-    "nonce": "0x2ca05b2fc7be84510c7c3fae483d9d3b7d02ebe50d81a250a834df7f11469afb"
+    "nonce": "0x77e1f97d8b45eda22d419f6f3906eedd6eb0463e4aae843c4fefd4cb490ca9c3"
    }
   },
   {
@@ -3832,8 +4167,9 @@
     },
     "checkedAt": 1798300000,
     "expiry": 1798300300,
+    "alg": "Ed25519",
     "keyId": "key-1",
-    "signature": "0x8dd17800e788b390a71db7184acce1c2a1a2bc4964d7339b27a731a408adc659ccbda1ed22fd196687882f1a2ab99ddcd349232bea3eb02536533eae0a102500"
+    "signature": "0x6b0df219ed3e4c34654f8af2082dc14a08440bc9681e9720dac5b9a34af39baeb3e5656a017a1cacbc6cff3c492f5feea40b50484b1ea4712ffb1f9da4b98f00"
    },
    "accepted": {
     "scheme": "exact",
@@ -3860,23 +4196,30 @@
     ]
    },
    "policyObject": null,
+   "publicSuffixes": [
+    "com",
+    "io",
+    "uk",
+    "co.uk",
+    "github.io"
+   ],
    "authorization": {
     "from": "0xc3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
     "to": "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
     "value": "10000",
     "validAfter": "0",
     "validBefore": "1798300300",
-    "nonce": "0x2ca05b2fc7be84510c7c3fae483d9d3b7d02ebe50d81a250a834df7f11469afb"
+    "nonce": "0x77e1f97d8b45eda22d419f6f3906eedd6eb0463e4aae843c4fefd4cb490ca9c3"
    }
   },
   {
-   "name": "seller_is_the_issuer",
-   "expect": "BOUND",
-   "why": "the seller hosts the key list, signs its own approval, and every rule in the text passes; the binding shows who signed, not that they are independent of the payee",
+   "name": "missing_algorithm",
+   "expect": "MISSING_ALGORITHM",
+   "why": "alg is required; a verifier with another default would check something else",
    "receipt": {
     "version": "1",
     "mode": "receipt_first_eip3009_nonce",
-    "issuer": "https://seller.example",
+    "issuer": "https://checker.example",
     "payer": "0xc3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
     "resource": "https://seller.example/data",
     "termsHash": "0x47dd87c1c4143b75a34af8b5396df3dd08548489f7b62bcb62ab70945cea98f7",
@@ -3894,7 +4237,7 @@
     "checkedAt": 1798300000,
     "expiry": 1798300300,
     "keyId": "key-1",
-    "signature": "0xbfb700d2290d693d16bad0c6928866764d577557ec3fe7c6cbf3d9b7592d5e8d326689307c47d0e8cfcc9e0edd2a00350ae40e219d28fa61a8d4bca36207e40c"
+    "signature": "0x8dd17800e788b390a71db7184acce1c2a1a2bc4964d7339b27a731a408adc659ccbda1ed22fd196687882f1a2ab99ddcd349232bea3eb02536533eae0a102500"
    },
    "accepted": {
     "scheme": "exact",
@@ -3951,13 +4294,1313 @@
      ]
     }
    },
+   "publicSuffixes": [
+    "com",
+    "io",
+    "uk",
+    "co.uk",
+    "github.io"
+   ],
    "authorization": {
     "from": "0xc3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
     "to": "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
     "value": "10000",
     "validAfter": "0",
     "validBefore": "1798300300",
-    "nonce": "0x6ec1adbf3275c1cd8c92320b83434fce0286b0a51f30f778237aa145538e2028"
+    "nonce": "0x2ca05b2fc7be84510c7c3fae483d9d3b7d02ebe50d81a250a834df7f11469afb"
+   }
+  },
+  {
+   "name": "key_retired_still_published",
+   "expect": "BOUND",
+   "why": "the issuer signs with key-2 now and keeps key-1 in the list",
+   "receipt": {
+    "version": "1",
+    "mode": "receipt_first_eip3009_nonce",
+    "issuer": "https://checker.example",
+    "payer": "0xc3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
+    "resource": "https://seller.example/data",
+    "termsHash": "0x47dd87c1c4143b75a34af8b5396df3dd08548489f7b62bcb62ab70945cea98f7",
+    "verdict": "approve",
+    "standing": {
+     "outcome": "pass"
+    },
+    "intentBinding": {
+     "outcome": "pass",
+     "policyVersion": "sha256:f7ab5574a9659b916c83c0066a557546ee5c9c0ff1eecfd07fa84bacefc4cf43"
+    },
+    "payToProof": {
+     "outcome": "absent"
+    },
+    "checkedAt": 1798300000,
+    "expiry": 1798300300,
+    "alg": "Ed25519",
+    "keyId": "key-1",
+    "signature": "0x6b0df219ed3e4c34654f8af2082dc14a08440bc9681e9720dac5b9a34af39baeb3e5656a017a1cacbc6cff3c492f5feea40b50484b1ea4712ffb1f9da4b98f00"
+   },
+   "accepted": {
+    "scheme": "exact",
+    "network": "eip155:8453",
+    "asset": "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+    "payTo": "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+    "amount": "10000",
+    "maxTimeoutSeconds": 300,
+    "extra": {
+     "name": "USD Coin",
+     "version": "2"
+    }
+   },
+   "requestedUrl": "https://seller.example/data",
+   "settledAt": 1798300060,
+   "jwks": {
+    "keys": [
+     {
+      "kty": "OKP",
+      "crv": "Ed25519",
+      "kid": "key-2",
+      "x": "hJDrMY_par6b3zvVX5RguCRoLl7ITvQ75x99crjOv4s"
+     },
+     {
+      "kty": "OKP",
+      "crv": "Ed25519",
+      "kid": "key-1",
+      "x": "552VlLIoGXPqzI2s8tI_oykEVX33DehmUtMsY2qn4EA"
+     }
+    ]
+   },
+   "policyObject": {
+    "intentBinding": {
+     "comparisons": [
+      [
+       "resource",
+       "resource",
+       "equals"
+      ],
+      [
+       "network",
+       "network",
+       "equals"
+      ],
+      [
+       "asset",
+       "asset",
+       "equals"
+      ],
+      [
+       "payTo",
+       "payTo",
+       "equals"
+      ],
+      [
+       "maxAmount",
+       "amount",
+       "at_least"
+      ]
+     ]
+    }
+   },
+   "publicSuffixes": [
+    "com",
+    "io",
+    "uk",
+    "co.uk",
+    "github.io"
+   ],
+   "authorization": {
+    "from": "0xc3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
+    "to": "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+    "value": "10000",
+    "validAfter": "0",
+    "validBefore": "1798300300",
+    "nonce": "0x77e1f97d8b45eda22d419f6f3906eedd6eb0463e4aae843c4fefd4cb490ca9c3"
+   }
+  },
+  {
+   "name": "key_id_reassigned",
+   "expect": "BAD_SIGNATURE",
+   "why": "key-1 now names another key",
+   "receipt": {
+    "version": "1",
+    "mode": "receipt_first_eip3009_nonce",
+    "issuer": "https://checker.example",
+    "payer": "0xc3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
+    "resource": "https://seller.example/data",
+    "termsHash": "0x47dd87c1c4143b75a34af8b5396df3dd08548489f7b62bcb62ab70945cea98f7",
+    "verdict": "approve",
+    "standing": {
+     "outcome": "pass"
+    },
+    "intentBinding": {
+     "outcome": "pass",
+     "policyVersion": "sha256:f7ab5574a9659b916c83c0066a557546ee5c9c0ff1eecfd07fa84bacefc4cf43"
+    },
+    "payToProof": {
+     "outcome": "absent"
+    },
+    "checkedAt": 1798300000,
+    "expiry": 1798300300,
+    "alg": "Ed25519",
+    "keyId": "key-1",
+    "signature": "0x6b0df219ed3e4c34654f8af2082dc14a08440bc9681e9720dac5b9a34af39baeb3e5656a017a1cacbc6cff3c492f5feea40b50484b1ea4712ffb1f9da4b98f00"
+   },
+   "accepted": {
+    "scheme": "exact",
+    "network": "eip155:8453",
+    "asset": "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+    "payTo": "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+    "amount": "10000",
+    "maxTimeoutSeconds": 300,
+    "extra": {
+     "name": "USD Coin",
+     "version": "2"
+    }
+   },
+   "requestedUrl": "https://seller.example/data",
+   "settledAt": 1798300060,
+   "jwks": {
+    "keys": [
+     {
+      "kty": "OKP",
+      "crv": "Ed25519",
+      "kid": "key-1",
+      "x": "hJDrMY_par6b3zvVX5RguCRoLl7ITvQ75x99crjOv4s"
+     }
+    ]
+   },
+   "policyObject": {
+    "intentBinding": {
+     "comparisons": [
+      [
+       "resource",
+       "resource",
+       "equals"
+      ],
+      [
+       "network",
+       "network",
+       "equals"
+      ],
+      [
+       "asset",
+       "asset",
+       "equals"
+      ],
+      [
+       "payTo",
+       "payTo",
+       "equals"
+      ],
+      [
+       "maxAmount",
+       "amount",
+       "at_least"
+      ]
+     ]
+    }
+   },
+   "publicSuffixes": [
+    "com",
+    "io",
+    "uk",
+    "co.uk",
+    "github.io"
+   ],
+   "authorization": {
+    "from": "0xc3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
+    "to": "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+    "value": "10000",
+    "validAfter": "0",
+    "validBefore": "1798300300",
+    "nonce": "0x77e1f97d8b45eda22d419f6f3906eedd6eb0463e4aae843c4fefd4cb490ca9c3"
+   }
+  },
+  {
+   "name": "seller_is_the_issuer",
+   "expect": "ISSUER_IS_SELLER",
+   "why": "the seller hosts the key list and signs its own approval",
+   "receipt": {
+    "version": "1",
+    "mode": "receipt_first_eip3009_nonce",
+    "issuer": "https://seller.example",
+    "payer": "0xc3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
+    "resource": "https://seller.example/data",
+    "termsHash": "0x47dd87c1c4143b75a34af8b5396df3dd08548489f7b62bcb62ab70945cea98f7",
+    "verdict": "approve",
+    "standing": {
+     "outcome": "pass"
+    },
+    "intentBinding": {
+     "outcome": "pass",
+     "policyVersion": "sha256:f7ab5574a9659b916c83c0066a557546ee5c9c0ff1eecfd07fa84bacefc4cf43"
+    },
+    "payToProof": {
+     "outcome": "absent"
+    },
+    "checkedAt": 1798300000,
+    "expiry": 1798300300,
+    "alg": "Ed25519",
+    "keyId": "key-1",
+    "signature": "0xdfa489a5ed4bb16a2b75d2e18dae17a4ceed79518f36ddcc9dfaf51f15631437ffceb769f6b90e563dfad0061e57fe3ed74d121da301a7cad942e72406b87209"
+   },
+   "accepted": {
+    "scheme": "exact",
+    "network": "eip155:8453",
+    "asset": "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+    "payTo": "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+    "amount": "10000",
+    "maxTimeoutSeconds": 300,
+    "extra": {
+     "name": "USD Coin",
+     "version": "2"
+    }
+   },
+   "requestedUrl": "https://seller.example/data",
+   "settledAt": 1798300060,
+   "jwks": {
+    "keys": [
+     {
+      "kty": "OKP",
+      "crv": "Ed25519",
+      "kid": "key-1",
+      "x": "552VlLIoGXPqzI2s8tI_oykEVX33DehmUtMsY2qn4EA"
+     }
+    ]
+   },
+   "policyObject": {
+    "intentBinding": {
+     "comparisons": [
+      [
+       "resource",
+       "resource",
+       "equals"
+      ],
+      [
+       "network",
+       "network",
+       "equals"
+      ],
+      [
+       "asset",
+       "asset",
+       "equals"
+      ],
+      [
+       "payTo",
+       "payTo",
+       "equals"
+      ],
+      [
+       "maxAmount",
+       "amount",
+       "at_least"
+      ]
+     ]
+    }
+   },
+   "publicSuffixes": [
+    "com",
+    "io",
+    "uk",
+    "co.uk",
+    "github.io"
+   ],
+   "authorization": {
+    "from": "0xc3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
+    "to": "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+    "value": "10000",
+    "validAfter": "0",
+    "validBefore": "1798300300",
+    "nonce": "0xa5752fad409576485fa0bf5fb4a7c80fcd24ca78c1aae40c6614bb6e84be1d95"
+   }
+  },
+  {
+   "name": "seller_other_port",
+   "expect": "ISSUER_IS_SELLER",
+   "why": "same host on another port",
+   "receipt": {
+    "version": "1",
+    "mode": "receipt_first_eip3009_nonce",
+    "issuer": "https://seller.example:8443",
+    "payer": "0xc3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
+    "resource": "https://seller.example/data",
+    "termsHash": "0x47dd87c1c4143b75a34af8b5396df3dd08548489f7b62bcb62ab70945cea98f7",
+    "verdict": "approve",
+    "standing": {
+     "outcome": "pass"
+    },
+    "intentBinding": {
+     "outcome": "pass",
+     "policyVersion": "sha256:f7ab5574a9659b916c83c0066a557546ee5c9c0ff1eecfd07fa84bacefc4cf43"
+    },
+    "payToProof": {
+     "outcome": "absent"
+    },
+    "checkedAt": 1798300000,
+    "expiry": 1798300300,
+    "alg": "Ed25519",
+    "keyId": "key-1",
+    "signature": "0xd8a97ad0801132bf57cd05881944a34631fa42caf046a177c481240cae8aa13f6a564586cf07176923118cbe234918c61ad2d2f5449fb57c37dc703acc828100"
+   },
+   "accepted": {
+    "scheme": "exact",
+    "network": "eip155:8453",
+    "asset": "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+    "payTo": "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+    "amount": "10000",
+    "maxTimeoutSeconds": 300,
+    "extra": {
+     "name": "USD Coin",
+     "version": "2"
+    }
+   },
+   "requestedUrl": "https://seller.example/data",
+   "settledAt": 1798300060,
+   "jwks": {
+    "keys": [
+     {
+      "kty": "OKP",
+      "crv": "Ed25519",
+      "kid": "key-1",
+      "x": "552VlLIoGXPqzI2s8tI_oykEVX33DehmUtMsY2qn4EA"
+     }
+    ]
+   },
+   "policyObject": {
+    "intentBinding": {
+     "comparisons": [
+      [
+       "resource",
+       "resource",
+       "equals"
+      ],
+      [
+       "network",
+       "network",
+       "equals"
+      ],
+      [
+       "asset",
+       "asset",
+       "equals"
+      ],
+      [
+       "payTo",
+       "payTo",
+       "equals"
+      ],
+      [
+       "maxAmount",
+       "amount",
+       "at_least"
+      ]
+     ]
+    }
+   },
+   "publicSuffixes": [
+    "com",
+    "io",
+    "uk",
+    "co.uk",
+    "github.io"
+   ],
+   "authorization": {
+    "from": "0xc3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
+    "to": "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+    "value": "10000",
+    "validAfter": "0",
+    "validBefore": "1798300300",
+    "nonce": "0x85780ef39787b899b3da11ddb253abe65df1148de060c0593b90da269f63f1ae"
+   }
+  },
+  {
+   "name": "seller_host_in_capitals",
+   "expect": "ISSUER_IS_SELLER",
+   "why": "host names do not depend on case",
+   "receipt": {
+    "version": "1",
+    "mode": "receipt_first_eip3009_nonce",
+    "issuer": "https://seller.example",
+    "payer": "0xc3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
+    "resource": "https://Seller.Example/data",
+    "termsHash": "0x47dd87c1c4143b75a34af8b5396df3dd08548489f7b62bcb62ab70945cea98f7",
+    "verdict": "approve",
+    "standing": {
+     "outcome": "pass"
+    },
+    "intentBinding": {
+     "outcome": "pass",
+     "policyVersion": "sha256:f7ab5574a9659b916c83c0066a557546ee5c9c0ff1eecfd07fa84bacefc4cf43"
+    },
+    "payToProof": {
+     "outcome": "absent"
+    },
+    "checkedAt": 1798300000,
+    "expiry": 1798300300,
+    "alg": "Ed25519",
+    "keyId": "key-1",
+    "signature": "0x4fa8942e63a4ac26b9a2df71898e9ca117c9f9fae2d309a5a29ad701fe64f8f0a800c673a2f4b2e5a38353fbfd310088a70db7fd669f05651f4f6b0d14415d01"
+   },
+   "accepted": {
+    "scheme": "exact",
+    "network": "eip155:8453",
+    "asset": "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+    "payTo": "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+    "amount": "10000",
+    "maxTimeoutSeconds": 300,
+    "extra": {
+     "name": "USD Coin",
+     "version": "2"
+    }
+   },
+   "requestedUrl": "https://Seller.Example/data",
+   "settledAt": 1798300060,
+   "jwks": {
+    "keys": [
+     {
+      "kty": "OKP",
+      "crv": "Ed25519",
+      "kid": "key-1",
+      "x": "552VlLIoGXPqzI2s8tI_oykEVX33DehmUtMsY2qn4EA"
+     }
+    ]
+   },
+   "policyObject": {
+    "intentBinding": {
+     "comparisons": [
+      [
+       "resource",
+       "resource",
+       "equals"
+      ],
+      [
+       "network",
+       "network",
+       "equals"
+      ],
+      [
+       "asset",
+       "asset",
+       "equals"
+      ],
+      [
+       "payTo",
+       "payTo",
+       "equals"
+      ],
+      [
+       "maxAmount",
+       "amount",
+       "at_least"
+      ]
+     ]
+    }
+   },
+   "publicSuffixes": [
+    "com",
+    "io",
+    "uk",
+    "co.uk",
+    "github.io"
+   ],
+   "authorization": {
+    "from": "0xc3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
+    "to": "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+    "value": "10000",
+    "validAfter": "0",
+    "validBefore": "1798300300",
+    "nonce": "0x3b8d519f912622e39c4cabf1e6c4d3292853f4875fb5ba8e95e5773b981b5135"
+   }
+  },
+  {
+   "name": "seller_subdomain",
+   "expect": "ISSUER_IS_SELLER",
+   "why": "another origin, the same owner",
+   "receipt": {
+    "version": "1",
+    "mode": "receipt_first_eip3009_nonce",
+    "issuer": "https://approve.seller.example",
+    "payer": "0xc3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
+    "resource": "https://seller.example/data",
+    "termsHash": "0x47dd87c1c4143b75a34af8b5396df3dd08548489f7b62bcb62ab70945cea98f7",
+    "verdict": "approve",
+    "standing": {
+     "outcome": "pass"
+    },
+    "intentBinding": {
+     "outcome": "pass",
+     "policyVersion": "sha256:f7ab5574a9659b916c83c0066a557546ee5c9c0ff1eecfd07fa84bacefc4cf43"
+    },
+    "payToProof": {
+     "outcome": "absent"
+    },
+    "checkedAt": 1798300000,
+    "expiry": 1798300300,
+    "alg": "Ed25519",
+    "keyId": "key-1",
+    "signature": "0x67da420977ded9d6a908810da3e640f9d3452b65cac6e8411fd9e4953d7ef9086e4d4b9173abfa5a76326d29074ca3b9330714ae6463925f18b1ea06d7451800"
+   },
+   "accepted": {
+    "scheme": "exact",
+    "network": "eip155:8453",
+    "asset": "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+    "payTo": "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+    "amount": "10000",
+    "maxTimeoutSeconds": 300,
+    "extra": {
+     "name": "USD Coin",
+     "version": "2"
+    }
+   },
+   "requestedUrl": "https://seller.example/data",
+   "settledAt": 1798300060,
+   "jwks": {
+    "keys": [
+     {
+      "kty": "OKP",
+      "crv": "Ed25519",
+      "kid": "key-1",
+      "x": "552VlLIoGXPqzI2s8tI_oykEVX33DehmUtMsY2qn4EA"
+     }
+    ]
+   },
+   "policyObject": {
+    "intentBinding": {
+     "comparisons": [
+      [
+       "resource",
+       "resource",
+       "equals"
+      ],
+      [
+       "network",
+       "network",
+       "equals"
+      ],
+      [
+       "asset",
+       "asset",
+       "equals"
+      ],
+      [
+       "payTo",
+       "payTo",
+       "equals"
+      ],
+      [
+       "maxAmount",
+       "amount",
+       "at_least"
+      ]
+     ]
+    }
+   },
+   "publicSuffixes": [
+    "com",
+    "io",
+    "uk",
+    "co.uk",
+    "github.io"
+   ],
+   "authorization": {
+    "from": "0xc3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
+    "to": "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+    "value": "10000",
+    "validAfter": "0",
+    "validBefore": "1798300300",
+    "nonce": "0xf0cba688333aedf90a8566bca8e7921205e62882c75dfe4bc6c29d5540447ed0"
+   }
+  },
+  {
+   "name": "seller_parent_domain",
+   "expect": "ISSUER_IS_SELLER",
+   "why": "the paid host is the subdomain",
+   "receipt": {
+    "version": "1",
+    "mode": "receipt_first_eip3009_nonce",
+    "issuer": "https://seller.example",
+    "payer": "0xc3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
+    "resource": "https://api.seller.example/data",
+    "termsHash": "0x47dd87c1c4143b75a34af8b5396df3dd08548489f7b62bcb62ab70945cea98f7",
+    "verdict": "approve",
+    "standing": {
+     "outcome": "pass"
+    },
+    "intentBinding": {
+     "outcome": "pass",
+     "policyVersion": "sha256:f7ab5574a9659b916c83c0066a557546ee5c9c0ff1eecfd07fa84bacefc4cf43"
+    },
+    "payToProof": {
+     "outcome": "absent"
+    },
+    "checkedAt": 1798300000,
+    "expiry": 1798300300,
+    "alg": "Ed25519",
+    "keyId": "key-1",
+    "signature": "0xd916e7d09fa133dde58cbc2de78673727b09f68d67dc27f7adbf38a361c64a123e94614916c60a5ee951d08cd0556bf75f424baec5dd3fac52c3bae9d24a9209"
+   },
+   "accepted": {
+    "scheme": "exact",
+    "network": "eip155:8453",
+    "asset": "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+    "payTo": "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+    "amount": "10000",
+    "maxTimeoutSeconds": 300,
+    "extra": {
+     "name": "USD Coin",
+     "version": "2"
+    }
+   },
+   "requestedUrl": "https://api.seller.example/data",
+   "settledAt": 1798300060,
+   "jwks": {
+    "keys": [
+     {
+      "kty": "OKP",
+      "crv": "Ed25519",
+      "kid": "key-1",
+      "x": "552VlLIoGXPqzI2s8tI_oykEVX33DehmUtMsY2qn4EA"
+     }
+    ]
+   },
+   "policyObject": {
+    "intentBinding": {
+     "comparisons": [
+      [
+       "resource",
+       "resource",
+       "equals"
+      ],
+      [
+       "network",
+       "network",
+       "equals"
+      ],
+      [
+       "asset",
+       "asset",
+       "equals"
+      ],
+      [
+       "payTo",
+       "payTo",
+       "equals"
+      ],
+      [
+       "maxAmount",
+       "amount",
+       "at_least"
+      ]
+     ]
+    }
+   },
+   "publicSuffixes": [
+    "com",
+    "io",
+    "uk",
+    "co.uk",
+    "github.io"
+   ],
+   "authorization": {
+    "from": "0xc3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
+    "to": "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+    "value": "10000",
+    "validAfter": "0",
+    "validBefore": "1798300300",
+    "nonce": "0x09cfd95652e6214bfcb504a307569b87508d7b01605f5c1308af59bf1bf147ec"
+   }
+  },
+  {
+   "name": "seller_subdomain_two_part_suffix",
+   "expect": "ISSUER_IS_SELLER",
+   "why": "the owner is seller-name.co.uk",
+   "receipt": {
+    "version": "1",
+    "mode": "receipt_first_eip3009_nonce",
+    "issuer": "https://approve.seller-name.co.uk",
+    "payer": "0xc3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
+    "resource": "https://seller-name.co.uk/data",
+    "termsHash": "0x47dd87c1c4143b75a34af8b5396df3dd08548489f7b62bcb62ab70945cea98f7",
+    "verdict": "approve",
+    "standing": {
+     "outcome": "pass"
+    },
+    "intentBinding": {
+     "outcome": "pass",
+     "policyVersion": "sha256:f7ab5574a9659b916c83c0066a557546ee5c9c0ff1eecfd07fa84bacefc4cf43"
+    },
+    "payToProof": {
+     "outcome": "absent"
+    },
+    "checkedAt": 1798300000,
+    "expiry": 1798300300,
+    "alg": "Ed25519",
+    "keyId": "key-1",
+    "signature": "0x076f6f29655e650c4e33cca505cee234bed969523b091858a84fd5696557190fefc3675c270c009dc5177911d4ea818ab8f7a1377ba3ddafd73f61151eb9b803"
+   },
+   "accepted": {
+    "scheme": "exact",
+    "network": "eip155:8453",
+    "asset": "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+    "payTo": "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+    "amount": "10000",
+    "maxTimeoutSeconds": 300,
+    "extra": {
+     "name": "USD Coin",
+     "version": "2"
+    }
+   },
+   "requestedUrl": "https://seller-name.co.uk/data",
+   "settledAt": 1798300060,
+   "jwks": {
+    "keys": [
+     {
+      "kty": "OKP",
+      "crv": "Ed25519",
+      "kid": "key-1",
+      "x": "552VlLIoGXPqzI2s8tI_oykEVX33DehmUtMsY2qn4EA"
+     }
+    ]
+   },
+   "policyObject": {
+    "intentBinding": {
+     "comparisons": [
+      [
+       "resource",
+       "resource",
+       "equals"
+      ],
+      [
+       "network",
+       "network",
+       "equals"
+      ],
+      [
+       "asset",
+       "asset",
+       "equals"
+      ],
+      [
+       "payTo",
+       "payTo",
+       "equals"
+      ],
+      [
+       "maxAmount",
+       "amount",
+       "at_least"
+      ]
+     ]
+    }
+   },
+   "publicSuffixes": [
+    "com",
+    "io",
+    "uk",
+    "co.uk",
+    "github.io"
+   ],
+   "authorization": {
+    "from": "0xc3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
+    "to": "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+    "value": "10000",
+    "validAfter": "0",
+    "validBefore": "1798300300",
+    "nonce": "0x35dcd1bb77b693da38439caf5574e5b79965945606376eb04d0085b20cbd3f9f"
+   }
+  },
+  {
+   "name": "two_owners_two_part_suffix",
+   "expect": "BOUND",
+   "why": "a test on the last two labels would call both co.uk",
+   "receipt": {
+    "version": "1",
+    "mode": "receipt_first_eip3009_nonce",
+    "issuer": "https://checker-name.co.uk",
+    "payer": "0xc3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
+    "resource": "https://seller-name.co.uk/data",
+    "termsHash": "0x47dd87c1c4143b75a34af8b5396df3dd08548489f7b62bcb62ab70945cea98f7",
+    "verdict": "approve",
+    "standing": {
+     "outcome": "pass"
+    },
+    "intentBinding": {
+     "outcome": "pass",
+     "policyVersion": "sha256:f7ab5574a9659b916c83c0066a557546ee5c9c0ff1eecfd07fa84bacefc4cf43"
+    },
+    "payToProof": {
+     "outcome": "absent"
+    },
+    "checkedAt": 1798300000,
+    "expiry": 1798300300,
+    "alg": "Ed25519",
+    "keyId": "key-1",
+    "signature": "0x6bd986c4efca66c8940e96a6ea682e28ab316c3b60ff946b2b49c812146f8fa2b8a9b3478483ae13d206e4a7659f335196bf7113bb8b0fc2dea7140e08d95006"
+   },
+   "accepted": {
+    "scheme": "exact",
+    "network": "eip155:8453",
+    "asset": "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+    "payTo": "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+    "amount": "10000",
+    "maxTimeoutSeconds": 300,
+    "extra": {
+     "name": "USD Coin",
+     "version": "2"
+    }
+   },
+   "requestedUrl": "https://seller-name.co.uk/data",
+   "settledAt": 1798300060,
+   "jwks": {
+    "keys": [
+     {
+      "kty": "OKP",
+      "crv": "Ed25519",
+      "kid": "key-1",
+      "x": "552VlLIoGXPqzI2s8tI_oykEVX33DehmUtMsY2qn4EA"
+     }
+    ]
+   },
+   "policyObject": {
+    "intentBinding": {
+     "comparisons": [
+      [
+       "resource",
+       "resource",
+       "equals"
+      ],
+      [
+       "network",
+       "network",
+       "equals"
+      ],
+      [
+       "asset",
+       "asset",
+       "equals"
+      ],
+      [
+       "payTo",
+       "payTo",
+       "equals"
+      ],
+      [
+       "maxAmount",
+       "amount",
+       "at_least"
+      ]
+     ]
+    }
+   },
+   "publicSuffixes": [
+    "com",
+    "io",
+    "uk",
+    "co.uk",
+    "github.io"
+   ],
+   "authorization": {
+    "from": "0xc3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
+    "to": "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+    "value": "10000",
+    "validAfter": "0",
+    "validBefore": "1798300300",
+    "nonce": "0xadff70bd4fe0ab6a4a4e70d0e1eb72f38d6271ed33c054444410026200b7ed72"
+   }
+  },
+  {
+   "name": "two_owners_shared_host",
+   "expect": "BOUND",
+   "why": "github.io is a public suffix, so these are two owners",
+   "receipt": {
+    "version": "1",
+    "mode": "receipt_first_eip3009_nonce",
+    "issuer": "https://checker-name.github.io",
+    "payer": "0xc3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
+    "resource": "https://seller-name.github.io/data",
+    "termsHash": "0x47dd87c1c4143b75a34af8b5396df3dd08548489f7b62bcb62ab70945cea98f7",
+    "verdict": "approve",
+    "standing": {
+     "outcome": "pass"
+    },
+    "intentBinding": {
+     "outcome": "pass",
+     "policyVersion": "sha256:f7ab5574a9659b916c83c0066a557546ee5c9c0ff1eecfd07fa84bacefc4cf43"
+    },
+    "payToProof": {
+     "outcome": "absent"
+    },
+    "checkedAt": 1798300000,
+    "expiry": 1798300300,
+    "alg": "Ed25519",
+    "keyId": "key-1",
+    "signature": "0x668c9c0b717af6004ddcf8975fbe3d60abc970d8fd133285efa829636b0022098c012084ff289ead2bb1d7c53fb2aea1593754c7d3bc1b9ed166a1b18f0f9b0f"
+   },
+   "accepted": {
+    "scheme": "exact",
+    "network": "eip155:8453",
+    "asset": "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+    "payTo": "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+    "amount": "10000",
+    "maxTimeoutSeconds": 300,
+    "extra": {
+     "name": "USD Coin",
+     "version": "2"
+    }
+   },
+   "requestedUrl": "https://seller-name.github.io/data",
+   "settledAt": 1798300060,
+   "jwks": {
+    "keys": [
+     {
+      "kty": "OKP",
+      "crv": "Ed25519",
+      "kid": "key-1",
+      "x": "552VlLIoGXPqzI2s8tI_oykEVX33DehmUtMsY2qn4EA"
+     }
+    ]
+   },
+   "policyObject": {
+    "intentBinding": {
+     "comparisons": [
+      [
+       "resource",
+       "resource",
+       "equals"
+      ],
+      [
+       "network",
+       "network",
+       "equals"
+      ],
+      [
+       "asset",
+       "asset",
+       "equals"
+      ],
+      [
+       "payTo",
+       "payTo",
+       "equals"
+      ],
+      [
+       "maxAmount",
+       "amount",
+       "at_least"
+      ]
+     ]
+    }
+   },
+   "publicSuffixes": [
+    "com",
+    "io",
+    "uk",
+    "co.uk",
+    "github.io"
+   ],
+   "authorization": {
+    "from": "0xc3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
+    "to": "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+    "value": "10000",
+    "validAfter": "0",
+    "validBefore": "1798300300",
+    "nonce": "0xa5a394b15ab4345141646d347cbfc0901cb33fd388fabeb9b06f40879fe2cfd3"
+   }
+  },
+  {
+   "name": "lookalike_of_seller",
+   "expect": "BOUND",
+   "why": "the owner is other.example, not the seller, so a prefix test would be wrong; only the buyer's own list of issuers stops an unknown one",
+   "receipt": {
+    "version": "1",
+    "mode": "receipt_first_eip3009_nonce",
+    "issuer": "https://seller.example.other.example",
+    "payer": "0xc3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
+    "resource": "https://seller.example/data",
+    "termsHash": "0x47dd87c1c4143b75a34af8b5396df3dd08548489f7b62bcb62ab70945cea98f7",
+    "verdict": "approve",
+    "standing": {
+     "outcome": "pass"
+    },
+    "intentBinding": {
+     "outcome": "pass",
+     "policyVersion": "sha256:f7ab5574a9659b916c83c0066a557546ee5c9c0ff1eecfd07fa84bacefc4cf43"
+    },
+    "payToProof": {
+     "outcome": "absent"
+    },
+    "checkedAt": 1798300000,
+    "expiry": 1798300300,
+    "alg": "Ed25519",
+    "keyId": "key-1",
+    "signature": "0x65bdff30eda860389c8c049b2776f1d55f5d40743a6651353526bfc9e1767f771002cae5aeba5651f77b8c2e1edbd1016c0f3573342fffee022f07e2f2159400"
+   },
+   "accepted": {
+    "scheme": "exact",
+    "network": "eip155:8453",
+    "asset": "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+    "payTo": "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+    "amount": "10000",
+    "maxTimeoutSeconds": 300,
+    "extra": {
+     "name": "USD Coin",
+     "version": "2"
+    }
+   },
+   "requestedUrl": "https://seller.example/data",
+   "settledAt": 1798300060,
+   "jwks": {
+    "keys": [
+     {
+      "kty": "OKP",
+      "crv": "Ed25519",
+      "kid": "key-1",
+      "x": "552VlLIoGXPqzI2s8tI_oykEVX33DehmUtMsY2qn4EA"
+     }
+    ]
+   },
+   "policyObject": {
+    "intentBinding": {
+     "comparisons": [
+      [
+       "resource",
+       "resource",
+       "equals"
+      ],
+      [
+       "network",
+       "network",
+       "equals"
+      ],
+      [
+       "asset",
+       "asset",
+       "equals"
+      ],
+      [
+       "payTo",
+       "payTo",
+       "equals"
+      ],
+      [
+       "maxAmount",
+       "amount",
+       "at_least"
+      ]
+     ]
+    }
+   },
+   "publicSuffixes": [
+    "com",
+    "io",
+    "uk",
+    "co.uk",
+    "github.io"
+   ],
+   "authorization": {
+    "from": "0xc3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
+    "to": "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+    "value": "10000",
+    "validAfter": "0",
+    "validBefore": "1798300300",
+    "nonce": "0xaf8068c6e472eb953009defe0a836e2d3dd0b8282beaabae261228d81a4a2298"
+   }
+  },
+  {
+   "name": "same_address",
+   "expect": "ISSUER_IS_SELLER",
+   "why": "IP addresses are compared whole",
+   "receipt": {
+    "version": "1",
+    "mode": "receipt_first_eip3009_nonce",
+    "issuer": "https://192.0.2.10",
+    "payer": "0xc3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
+    "resource": "https://192.0.2.10/data",
+    "termsHash": "0x47dd87c1c4143b75a34af8b5396df3dd08548489f7b62bcb62ab70945cea98f7",
+    "verdict": "approve",
+    "standing": {
+     "outcome": "pass"
+    },
+    "intentBinding": {
+     "outcome": "pass",
+     "policyVersion": "sha256:f7ab5574a9659b916c83c0066a557546ee5c9c0ff1eecfd07fa84bacefc4cf43"
+    },
+    "payToProof": {
+     "outcome": "absent"
+    },
+    "checkedAt": 1798300000,
+    "expiry": 1798300300,
+    "alg": "Ed25519",
+    "keyId": "key-1",
+    "signature": "0x7fbe32551b4e6eb5de18dce0b63ab833471ffd99c3e30fcfe975ed0eed6d1b8bb6f7253840246f49be0c0856d56f1de1075ef9769f3f8fb4c828ec39fa58d10e"
+   },
+   "accepted": {
+    "scheme": "exact",
+    "network": "eip155:8453",
+    "asset": "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+    "payTo": "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+    "amount": "10000",
+    "maxTimeoutSeconds": 300,
+    "extra": {
+     "name": "USD Coin",
+     "version": "2"
+    }
+   },
+   "requestedUrl": "https://192.0.2.10/data",
+   "settledAt": 1798300060,
+   "jwks": {
+    "keys": [
+     {
+      "kty": "OKP",
+      "crv": "Ed25519",
+      "kid": "key-1",
+      "x": "552VlLIoGXPqzI2s8tI_oykEVX33DehmUtMsY2qn4EA"
+     }
+    ]
+   },
+   "policyObject": {
+    "intentBinding": {
+     "comparisons": [
+      [
+       "resource",
+       "resource",
+       "equals"
+      ],
+      [
+       "network",
+       "network",
+       "equals"
+      ],
+      [
+       "asset",
+       "asset",
+       "equals"
+      ],
+      [
+       "payTo",
+       "payTo",
+       "equals"
+      ],
+      [
+       "maxAmount",
+       "amount",
+       "at_least"
+      ]
+     ]
+    }
+   },
+   "publicSuffixes": [
+    "com",
+    "io",
+    "uk",
+    "co.uk",
+    "github.io"
+   ],
+   "authorization": {
+    "from": "0xc3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
+    "to": "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+    "value": "10000",
+    "validAfter": "0",
+    "validBefore": "1798300300",
+    "nonce": "0x104eb416dabaabf12776e2e6fbfb92beea64ba99fa17cc56795268b69f2698de"
+   }
+  },
+  {
+   "name": "two_addresses_same_ending",
+   "expect": "BOUND",
+   "why": "an address has no owner to read from its last two parts",
+   "receipt": {
+    "version": "1",
+    "mode": "receipt_first_eip3009_nonce",
+    "issuer": "https://192.0.2.10",
+    "payer": "0xc3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
+    "resource": "https://198.51.2.10/data",
+    "termsHash": "0x47dd87c1c4143b75a34af8b5396df3dd08548489f7b62bcb62ab70945cea98f7",
+    "verdict": "approve",
+    "standing": {
+     "outcome": "pass"
+    },
+    "intentBinding": {
+     "outcome": "pass",
+     "policyVersion": "sha256:f7ab5574a9659b916c83c0066a557546ee5c9c0ff1eecfd07fa84bacefc4cf43"
+    },
+    "payToProof": {
+     "outcome": "absent"
+    },
+    "checkedAt": 1798300000,
+    "expiry": 1798300300,
+    "alg": "Ed25519",
+    "keyId": "key-1",
+    "signature": "0x5dd23bf288002249bad46ee2e58b115f427581ab15aa441f6eff1deb4bfb4159e570ee100a4462e0989f6878e2b8253476e9f8ce59f6dd11fe0c6168d4b90506"
+   },
+   "accepted": {
+    "scheme": "exact",
+    "network": "eip155:8453",
+    "asset": "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+    "payTo": "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+    "amount": "10000",
+    "maxTimeoutSeconds": 300,
+    "extra": {
+     "name": "USD Coin",
+     "version": "2"
+    }
+   },
+   "requestedUrl": "https://198.51.2.10/data",
+   "settledAt": 1798300060,
+   "jwks": {
+    "keys": [
+     {
+      "kty": "OKP",
+      "crv": "Ed25519",
+      "kid": "key-1",
+      "x": "552VlLIoGXPqzI2s8tI_oykEVX33DehmUtMsY2qn4EA"
+     }
+    ]
+   },
+   "policyObject": {
+    "intentBinding": {
+     "comparisons": [
+      [
+       "resource",
+       "resource",
+       "equals"
+      ],
+      [
+       "network",
+       "network",
+       "equals"
+      ],
+      [
+       "asset",
+       "asset",
+       "equals"
+      ],
+      [
+       "payTo",
+       "payTo",
+       "equals"
+      ],
+      [
+       "maxAmount",
+       "amount",
+       "at_least"
+      ]
+     ]
+    }
+   },
+   "publicSuffixes": [
+    "com",
+    "io",
+    "uk",
+    "co.uk",
+    "github.io"
+   ],
+   "authorization": {
+    "from": "0xc3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
+    "to": "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+    "value": "10000",
+    "validAfter": "0",
+    "validBefore": "1798300300",
+    "nonce": "0x616a818db13747efad485982fcc83f1527d5d4286123c0f73ac5a7391c999b02"
    }
   }
  ]

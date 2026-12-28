@@ -14,20 +14,21 @@ sign = lambda r, k: "0x" + k.sign(bytes.fromhex(digest(bare(r))[2:])).hex()
 K1, K2 = test_key("1"), test_key("2")
 JWKS = {"keys": [jwk(K1, "key-1")]}
 POLICY = {"intentBinding": {"comparisons": [["resource", "resource", "equals"], ["network", "network", "equals"], ["asset", "asset", "equals"], ["payTo", "payTo", "equals"], ["maxAmount", "amount", "at_least"]]}}
+PSL = ["com", "io", "uk", "co.uk", "github.io"]      # rules copied from publicsuffix.org; "example" is not on the list
 PIN = "sha256:" + digest(POLICY)[2:]
 
 A = lambda b: "0x" + b * 20
 URL = "https://seller.example/data"
 acc = {"scheme": "exact", "network": "eip155:8453", "asset": A("a1"), "payTo": A("b2"), "amount": "10000", "maxTimeoutSeconds": 300, "extra": {"name": "USD Coin", "version": "2"}}
 base = {"version": "1", "mode": "receipt_first_eip3009_nonce", "issuer": "https://checker.example", "payer": A("c3"), "resource": URL, "termsHash": digest(acc), "verdict": "approve",
-        "standing": {"outcome": "pass"}, "intentBinding": {"outcome": "pass", "policyVersion": PIN}, "payToProof": {"outcome": "absent"}, "checkedAt": 1798300000, "expiry": 1798300300, "keyId": "key-1"}
+        "standing": {"outcome": "pass"}, "intentBinding": {"outcome": "pass", "policyVersion": PIN}, "payToProof": {"outcome": "absent"}, "checkedAt": 1798300000, "expiry": 1798300300, "alg": "Ed25519", "keyId": "key-1"}
 bare = lambda r: {k: v for k, v in r.items() if k != "signature"}
 
 
-def case(name, expect, why, receipt=None, accepted=None, nonce=None, settled=1798300060, requested=URL, jwks=JWKS, policy=POLICY, **auth):
+def case(name, expect, why, receipt=None, accepted=None, nonce=None, settled=1798300060, requested=URL, jwks=JWKS, policy=POLICY, psl=PSL, **auth):
     r, a = dict(receipt or base), accepted or acc
     r.setdefault("signature", sign(r, K1))
-    return {"name": name, "expect": expect, "why": why, "receipt": r, "accepted": a, "requestedUrl": requested, "settledAt": settled, "jwks": jwks, "policyObject": policy,
+    return {"name": name, "expect": expect, "why": why, "receipt": r, "accepted": a, "requestedUrl": requested, "settledAt": settled, "jwks": jwks, "policyObject": policy, "publicSuffixes": psl,
             "authorization": {"from": A("c3"), "to": A("b2"), "value": "10000", "validAfter": "0", "validBefore": "1798300300", "nonce": nonce or digest(bare(r)), **auth}}
 
 
@@ -39,6 +40,7 @@ rich = w(note="example.v1", evidenceHashes=["0x" + "11" * 32])
 used = "0x" + "5e" * 32
 no = lambda *ks: {k: v for k, v in base.items() if k not in ks}
 priced = {**acc, "extra": {**acc["extra"], "totalUsd": 0.006999999999999999, "rate": 1e-7}}
+site = lambda name, expect, why, issuer, url: case(name, expect, why, w(issuer=issuer, resource=url), requested=url)
 C = [
     case("bound", "BOUND", "every required field; the nonce is the receipt's digest"),
     case("extra_fields_covered", "BOUND", "extra fields are allowed and the digest covers them", rich),
@@ -73,8 +75,8 @@ C = [
     case("signed_the_hex_text", "BAD_SIGNATURE", "signed the 66 characters of the digest instead of its 32 bytes", {**base, "signature": "0x" + K1.sign(digest(base).encode()).hex()}),
     case("signature_uppercase", "BAD_SIGNATURE", "right signature, uppercase hex", {**base, "signature": "0x" + sign(base, K1)[2:].upper()}),
     case("missing_key_id", "MISSING_FIELD", "no key named", no("keyId")),
-    case("key_not_published", "KEY_NOT_FOUND", "the key that signed is no longer in the issuer's key list; a valid receipt stops verifying when its key is retired", jwks={"keys": [jwk(K2, "key-2")]}),
-    case("key_wrong_type", "KEY_NOT_FOUND", "the id exists but is not an Ed25519 key", jwks={"keys": [{"kty": "EC", "crv": "P-256", "kid": "key-1", "x": "AA", "y": "AA"}]}),
+    case("key_not_published", "KEY_NOT_PUBLISHED", "the key that signed is gone from the issuer's list; it has to stay there for the retention window", jwks={"keys": [jwk(K2, "key-2")]}),
+    case("key_wrong_type", "KEY_NOT_PUBLISHED", "the id exists but is not an Ed25519 key", jwks={"keys": [{"kty": "EC", "crv": "P-256", "kid": "key-1", "x": "AA", "y": "AA"}]}),
     case("other_algorithm_named", "WRONG_ALGORITHM", "the receipt names another algorithm", w(alg="ES256K")),
     case("issuer_is_an_address", "ISSUER_NOT_ORIGIN", "an address has no key list to look up", w(issuer=A("f6"))),
     case("issuer_plain_http", "ISSUER_NOT_ORIGIN", "the key list could be swapped on the way", w(issuer="http://checker.example")),
@@ -83,9 +85,22 @@ C = [
     case("policy_is_a_label", "POLICY_NOT_PINNED", "a version label can be republished with other rules", w(intentBinding={"outcome": "pass", "policyVersion": "1.2"})),
     case("policy_replaced", "POLICY_MISMATCH", "the issuer now serves fewer comparisons than the receipt was signed under", policy={"intentBinding": {"comparisons": [["network", "network", "equals"]]}}),
     case("policy_not_served", "POLICY_UNAVAILABLE", "the rules the receipt names cannot be fetched any more", policy=None),
-    case("seller_is_the_issuer", "BOUND", "the seller hosts the key list, signs its own approval, and every rule in the text passes; the binding shows who signed, not that they are independent of the payee", w(issuer="https://seller.example")),
+    case("missing_algorithm", "MISSING_ALGORITHM", "alg is required; a verifier with another default would check something else", no("alg")),
+    case("key_retired_still_published", "BOUND", "the issuer signs with key-2 now and keeps key-1 in the list", jwks={"keys": [jwk(K2, "key-2"), jwk(K1, "key-1")]}),
+    case("key_id_reassigned", "BAD_SIGNATURE", "key-1 now names another key", jwks={"keys": [jwk(K2, "key-1")]}),
+    case("seller_is_the_issuer", "ISSUER_IS_SELLER", "the seller hosts the key list and signs its own approval", w(issuer="https://seller.example")),
+    case("seller_other_port", "ISSUER_IS_SELLER", "same host on another port", w(issuer="https://seller.example:8443")),
+    site("seller_host_in_capitals", "ISSUER_IS_SELLER", "host names do not depend on case", "https://seller.example", "https://Seller.Example/data"),
+    case("seller_subdomain", "ISSUER_IS_SELLER", "another origin, the same owner", w(issuer="https://approve.seller.example")),
+    site("seller_parent_domain", "ISSUER_IS_SELLER", "the paid host is the subdomain", "https://seller.example", "https://api.seller.example/data"),
+    site("seller_subdomain_two_part_suffix", "ISSUER_IS_SELLER", "the owner is seller-name.co.uk", "https://approve.seller-name.co.uk", "https://seller-name.co.uk/data"),
+    site("two_owners_two_part_suffix", "BOUND", "a test on the last two labels would call both co.uk", "https://checker-name.co.uk", "https://seller-name.co.uk/data"),
+    site("two_owners_shared_host", "BOUND", "github.io is a public suffix, so these are two owners", "https://checker-name.github.io", "https://seller-name.github.io/data"),
+    case("lookalike_of_seller", "BOUND", "the owner is other.example, not the seller, so a prefix test would be wrong; only the buyer's own list of issuers stops an unknown one", w(issuer="https://seller.example.other.example")),
+    site("same_address", "ISSUER_IS_SELLER", "IP addresses are compared whole", "https://192.0.2.10", "https://192.0.2.10/data"),
+    site("two_addresses_same_ending", "BOUND", "an address has no owner to read from its last two parts", "https://192.0.2.10", "https://198.51.2.10/data"),
 ]
-doc = {"about": "Mode 1 (receipt-first) for exact/EIP-3009, following the text in x402 issue 4932 as of 2026-12-27 23:53Z. Draft, not adopted. Keys, sites and addresses are made up.",
+doc = {"about": "Mode 1 (receipt-first) for exact/EIP-3009, following the text in x402 issue 4932 as of 2026-12-28 00:44Z. Draft, not adopted. Keys, sites and addresses are made up.",
        "receiptDigest": "0x + sha256(JCS(receipt without signature))", "cases": C}
 Path(__file__).with_name("vectors.json").write_text(json.dumps(doc, indent=1) + "\n")
 print(len(C), "cases")
