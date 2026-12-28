@@ -92,6 +92,10 @@
       "description": "Checks whether a Hyperliquid trade is the one a prior signed review verdict approved. Input: the signed verdict event and the order terms it bound (account, coin, side, largest size, worst price). Before an order exists it returns status no_order and the client order id to put on the order. Afterwards it returns valid, stale, unfilled, unconfirmed, not_approved or invalid, with each check. Reads Hyperliquid's public API; places no orders. Free, no sign-in."
     },
     {
+      "name": "quick_check",
+      "description": "Quick check before an agent acts: payment, transaction, tool call or command. Rules-only pass/review/block, signed. Sanctions, token drains, your spend limits. Fixed rules, no model. Tells you what was checked and what was not. 'pass' means no rule was broken, not that the action is a good idea: use review for that."
+    },
+    {
       "name": "trade_record",
       "description": "Returns the verify_trade result as a record signed by invinoveritas, to give to whoever the trade answers to. Same input as verify_trade. The trade is checked first: with no order, no fill, or terms the verdict did not bind, nothing is charged. A trade that broke its approved terms gets a record saying so. Places no orders. 100 sats."
     },

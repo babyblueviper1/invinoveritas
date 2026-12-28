@@ -297,6 +297,7 @@ curl -s -X POST https://api.babyblueviper.com/owner/controls -H "Authorization: 
 | `POST /web-act` | Alias for `/browse` for Browser-as-a-Service actions |
 | `POST /execute` | Paid tiered Docker-isolated Python job with resource limits, queueing, cleanup, and audit hashes |
 | `POST /prove` | Paid redacted signed audit proof |
+| `POST /quick-check` | 30 sats (about 1.4 cents). Rules-only `pass` / `review` / `block` on one agent action (payment, transaction, tool call, command), signed. Checks the OFAC SDN list, unlimited token approvals, look-alike and mistyped addresses, leaked keys, destructive commands and your own limits, and lists what it did not check. `pass` means no rule was broken, not an approval; `/review` is the full version |
 | `POST /witness` | Paid notarization of a third party's exact claim bytes — unmodified, unjudged, source marked self-declared |
 | `GET /execution/status` | Execution-layer counters and audit trail summaries |
 | `GET /metrics/execution` | Execution-layer CPU/RAM/load, queue, tier, Docker, and scaling metrics |
