@@ -1,0 +1,99 @@
+// check.mjs -- the rules of check.py written a second time, sharing no code with it. Node 18 or later, no packages, no network.
+//   node check.mjs                 runs every case in vectors.json and buyer_list.json
+//   node check.mjs my_case.json    one case
+// Differences from check.py: Ed25519 comes from node:crypto, and JSON integers beyond 2^53 are not refused here.
+import { createHash, createPublicKey, verify } from "node:crypto";
+import { readFileSync } from "node:fs";
+
+const REQUIRED = ["version", "mode", "issuer", "payer", "resource", "termsHash", "verdict", "standing", "intentBinding", "payToProof", "checkedAt", "expiry", "keyId", "signature"];
+const PAYTO_OK = ["verified", "absent", "unchecked", "forwarded", "malformed"];
+
+// JCS for ASCII keys: JSON.stringify already writes numbers and strings the way RFC 8785 asks.
+const jcs = (x) => Array.isArray(x) ? "[" + x.map(jcs).join(",") + "]"
+  : x && typeof x === "object" ? "{" + Object.keys(x).sort().map((k) => JSON.stringify(k) + ":" + jcs(x[k])).join(",") + "}"
+  : JSON.stringify(x);
+const sha = (o) => createHash("sha256").update(jcs(o)).digest("hex");
+const low = (s) => String(s).toLowerCase();
+
+// Registrable domain by the Public Suffix List algorithm, with its default rule "*". IP addresses and bare suffixes stand for themselves.
+function owner(host, rules) {
+  host = host.replace(/\.$/, "");
+  if (/^[0-9.]+$/.test(host) || host.startsWith("[")) return host;
+  const labels = host.split(".");
+  let suffix = 1;
+  for (const rule of rules) {
+    const exception = rule.startsWith("!");
+    const parts = rule.replace(/^!/, "").split(".");
+    if (parts.length > labels.length) continue;
+    const tail = labels.slice(-parts.length);
+    if (!parts.every((p, i) => p === "*" || p === tail[i])) continue;
+    if (exception) { suffix = parts.length - 1; break; }
+    suffix = Math.max(suffix, parts.length);
+  }
+  return labels.length > suffix ? labels.slice(-suffix - 1).join(".") : host;
+}
+
+function issuerKey(jwks, kid) {
+  const found = (jwks?.keys ?? []).filter((k) => k.kid === kid);
+  return found.length === 1 && found[0].kty === "OKP" && found[0].crv === "Ed25519" ? found[0] : null;
+}
+
+const thumbprint = (k) => createHash("sha256").update(jcs({ crv: k.crv, kty: k.kty, x: k.x })).digest("base64url");   // RFC 7638
+
+function check({ receipt: r, accepted, authorization: au, requestedUrl, settledAt, jwks, policyObject, publicSuffixes }) {
+  if ("nonce" in r || "authorizationHash" in r) return "NONCE_IN_RECEIPT";
+  if (REQUIRED.some((k) => r[k] === undefined || r[k] === null || r[k] === "")) return "MISSING_FIELD";
+  if (r.version !== "1" || r.mode !== "receipt_first_eip3009_nonce") return "WRONG_MODE";
+  for (const k of ["from", "to", "value", "validBefore", "nonce"]) if (au[k] === undefined || au[k] === null) throw new Error("authorization has no " + k);
+  const { signature, ...body } = r;
+  const digest = sha(body);
+  if (low(au.nonce) !== "0x" + digest) return "NONCE_NOT_RECEIPT_DIGEST";
+  let issuer;
+  try { issuer = new URL(r.issuer); } catch { return "ISSUER_NOT_ORIGIN"; }
+  if (issuer.protocol !== "https:" || issuer.origin !== r.issuer) return "ISSUER_NOT_ORIGIN";
+  if (!r.alg) return "MISSING_ALGORITHM";
+  if (r.alg !== "Ed25519") return "WRONG_ALGORITHM";
+  const key = issuerKey(jwks, r.keyId);
+  if (!key) return "KEY_NOT_PUBLISHED";
+  if (!/^0x[0-9a-f]{128}$/.test(signature)
+    || !verify(null, Buffer.from(digest, "hex"), createPublicKey({ key, format: "jwk" }), Buffer.from(signature.slice(2), "hex"))) return "BAD_SIGNATURE";
+  if (low(r.termsHash) !== "0x" + sha(accepted)) return "TERMS_MISMATCH";
+  if (r.resource !== requestedUrl) return "RESOURCE_MISMATCH";
+  if (owner(issuer.hostname, publicSuffixes) === owner(new URL(r.resource).hostname, publicSuffixes)) return "ISSUER_IS_SELLER";
+  if (low(r.payer) !== low(au.from)) return "PAYER_MISMATCH";
+  if (low(au.to) !== low(accepted.payTo) || String(au.value) !== String(accepted.amount)) return "PAYMENT_NOT_TERMS";
+  if (r.verdict !== "approve") return "NOT_APPROVED";
+  if (r.standing.outcome !== "pass" || r.intentBinding.outcome !== "pass") return "EVIDENCE_FAILED";
+  if (!PAYTO_OK.includes(r.payToProof.outcome)) return "PAYTO_FAILED";
+  const policy = r.intentBinding.policyVersion;
+  if (!/^sha256:[0-9a-f]{64}$/.test(policy)) return "POLICY_NOT_PINNED";
+  if (policyObject === null) return "POLICY_UNAVAILABLE";
+  if (policy !== "sha256:" + sha(policyObject)) return "POLICY_MISMATCH";
+  if (!(Number(au.validBefore) <= Number(r.expiry))) return "AUTHORIZATION_OUTLIVES_RECEIPT";
+  if (!(Number(r.checkedAt) <= Number(settledAt) && Number(settledAt) <= Number(r.expiry))) return "OUTSIDE_RECEIPT_WINDOW";
+  return "BOUND";
+}
+
+// The buyer's own list comes last. No list: the check does not apply. An empty list accepts no issuer.
+function decide(c) {
+  const out = check(c);
+  if (out !== "BOUND" || c.acceptedKeys === undefined || c.acceptedKeys === null) return out;
+  return c.acceptedKeys.includes(thumbprint(issuerKey(c.jwks, c.receipt.keyId))) ? "BOUND" : "ISSUER_NOT_ALLOWED";
+}
+
+const load = (file) => JSON.parse(readFileSync(file, "utf8"));
+if (process.argv[2]) {
+  const out = decide(load(process.argv[2]));
+  console.log(out);
+  process.exit(out === "BOUND" ? 0 : 1);
+}
+let bad = 0;
+for (const file of ["vectors.json", "buyer_list.json"]) {
+  for (const c of load(new URL(file, import.meta.url)).cases) {
+    const got = decide(c);
+    if (got !== c.expect) bad += 1;
+    console.log(got === c.expect ? "PASS" : "FAIL", c.name, got);
+  }
+}
+console.log(bad ? `${bad} FAILED` : "ALL PASS");
+process.exit(bad ? 1 : 0);

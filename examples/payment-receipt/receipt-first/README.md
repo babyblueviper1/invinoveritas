@@ -10,6 +10,7 @@ receiptDigest = 0x + sha256(JCS(every field of the receipt except "signature"))
 
 ```
 python3 check.py                # the 57 frozen cases and the 12 buyer-list cases, standard library only, no network
+node check.mjs                   # the same 69 cases in a second implementation that shares no code with check.py
 python3 check.py my_case.json   # your own case
 python3 settled_runs.py         # 16 real settled purchases against the same text
 ```
