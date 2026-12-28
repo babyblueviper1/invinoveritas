@@ -6,7 +6,7 @@ from pathlib import Path
 
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
-from check import digest, thumbprint
+from check import digest, jcs, thumbprint
 
 test_key = lambda name: Ed25519PrivateKey.from_private_bytes(hashlib.sha256(f"receipt-first test key {name}".encode()).digest())
 jwk = lambda k, kid: {"kty": "OKP", "crv": "Ed25519", "kid": kid, "x": base64.urlsafe_b64encode(k.public_key().public_bytes_raw()).decode().rstrip("=")}
@@ -27,7 +27,7 @@ bare = lambda r: {k: v for k, v in r.items() if k != "signature"}
 
 def case(name, expect, why, receipt=None, accepted=None, nonce=None, settled=1798300060, requested=URL, jwks=JWKS, policy=POLICY, psl=PSL, **auth):
     r, a = dict(receipt or base), accepted or acc
-    r.setdefault("signature", sign(r, K1))
+    if "signature" not in r: r["signature"] = sign(r, K1)
     return {"name": name, "expect": expect, "why": why, "receipt": r, "accepted": a, "requestedUrl": requested, "settledAt": settled, "jwks": jwks, "policyObject": policy, "publicSuffixes": psl,
             "authorization": {"from": A("c3"), "to": A("b2"), "value": "10000", "validAfter": "0", "validBefore": "1798300300", "nonce": nonce or digest(bare(r)), **auth}}
 
@@ -45,6 +45,21 @@ site = lambda name, expect, why, issuer, url: case(name, expect, why, w(issuer=i
 
 def lost(field, expect, why):
     c = case("authorization_without_" + field, expect, why); del c["authorization"][field]; return c
+
+
+def careless(o, written):
+    """The digest a checker gets when it writes `written` where the value marked "@" is, instead of refusing."""
+    return "0x" + hashlib.sha256(jcs(o).replace(b'"@"', written.encode())).hexdigest()
+
+
+def bad_terms(name, why, value, written):
+    terms = lambda v: {**acc, "extra": {**acc["extra"], "limit": v}}
+    return case(name, "NOT_CANONICAL", why, w(termsHash=careless(terms("@"), written)), accepted=terms(value))
+
+
+def bad_receipt(name, why, value):
+    r = w(note="@"); r["signature"] = sign(r, K1)
+    return case(name, "NOT_CANONICAL", why, {**r, "note": value}, nonce=used)
 
 
 C = [
@@ -112,10 +127,15 @@ C = [
     case("valid_before_null", "AUTHORIZATION_OUTLIVES_RECEIPT", "present but null", validBefore=None),
     case("valid_before_empty", "AUTHORIZATION_OUTLIVES_RECEIPT", "an empty string read as the number 0 would pass", validBefore=""),
     site("two_addresses_same_ending", "BOUND", "an address has no owner to read from its last two parts", "https://192.0.2.10", "https://198.51.2.10/data"),
+    bad_terms("terms_whole_number_too_large", "2^53 + 1 in the accepted terms; JSON.parse reads 2^53, and a checker that hashes that finds a matching termsHash", 2 ** 53 + 1, "9007199254740992"),
+    bad_terms("terms_number_not_finite", "1e400 in the accepted terms; JSON.parse reads Infinity, JSON.stringify writes null, and that termsHash matches", float("inf"), "null"),
+    bad_receipt("receipt_whole_number_too_large", "in the receipt itself, with a nonce that is wrong as well; the number is reported first", 2 ** 53 + 1),
+    bad_receipt("receipt_unpaired_surrogate", "a string that is not valid Unicode has no JCS form", "\ud800"),
+    case("keys_ordered_by_utf16", "BOUND", "JCS sorts keys by UTF-16 unit, so U+1F600 comes before U+FB33; sorting by code point gives another digest", w(**{"\ufb33": 1, "\U0001f600": 2})),
 ]
 doc = {"about": "Mode 1 (receipt-first) for exact/EIP-3009, following the text in x402 issue 4932 as of 2026-12-28 00:44Z. Draft, not adopted. Keys, sites and addresses are made up.",
        "receiptDigest": "0x + sha256(JCS(receipt without signature))", "cases": C}
-Path(__file__).with_name("vectors.json").write_text(json.dumps(doc, indent=1) + "\n")
+Path(__file__).with_name("vectors.json").write_text(json.dumps(doc, indent=1).replace(": Infinity", ": 1e400") + "\n")
 
 T = lambda *ks: [thumbprint(k.public_key().public_bytes_raw()) for k in ks]
 

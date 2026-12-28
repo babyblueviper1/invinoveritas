@@ -1,18 +1,25 @@
 // check.mjs -- the rules of check.py written a second time, sharing no code with it. Node 18 or later, no packages, no network.
 //   node check.mjs                 runs every case in vectors.json and buyer_list.json
 //   node check.mjs my_case.json    one case
-// Differences from check.py: Ed25519 comes from node:crypto, and JSON integers beyond 2^53 are not refused here.
+// Ed25519 comes from node:crypto.
 import { createHash, createPublicKey, verify } from "node:crypto";
 import { readFileSync } from "node:fs";
 
 const REQUIRED = ["version", "mode", "issuer", "payer", "resource", "termsHash", "verdict", "standing", "intentBinding", "payToProof", "checkedAt", "expiry", "keyId", "signature"];
 const PAYTO_OK = ["verified", "absent", "unchecked", "forwarded", "malformed"];
 
-// JCS for ASCII keys: JSON.stringify already writes numbers and strings the way RFC 8785 asks.
-const jcs = (x) => Array.isArray(x) ? "[" + x.map(jcs).join(",") + "]"
-  : x && typeof x === "object" ? "{" + Object.keys(x).sort().map((k) => JSON.stringify(k) + ":" + jcs(x[k])).join(",") + "}"
-  : JSON.stringify(x);
+// JCS (RFC 8785). JSON.stringify writes numbers and strings the right way and sort() orders keys by UTF-16 unit, but it does not refuse
+// what JCS cannot carry: Infinity becomes null, and JSON.parse has already rounded a whole number beyond 2^53 - 1.
+class NotCanonical extends Error {}
+function jcs(x) {
+  if (typeof x === "number" && !(Math.abs(x) < 2 ** 53)) throw new NotCanonical();
+  if (typeof x === "string" && /\p{Surrogate}/u.test(x)) throw new NotCanonical();   // an unpaired surrogate
+  if (Array.isArray(x)) return "[" + x.map(jcs).join(",") + "]";
+  if (x && typeof x === "object") return "{" + Object.keys(x).sort().map((k) => jcs(k) + ":" + jcs(x[k])).join(",") + "}";
+  return JSON.stringify(x);
+}
 const sha = (o) => createHash("sha256").update(jcs(o)).digest("hex");
+const trySha = (o) => { try { return sha(o); } catch (e) { if (e instanceof NotCanonical) return null; throw e; } };
 const low = (s) => String(s).toLowerCase();
 const same = (a, b) => a !== undefined && a !== null && a !== "" && low(a) === low(b);   // an absent field equals nothing
 const uint = (x) => /^[0-9]+$/.test(String(x)) ? Number(x) : NaN;                         // Number("") would be 0
@@ -47,7 +54,8 @@ function check({ receipt: r, accepted, authorization: au, requestedUrl, settledA
   if (REQUIRED.some((k) => r[k] === undefined || r[k] === null || r[k] === "")) return "MISSING_FIELD";
   if (r.version !== "1" || r.mode !== "receipt_first_eip3009_nonce") return "WRONG_MODE";
   const { signature, ...body } = r;
-  const digest = sha(body);
+  const digest = trySha(body), terms = trySha(accepted);
+  if (!digest || !terms) return "NOT_CANONICAL";
   if (!same(au.nonce, "0x" + digest)) return "NONCE_NOT_RECEIPT_DIGEST";
   let issuer;
   try { issuer = new URL(r.issuer); } catch { return "ISSUER_NOT_ORIGIN"; }
@@ -58,7 +66,7 @@ function check({ receipt: r, accepted, authorization: au, requestedUrl, settledA
   if (!key) return "KEY_NOT_PUBLISHED";
   if (!/^0x[0-9a-f]{128}$/.test(signature)
     || !verify(null, Buffer.from(digest, "hex"), createPublicKey({ key, format: "jwk" }), Buffer.from(signature.slice(2), "hex"))) return "BAD_SIGNATURE";
-  if (low(r.termsHash) !== "0x" + sha(accepted)) return "TERMS_MISMATCH";
+  if (low(r.termsHash) !== "0x" + terms) return "TERMS_MISMATCH";
   if (r.resource !== requestedUrl) return "RESOURCE_MISMATCH";
   if (owner(issuer.hostname, publicSuffixes) === owner(new URL(r.resource).hostname, publicSuffixes)) return "ISSUER_IS_SELLER";
   if (!same(au.from, r.payer)) return "PAYER_MISMATCH";
@@ -69,7 +77,7 @@ function check({ receipt: r, accepted, authorization: au, requestedUrl, settledA
   const policy = r.intentBinding.policyVersion;
   if (!/^sha256:[0-9a-f]{64}$/.test(policy)) return "POLICY_NOT_PINNED";
   if (policyObject === null) return "POLICY_UNAVAILABLE";
-  if (policy !== "sha256:" + sha(policyObject)) return "POLICY_MISMATCH";
+  if (policy !== "sha256:" + trySha(policyObject)) return "POLICY_MISMATCH";
   if (!(uint(au.validBefore) <= Number(r.expiry))) return "AUTHORIZATION_OUTLIVES_RECEIPT";
   if (!(Number(r.checkedAt) <= Number(settledAt) && Number(settledAt) <= Number(r.expiry))) return "OUTSIDE_RECEIPT_WINDOW";
   return "BOUND";

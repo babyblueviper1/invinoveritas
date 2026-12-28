@@ -14,7 +14,8 @@ The signature is Ed25519 over the 32 raw bytes of that digest. "jwks" is what th
 (publicsuffix.org); in ASCII form (xn--); a case carries only the ones it needs. Nothing is fetched here.
 "acceptedKeys" is the buyer's own list: RFC 7638 thumbprints of the issuer keys it accepts. Without one, the receipt is
 only checked against itself and the buyer still has to decide about the issuer.
-JCS here covers every JSON value with ASCII keys; integers beyond 2^53 are refused.
+JCS refuses non-finite numbers, whole numbers beyond 2^53 - 1 (a parser that reads doubles has already rounded them) and
+unpaired surrogates.
 """
 import base64, hashlib, ipaddress, json, math, re, sys
 from decimal import Decimal
@@ -29,10 +30,8 @@ PAYTO_OK = ("verified", "absent", "unchecked", "forwarded", "malformed")      # 
 
 def number(x):
     """A JSON number the way JCS (ECMAScript) writes it."""
-    if isinstance(x, int):
-        if abs(x) > 2 ** 53: raise ValueError("integer too large for JCS")
-        return str(x)
-    if not math.isfinite(x): raise ValueError("not a JSON number")
+    if abs(x) >= 2 ** 53 or not math.isfinite(x): raise ValueError("JCS cannot carry this number")      # every double from 2^53 up is whole
+    if isinstance(x, int): return str(x)
     if x == 0: return "0"
     sign, digits, e = Decimal(repr(x)).normalize().as_tuple(); d = "".join(map(str, digits)); k = len(d); n = k + e
     if k <= n <= 21: s = d + "0" * (n - k)
@@ -45,12 +44,11 @@ def number(x):
 def jcs(o):
     def w(x):
         if isinstance(x, dict):
-            if any(not k.isascii() for k in x): raise ValueError("non-ASCII key")
-            return "{" + ",".join(json.dumps(k) + ":" + w(x[k]) for k in sorted(x)) + "}"
+            return "{" + ",".join(w(k) + ":" + w(x[k]) for k in sorted(x, key=lambda k: k.encode("utf-16-be", "surrogatepass"))) + "}"
         if isinstance(x, list): return "[" + ",".join(map(w, x)) + "]"
         if isinstance(x, (int, float)) and not isinstance(x, bool): return number(x)
         return json.dumps(x, ensure_ascii=False)
-    return w(o).encode()
+    return w(o).encode()                                          # an unpaired surrogate raises a ValueError here
 
 
 digest = lambda o: "0x" + hashlib.sha256(jcs(o)).hexdigest()
@@ -110,7 +108,9 @@ def check(c):
     pv = r["intentBinding"].get("policyVersion")
     if not re.fullmatch(r"sha256:[0-9a-f]{64}", str(pv)): return "POLICY_NOT_PINNED"
     if c["policyObject"] is None: return "POLICY_UNAVAILABLE"
-    if pv != "sha256:" + digest(c["policyObject"])[2:]: return "POLICY_MISMATCH"
+    try: same_policy = pv == "sha256:" + digest(c["policyObject"])[2:]
+    except ValueError: same_policy = False
+    if not same_policy: return "POLICY_MISMATCH"
     if uint(au.get("validBefore")) is None or uint(au["validBefore"]) > int(r["expiry"]): return "AUTHORIZATION_OUTLIVES_RECEIPT"
     if not int(r["checkedAt"]) <= int(c["settledAt"]) <= int(r["expiry"]): return "OUTSIDE_RECEIPT_WINDOW"
     return "BOUND"

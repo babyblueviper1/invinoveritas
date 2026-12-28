@@ -6290,6 +6290,507 @@
     "validBefore": "1798300300",
     "nonce": "0x616a818db13747efad485982fcc83f1527d5d4286123c0f73ac5a7391c999b02"
    }
+  },
+  {
+   "name": "terms_whole_number_too_large",
+   "expect": "NOT_CANONICAL",
+   "why": "2^53 + 1 in the accepted terms; JSON.parse reads 2^53, and a checker that hashes that finds a matching termsHash",
+   "receipt": {
+    "version": "1",
+    "mode": "receipt_first_eip3009_nonce",
+    "issuer": "https://checker.example",
+    "payer": "0xc3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
+    "resource": "https://seller.example/data",
+    "termsHash": "0x9ba1c4d9e507522fa0bd0997ac805d02866d8007b4e548fb9496b099714eb98d",
+    "verdict": "approve",
+    "standing": {
+     "outcome": "pass"
+    },
+    "intentBinding": {
+     "outcome": "pass",
+     "policyVersion": "sha256:f7ab5574a9659b916c83c0066a557546ee5c9c0ff1eecfd07fa84bacefc4cf43"
+    },
+    "payToProof": {
+     "outcome": "absent"
+    },
+    "checkedAt": 1798300000,
+    "expiry": 1798300300,
+    "alg": "Ed25519",
+    "keyId": "key-1",
+    "signature": "0xbb1430a88a372f4db4848b0e1798b4b09cd20b295ad1ce8512130d42ae211e21a9ee855e4720429ae038ad5ae9ef67679d9e6b2bfc8e5c639a4a1907bb498601"
+   },
+   "accepted": {
+    "scheme": "exact",
+    "network": "eip155:8453",
+    "asset": "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+    "payTo": "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+    "amount": "10000",
+    "maxTimeoutSeconds": 300,
+    "extra": {
+     "name": "USD Coin",
+     "version": "2",
+     "limit": 9007199254740993
+    }
+   },
+   "requestedUrl": "https://seller.example/data",
+   "settledAt": 1798300060,
+   "jwks": {
+    "keys": [
+     {
+      "kty": "OKP",
+      "crv": "Ed25519",
+      "kid": "key-1",
+      "x": "552VlLIoGXPqzI2s8tI_oykEVX33DehmUtMsY2qn4EA"
+     }
+    ]
+   },
+   "policyObject": {
+    "intentBinding": {
+     "comparisons": [
+      [
+       "resource",
+       "resource",
+       "equals"
+      ],
+      [
+       "network",
+       "network",
+       "equals"
+      ],
+      [
+       "asset",
+       "asset",
+       "equals"
+      ],
+      [
+       "payTo",
+       "payTo",
+       "equals"
+      ],
+      [
+       "maxAmount",
+       "amount",
+       "at_least"
+      ]
+     ]
+    }
+   },
+   "publicSuffixes": [
+    "com",
+    "io",
+    "uk",
+    "co.uk",
+    "github.io"
+   ],
+   "authorization": {
+    "from": "0xc3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
+    "to": "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+    "value": "10000",
+    "validAfter": "0",
+    "validBefore": "1798300300",
+    "nonce": "0x23dcfbfe3ff4c7b565849d404def488e7d2faa18b5aad974136bd0ae84451f09"
+   }
+  },
+  {
+   "name": "terms_number_not_finite",
+   "expect": "NOT_CANONICAL",
+   "why": "1e400 in the accepted terms; JSON.parse reads Infinity, JSON.stringify writes null, and that termsHash matches",
+   "receipt": {
+    "version": "1",
+    "mode": "receipt_first_eip3009_nonce",
+    "issuer": "https://checker.example",
+    "payer": "0xc3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
+    "resource": "https://seller.example/data",
+    "termsHash": "0xbb594b8ee452d5ecdde082f01177ff53ce0a43a3ad777b3cfee7ea3b5cd82be6",
+    "verdict": "approve",
+    "standing": {
+     "outcome": "pass"
+    },
+    "intentBinding": {
+     "outcome": "pass",
+     "policyVersion": "sha256:f7ab5574a9659b916c83c0066a557546ee5c9c0ff1eecfd07fa84bacefc4cf43"
+    },
+    "payToProof": {
+     "outcome": "absent"
+    },
+    "checkedAt": 1798300000,
+    "expiry": 1798300300,
+    "alg": "Ed25519",
+    "keyId": "key-1",
+    "signature": "0x40af005fd65db6be0676a049796a5b2d308bcc5b272d523c82712a3c62e695ca746afa3e85baf3f816c8ca12be20713e272eea15c636a8c838e41869fbce960f"
+   },
+   "accepted": {
+    "scheme": "exact",
+    "network": "eip155:8453",
+    "asset": "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+    "payTo": "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+    "amount": "10000",
+    "maxTimeoutSeconds": 300,
+    "extra": {
+     "name": "USD Coin",
+     "version": "2",
+     "limit": 1e400
+    }
+   },
+   "requestedUrl": "https://seller.example/data",
+   "settledAt": 1798300060,
+   "jwks": {
+    "keys": [
+     {
+      "kty": "OKP",
+      "crv": "Ed25519",
+      "kid": "key-1",
+      "x": "552VlLIoGXPqzI2s8tI_oykEVX33DehmUtMsY2qn4EA"
+     }
+    ]
+   },
+   "policyObject": {
+    "intentBinding": {
+     "comparisons": [
+      [
+       "resource",
+       "resource",
+       "equals"
+      ],
+      [
+       "network",
+       "network",
+       "equals"
+      ],
+      [
+       "asset",
+       "asset",
+       "equals"
+      ],
+      [
+       "payTo",
+       "payTo",
+       "equals"
+      ],
+      [
+       "maxAmount",
+       "amount",
+       "at_least"
+      ]
+     ]
+    }
+   },
+   "publicSuffixes": [
+    "com",
+    "io",
+    "uk",
+    "co.uk",
+    "github.io"
+   ],
+   "authorization": {
+    "from": "0xc3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
+    "to": "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+    "value": "10000",
+    "validAfter": "0",
+    "validBefore": "1798300300",
+    "nonce": "0x92415836934b89eccdddb94a184028465173dceaf6e84e485c8fe62ff782a749"
+   }
+  },
+  {
+   "name": "receipt_whole_number_too_large",
+   "expect": "NOT_CANONICAL",
+   "why": "in the receipt itself, with a nonce that is wrong as well; the number is reported first",
+   "receipt": {
+    "version": "1",
+    "mode": "receipt_first_eip3009_nonce",
+    "issuer": "https://checker.example",
+    "payer": "0xc3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
+    "resource": "https://seller.example/data",
+    "termsHash": "0x47dd87c1c4143b75a34af8b5396df3dd08548489f7b62bcb62ab70945cea98f7",
+    "verdict": "approve",
+    "standing": {
+     "outcome": "pass"
+    },
+    "intentBinding": {
+     "outcome": "pass",
+     "policyVersion": "sha256:f7ab5574a9659b916c83c0066a557546ee5c9c0ff1eecfd07fa84bacefc4cf43"
+    },
+    "payToProof": {
+     "outcome": "absent"
+    },
+    "checkedAt": 1798300000,
+    "expiry": 1798300300,
+    "alg": "Ed25519",
+    "keyId": "key-1",
+    "note": 9007199254740993,
+    "signature": "0x3297dba945082474a0f92fe59262ac7597a7722c64ffd1b33f8f9cf36b8dfeb315d73d0aad8ebc318303b2076e47bbd4fce113b7df086ec2c62703658331fe0e"
+   },
+   "accepted": {
+    "scheme": "exact",
+    "network": "eip155:8453",
+    "asset": "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+    "payTo": "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+    "amount": "10000",
+    "maxTimeoutSeconds": 300,
+    "extra": {
+     "name": "USD Coin",
+     "version": "2"
+    }
+   },
+   "requestedUrl": "https://seller.example/data",
+   "settledAt": 1798300060,
+   "jwks": {
+    "keys": [
+     {
+      "kty": "OKP",
+      "crv": "Ed25519",
+      "kid": "key-1",
+      "x": "552VlLIoGXPqzI2s8tI_oykEVX33DehmUtMsY2qn4EA"
+     }
+    ]
+   },
+   "policyObject": {
+    "intentBinding": {
+     "comparisons": [
+      [
+       "resource",
+       "resource",
+       "equals"
+      ],
+      [
+       "network",
+       "network",
+       "equals"
+      ],
+      [
+       "asset",
+       "asset",
+       "equals"
+      ],
+      [
+       "payTo",
+       "payTo",
+       "equals"
+      ],
+      [
+       "maxAmount",
+       "amount",
+       "at_least"
+      ]
+     ]
+    }
+   },
+   "publicSuffixes": [
+    "com",
+    "io",
+    "uk",
+    "co.uk",
+    "github.io"
+   ],
+   "authorization": {
+    "from": "0xc3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
+    "to": "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+    "value": "10000",
+    "validAfter": "0",
+    "validBefore": "1798300300",
+    "nonce": "0x5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e"
+   }
+  },
+  {
+   "name": "receipt_unpaired_surrogate",
+   "expect": "NOT_CANONICAL",
+   "why": "a string that is not valid Unicode has no JCS form",
+   "receipt": {
+    "version": "1",
+    "mode": "receipt_first_eip3009_nonce",
+    "issuer": "https://checker.example",
+    "payer": "0xc3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
+    "resource": "https://seller.example/data",
+    "termsHash": "0x47dd87c1c4143b75a34af8b5396df3dd08548489f7b62bcb62ab70945cea98f7",
+    "verdict": "approve",
+    "standing": {
+     "outcome": "pass"
+    },
+    "intentBinding": {
+     "outcome": "pass",
+     "policyVersion": "sha256:f7ab5574a9659b916c83c0066a557546ee5c9c0ff1eecfd07fa84bacefc4cf43"
+    },
+    "payToProof": {
+     "outcome": "absent"
+    },
+    "checkedAt": 1798300000,
+    "expiry": 1798300300,
+    "alg": "Ed25519",
+    "keyId": "key-1",
+    "note": "\ud800",
+    "signature": "0x3297dba945082474a0f92fe59262ac7597a7722c64ffd1b33f8f9cf36b8dfeb315d73d0aad8ebc318303b2076e47bbd4fce113b7df086ec2c62703658331fe0e"
+   },
+   "accepted": {
+    "scheme": "exact",
+    "network": "eip155:8453",
+    "asset": "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+    "payTo": "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+    "amount": "10000",
+    "maxTimeoutSeconds": 300,
+    "extra": {
+     "name": "USD Coin",
+     "version": "2"
+    }
+   },
+   "requestedUrl": "https://seller.example/data",
+   "settledAt": 1798300060,
+   "jwks": {
+    "keys": [
+     {
+      "kty": "OKP",
+      "crv": "Ed25519",
+      "kid": "key-1",
+      "x": "552VlLIoGXPqzI2s8tI_oykEVX33DehmUtMsY2qn4EA"
+     }
+    ]
+   },
+   "policyObject": {
+    "intentBinding": {
+     "comparisons": [
+      [
+       "resource",
+       "resource",
+       "equals"
+      ],
+      [
+       "network",
+       "network",
+       "equals"
+      ],
+      [
+       "asset",
+       "asset",
+       "equals"
+      ],
+      [
+       "payTo",
+       "payTo",
+       "equals"
+      ],
+      [
+       "maxAmount",
+       "amount",
+       "at_least"
+      ]
+     ]
+    }
+   },
+   "publicSuffixes": [
+    "com",
+    "io",
+    "uk",
+    "co.uk",
+    "github.io"
+   ],
+   "authorization": {
+    "from": "0xc3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
+    "to": "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+    "value": "10000",
+    "validAfter": "0",
+    "validBefore": "1798300300",
+    "nonce": "0x5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e"
+   }
+  },
+  {
+   "name": "keys_ordered_by_utf16",
+   "expect": "BOUND",
+   "why": "JCS sorts keys by UTF-16 unit, so U+1F600 comes before U+FB33; sorting by code point gives another digest",
+   "receipt": {
+    "version": "1",
+    "mode": "receipt_first_eip3009_nonce",
+    "issuer": "https://checker.example",
+    "payer": "0xc3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
+    "resource": "https://seller.example/data",
+    "termsHash": "0x47dd87c1c4143b75a34af8b5396df3dd08548489f7b62bcb62ab70945cea98f7",
+    "verdict": "approve",
+    "standing": {
+     "outcome": "pass"
+    },
+    "intentBinding": {
+     "outcome": "pass",
+     "policyVersion": "sha256:f7ab5574a9659b916c83c0066a557546ee5c9c0ff1eecfd07fa84bacefc4cf43"
+    },
+    "payToProof": {
+     "outcome": "absent"
+    },
+    "checkedAt": 1798300000,
+    "expiry": 1798300300,
+    "alg": "Ed25519",
+    "keyId": "key-1",
+    "\ufb33": 1,
+    "\ud83d\ude00": 2,
+    "signature": "0x1c197341251652c0bacc51d3c09b5a2e30c89202c68c2992ba1741a3bf281bc79996f353e7ca297f6ddc9396b667b765984b0c4433c0e3ee98444ceff2027008"
+   },
+   "accepted": {
+    "scheme": "exact",
+    "network": "eip155:8453",
+    "asset": "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+    "payTo": "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+    "amount": "10000",
+    "maxTimeoutSeconds": 300,
+    "extra": {
+     "name": "USD Coin",
+     "version": "2"
+    }
+   },
+   "requestedUrl": "https://seller.example/data",
+   "settledAt": 1798300060,
+   "jwks": {
+    "keys": [
+     {
+      "kty": "OKP",
+      "crv": "Ed25519",
+      "kid": "key-1",
+      "x": "552VlLIoGXPqzI2s8tI_oykEVX33DehmUtMsY2qn4EA"
+     }
+    ]
+   },
+   "policyObject": {
+    "intentBinding": {
+     "comparisons": [
+      [
+       "resource",
+       "resource",
+       "equals"
+      ],
+      [
+       "network",
+       "network",
+       "equals"
+      ],
+      [
+       "asset",
+       "asset",
+       "equals"
+      ],
+      [
+       "payTo",
+       "payTo",
+       "equals"
+      ],
+      [
+       "maxAmount",
+       "amount",
+       "at_least"
+      ]
+     ]
+    }
+   },
+   "publicSuffixes": [
+    "com",
+    "io",
+    "uk",
+    "co.uk",
+    "github.io"
+   ],
+   "authorization": {
+    "from": "0xc3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
+    "to": "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+    "value": "10000",
+    "validAfter": "0",
+    "validBefore": "1798300300",
+    "nonce": "0xf8cd1effafa32b2b7cc40dce27840e1a8ee99e58bdcd84c1d1ddcdc7c3744d91"
+   }
   }
  ]
 }

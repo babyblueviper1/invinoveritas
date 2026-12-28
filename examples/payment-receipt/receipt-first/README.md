@@ -6,11 +6,11 @@ Does an EIP-3009 payment commit to a check that existed before it was signed? Th
 receiptDigest = 0x + sha256(JCS(every field of the receipt except "signature"))
 ```
 
-**Status:** follows the Mode 1 text in [x402 issue 4932](https://github.com/x402-foundation/x402/issues/4932) as of 2026-12-28 01:23Z, when its author froze the text and pinned the 57 cases in `vectors.json` at [f020dda](https://github.com/babyblueviper1/invinoveritas/tree/f020dda1516bda10c6a78fcf8a70fd4fadc52429/examples/payment-receipt/receipt-first). It is a draft, not adopted. `buyer_list.json` is newer and not part of the frozen text. On 2026-12-28 seven cases were added to `vectors.json` for a payment authorization with a missing, null or empty field, following section 3 of the [spec pull request](https://github.com/x402-foundation/x402/pull/4953); the first 57 are unchanged. Up to 25cab9c, `check.mjs` accepted an empty `validBefore` (it read as 0), and `check.py` crashed on a missing field instead of returning a result.
+**Status:** follows the Mode 1 text in [x402 issue 4932](https://github.com/x402-foundation/x402/issues/4932) as of 2026-12-28 01:23Z, when its author froze the text and pinned the 57 cases in `vectors.json` at [f020dda](https://github.com/babyblueviper1/invinoveritas/tree/f020dda1516bda10c6a78fcf8a70fd4fadc52429/examples/payment-receipt/receipt-first). It is a draft, not adopted. `buyer_list.json` is newer and not part of the frozen text. On 2026-12-28 seven cases were added to `vectors.json` for a payment authorization with a missing, null or empty field, following section 3 of the [spec pull request](https://github.com/x402-foundation/x402/pull/4953); the first 57 are unchanged. Up to 25cab9c, `check.mjs` accepted an empty `validBefore` (it read as 0), and `check.py` crashed on a missing field instead of returning a result. Later that day five more were added for `NOT_CANONICAL`, the code the pull request added at b11d080; the first 64 are unchanged. Up to 71082ef, `check.mjs` had no such check and returned `BOUND` for two of the five, and `check.py` refused a key with a non-ASCII letter, which JCS allows.
 
 ```
-python3 check.py                # the 64 cases in vectors.json and the 12 buyer-list cases, standard library only, no network
-node check.mjs                   # the same 76 cases in a second implementation that shares no code with check.py
+python3 check.py                # the 69 cases in vectors.json and the 12 buyer-list cases, standard library only, no network
+node check.mjs                   # the same 81 cases in a second implementation that shares no code with check.py
 python3 check.py my_case.json   # your own case
 python3 settled_runs.py         # 16 real settled purchases against the same text
 ```
@@ -34,9 +34,12 @@ python3 settled_runs.py         # 16 real settled purchases against the same tex
 | policy replaced; policy no longer served | `POLICY_MISMATCH`, `POLICY_UNAVAILABLE` |
 | the seller is its own issuer: same host, other port, subdomain, parent domain, same IP address | `ISSUER_IS_SELLER` |
 | two owners on one shared suffix (`co.uk`, `github.io`); a lookalike of the seller's name | `BOUND`, see below |
+| a whole number beyond 2^53 - 1, a number that is not finite, or an unpaired surrogate, in the receipt or the accepted terms | `NOT_CANONICAL` |
 | missing field; other terms; other payer; other payee | one code each |
 
 The second row is the one to watch. A checker that compares the nonce with a digest the receipt states about itself accepts it. Rebuild the digest from the fields.
+
+**Numbers.** Both checkers refuse every number of 2^53 or more in size, not only the ones a double cannot hold. After `JSON.parse`, 2^53 + 1 and 2^53 are the same value, so a JavaScript checker cannot tell which one was signed. Send larger amounts as strings, as x402 already does.
 
 **Same owner.** The issuer and the paid site must have different registrable domains by the [Public Suffix List](https://publicsuffix.org). When no rule matches a name, `check.py` applies the list's own default rule, `*`, so the owner of `approve.seller.example` is `seller.example`. The frozen text requires this. With exact host comparison instead, `seller_subdomain` and `seller_parent_domain` would pass, because `.example` is not on the list.
 
