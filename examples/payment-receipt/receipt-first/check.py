@@ -55,6 +55,8 @@ def jcs(o):
 
 digest = lambda o: "0x" + hashlib.sha256(jcs(o)).hexdigest()
 low = lambda s: str(s).lower()
+same = lambda a, b: a not in (None, "") and low(a) == low(b)      # an absent field equals nothing, not even the word "none"
+uint = lambda x: int(x) if re.fullmatch(r"[0-9]+", str(x)) else None
 
 
 def outcome(r, k): return r[k].get("outcome") if isinstance(r[k], dict) else None
@@ -90,7 +92,7 @@ def check(c):
     if (r["version"], r["mode"]) != ("1", "receipt_first_eip3009_nonce"): return "WRONG_MODE"
     try: rd, th = digest({k: v for k, v in r.items() if k != "signature"}), digest(acc)
     except ValueError: return "NOT_CANONICAL"
-    if low(au["nonce"]) != rd: return "NONCE_NOT_RECEIPT_DIGEST"
+    if not same(au.get("nonce"), rd): return "NONCE_NOT_RECEIPT_DIGEST"
     if not re.fullmatch(r"https://([a-z0-9.-]+|\[[0-9a-f:]+\])(:[0-9]+)?", r["issuer"]): return "ISSUER_NOT_ORIGIN"
     if r.get("alg") in (None, ""): return "MISSING_ALGORITHM"
     if r["alg"] != "Ed25519": return "WRONG_ALGORITHM"
@@ -100,8 +102,8 @@ def check(c):
     if low(r["termsHash"]) != th: return "TERMS_MISMATCH"
     if r["resource"] != c["requestedUrl"]: return "RESOURCE_MISMATCH"
     if owner(host(r["issuer"]), c["publicSuffixes"]) == owner(host(r["resource"]), c["publicSuffixes"]): return "ISSUER_IS_SELLER"
-    if low(r["payer"]) != low(au["from"]): return "PAYER_MISMATCH"
-    if low(au["to"]) != low(acc["payTo"]) or str(au["value"]) != str(acc["amount"]): return "PAYMENT_NOT_TERMS"
+    if not same(au.get("from"), r["payer"]): return "PAYER_MISMATCH"
+    if not same(au.get("to"), acc["payTo"]) or not same(au.get("value"), acc["amount"]): return "PAYMENT_NOT_TERMS"
     if r["verdict"] != "approve": return "NOT_APPROVED"
     if outcome(r, "standing") != "pass" or outcome(r, "intentBinding") != "pass": return "EVIDENCE_FAILED"
     if outcome(r, "payToProof") not in PAYTO_OK: return "PAYTO_FAILED"
@@ -109,7 +111,7 @@ def check(c):
     if not re.fullmatch(r"sha256:[0-9a-f]{64}", str(pv)): return "POLICY_NOT_PINNED"
     if c["policyObject"] is None: return "POLICY_UNAVAILABLE"
     if pv != "sha256:" + digest(c["policyObject"])[2:]: return "POLICY_MISMATCH"
-    if int(au["validBefore"]) > int(r["expiry"]): return "AUTHORIZATION_OUTLIVES_RECEIPT"
+    if uint(au.get("validBefore")) is None or uint(au["validBefore"]) > int(r["expiry"]): return "AUTHORIZATION_OUTLIVES_RECEIPT"
     if not int(r["checkedAt"]) <= int(c["settledAt"]) <= int(r["expiry"]): return "OUTSIDE_RECEIPT_WINDOW"
     return "BOUND"
 

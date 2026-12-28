@@ -41,6 +41,12 @@ used = "0x" + "5e" * 32
 no = lambda *ks: {k: v for k, v in base.items() if k not in ks}
 priced = {**acc, "extra": {**acc["extra"], "totalUsd": 0.006999999999999999, "rate": 1e-7}}
 site = lambda name, expect, why, issuer, url: case(name, expect, why, w(issuer=issuer, resource=url), requested=url)
+
+
+def lost(field, expect, why):
+    c = case("authorization_without_" + field, expect, why); del c["authorization"][field]; return c
+
+
 C = [
     case("bound", "BOUND", "every required field; the nonce is the receipt's digest"),
     case("extra_fields_covered", "BOUND", "extra fields are allowed and the digest covers them", rich),
@@ -98,6 +104,13 @@ C = [
     site("two_owners_shared_host", "BOUND", "github.io is a public suffix, so these are two owners", "https://checker-name.github.io", "https://seller-name.github.io/data"),
     case("lookalike_of_seller", "BOUND", "the owner is other.example, not the seller, so a prefix test would be wrong; only the buyer's own list of issuers stops an unknown one", w(issuer="https://seller.example.other.example")),
     site("same_address", "ISSUER_IS_SELLER", "IP addresses are compared whole", "https://192.0.2.10", "https://192.0.2.10/data"),
+    lost("from", "PAYER_MISMATCH", "nobody is named as the payer"),
+    lost("to", "PAYMENT_NOT_TERMS", "no recipient to compare with the terms"),
+    lost("value", "PAYMENT_NOT_TERMS", "no amount to compare with the terms"),
+    lost("validBefore", "AUTHORIZATION_OUTLIVES_RECEIPT", "without an end the payment is not shown to stop at the receipt's expiry; a verifier that skips the test accepts it"),
+    lost("nonce", "NONCE_NOT_RECEIPT_DIGEST", "nothing ties the payment to the receipt"),
+    case("valid_before_null", "AUTHORIZATION_OUTLIVES_RECEIPT", "present but null", validBefore=None),
+    case("valid_before_empty", "AUTHORIZATION_OUTLIVES_RECEIPT", "an empty string read as the number 0 would pass", validBefore=""),
     site("two_addresses_same_ending", "BOUND", "an address has no owner to read from its last two parts", "https://192.0.2.10", "https://198.51.2.10/data"),
 ]
 doc = {"about": "Mode 1 (receipt-first) for exact/EIP-3009, following the text in x402 issue 4932 as of 2026-12-28 00:44Z. Draft, not adopted. Keys, sites and addresses are made up.",

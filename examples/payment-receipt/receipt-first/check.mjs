@@ -14,6 +14,8 @@ const jcs = (x) => Array.isArray(x) ? "[" + x.map(jcs).join(",") + "]"
   : JSON.stringify(x);
 const sha = (o) => createHash("sha256").update(jcs(o)).digest("hex");
 const low = (s) => String(s).toLowerCase();
+const same = (a, b) => a !== undefined && a !== null && a !== "" && low(a) === low(b);   // an absent field equals nothing
+const uint = (x) => /^[0-9]+$/.test(String(x)) ? Number(x) : NaN;                         // Number("") would be 0
 
 // Registrable domain by the Public Suffix List algorithm, with its default rule "*". IP addresses and bare suffixes stand for themselves.
 function owner(host, rules) {
@@ -44,10 +46,9 @@ function check({ receipt: r, accepted, authorization: au, requestedUrl, settledA
   if ("nonce" in r || "authorizationHash" in r) return "NONCE_IN_RECEIPT";
   if (REQUIRED.some((k) => r[k] === undefined || r[k] === null || r[k] === "")) return "MISSING_FIELD";
   if (r.version !== "1" || r.mode !== "receipt_first_eip3009_nonce") return "WRONG_MODE";
-  for (const k of ["from", "to", "value", "validBefore", "nonce"]) if (au[k] === undefined || au[k] === null) throw new Error("authorization has no " + k);
   const { signature, ...body } = r;
   const digest = sha(body);
-  if (low(au.nonce) !== "0x" + digest) return "NONCE_NOT_RECEIPT_DIGEST";
+  if (!same(au.nonce, "0x" + digest)) return "NONCE_NOT_RECEIPT_DIGEST";
   let issuer;
   try { issuer = new URL(r.issuer); } catch { return "ISSUER_NOT_ORIGIN"; }
   if (issuer.protocol !== "https:" || issuer.origin !== r.issuer) return "ISSUER_NOT_ORIGIN";
@@ -60,8 +61,8 @@ function check({ receipt: r, accepted, authorization: au, requestedUrl, settledA
   if (low(r.termsHash) !== "0x" + sha(accepted)) return "TERMS_MISMATCH";
   if (r.resource !== requestedUrl) return "RESOURCE_MISMATCH";
   if (owner(issuer.hostname, publicSuffixes) === owner(new URL(r.resource).hostname, publicSuffixes)) return "ISSUER_IS_SELLER";
-  if (low(r.payer) !== low(au.from)) return "PAYER_MISMATCH";
-  if (low(au.to) !== low(accepted.payTo) || String(au.value) !== String(accepted.amount)) return "PAYMENT_NOT_TERMS";
+  if (!same(au.from, r.payer)) return "PAYER_MISMATCH";
+  if (!same(au.to, accepted.payTo) || !same(au.value, accepted.amount)) return "PAYMENT_NOT_TERMS";
   if (r.verdict !== "approve") return "NOT_APPROVED";
   if (r.standing.outcome !== "pass" || r.intentBinding.outcome !== "pass") return "EVIDENCE_FAILED";
   if (!PAYTO_OK.includes(r.payToProof.outcome)) return "PAYTO_FAILED";
@@ -69,7 +70,7 @@ function check({ receipt: r, accepted, authorization: au, requestedUrl, settledA
   if (!/^sha256:[0-9a-f]{64}$/.test(policy)) return "POLICY_NOT_PINNED";
   if (policyObject === null) return "POLICY_UNAVAILABLE";
   if (policy !== "sha256:" + sha(policyObject)) return "POLICY_MISMATCH";
-  if (!(Number(au.validBefore) <= Number(r.expiry))) return "AUTHORIZATION_OUTLIVES_RECEIPT";
+  if (!(uint(au.validBefore) <= Number(r.expiry))) return "AUTHORIZATION_OUTLIVES_RECEIPT";
   if (!(Number(r.checkedAt) <= Number(settledAt) && Number(settledAt) <= Number(r.expiry))) return "OUTSIDE_RECEIPT_WINDOW";
   return "BOUND";
 }

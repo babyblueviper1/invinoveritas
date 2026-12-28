@@ -6,11 +6,11 @@ Does an EIP-3009 payment commit to a check that existed before it was signed? Th
 receiptDigest = 0x + sha256(JCS(every field of the receipt except "signature"))
 ```
 
-**Status:** follows the Mode 1 text in [x402 issue 4932](https://github.com/x402-foundation/x402/issues/4932) as of 2026-12-28 01:23Z, when its author froze the text and pinned the 57 cases in `vectors.json` at [f020dda](https://github.com/babyblueviper1/invinoveritas/tree/f020dda1516bda10c6a78fcf8a70fd4fadc52429/examples/payment-receipt/receipt-first). It is a draft, not adopted. `buyer_list.json` is newer and not part of the frozen text.
+**Status:** follows the Mode 1 text in [x402 issue 4932](https://github.com/x402-foundation/x402/issues/4932) as of 2026-12-28 01:23Z, when its author froze the text and pinned the 57 cases in `vectors.json` at [f020dda](https://github.com/babyblueviper1/invinoveritas/tree/f020dda1516bda10c6a78fcf8a70fd4fadc52429/examples/payment-receipt/receipt-first). It is a draft, not adopted. `buyer_list.json` is newer and not part of the frozen text. On 2026-12-28 seven cases were added to `vectors.json` for a payment authorization with a missing, null or empty field, following section 3 of the [spec pull request](https://github.com/x402-foundation/x402/pull/4953); the first 57 are unchanged. Up to 25cab9c, `check.mjs` accepted an empty `validBefore` (it read as 0), and `check.py` crashed on a missing field instead of returning a result.
 
 ```
-python3 check.py                # the 57 frozen cases and the 12 buyer-list cases, standard library only, no network
-node check.mjs                   # the same 69 cases in a second implementation that shares no code with check.py
+python3 check.py                # the 64 cases in vectors.json and the 12 buyer-list cases, standard library only, no network
+node check.mjs                   # the same 76 cases in a second implementation that shares no code with check.py
 python3 check.py my_case.json   # your own case
 python3 settled_runs.py         # 16 real settled purchases against the same text
 ```
