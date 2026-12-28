@@ -48,7 +48,7 @@ def read(e):
             "ending": could.pop() if len(could) == 1 else U}
 
 
-# ---- the recorded histories (Pavlo Shtomko's frozen files, inputs/)
+# ---- the recorded histories (Pavlo Tvardovskyi's frozen files, inputs/)
 PINS = {"evm.json": "b7f340febad9aea9a39cd46c989d90984b754c31953db11037f3ba218cc8b17a", "orders.json": "6e872d43261a3b66f0c2903c215756be68e7cec4f1a9bafb8e606efa0f3258fb",
         "logs.json.gz": "86b7bb296d0ee0f71ab5026718b6a191ff6995f9049a73a40a59cadd11c10de0"}
 TOPIC = {"0x3ac6bbab9dcbf72fe9811542635d49a34d7f8e76c9e1c12f0680494513f02c13": ACCEPTED, "0x3d87c4187abacaed9dc096cf6b8c4e130a46e375f7ee3951fa10231166617f42": CONFLICT,      # keccak256 of the event signatures in Review.sol
@@ -150,7 +150,7 @@ if __name__ == "__main__":
             cell.append(f"{t['answered']}" + (f" (WRONG {t['wrong']})" if t["wrong"] else "") + (f", {t['without_twin']} without a twin" if t["without_twin"] else ""))
         lines.append("| " + " + ".join(keep) + " | " + " | ".join(cell) + " |")
     if "--write" in sys.argv:
-        (HERE / "cases.json").write_text(json.dumps({"about": "Reader cases for ERC-8183 jobs: the same history with more or less evidence. Histories by Pavlo Shtomko (CC0), see README. The contradiction/ cases are recorded histories with one or two parts altered by us.", "cases": build(H, twins)}, indent=1) + "\n"); (HERE / "table.md").write_text("\n".join(lines) + "\n")
+        (HERE / "cases.json").write_text(json.dumps({"about": "Reader cases for ERC-8183 jobs: the same history with more or less evidence. Histories by Pavlo Tvardovskyi (CC0), see README. The contradiction/ cases are recorded histories with one or two parts altered by us.", "cases": build(H, twins)}, indent=1) + "\n"); (HERE / "table.md").write_text("\n".join(lines) + "\n")
     print("\n".join(lines))
     if (HERE / "cases.json").exists():
         C = json.loads((HERE / "cases.json").read_text())["cases"]; f = [c["name"] for c in C if read(c["evidence"]) != c["expect"]]; bad += len(f); print(len(C), "cases,", len(f), "failed", f[:5])
