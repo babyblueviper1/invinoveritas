@@ -2,19 +2,24 @@
 """check.py -- does an EIP-3009 payment commit to a check that was signed before it? Standard library only.
 
   python3 check.py                 # runs every case in vectors.json
-  python3 check.py my_case.json    # one case: {"receipt", "accepted", "requestedUrl", "authorization", "settledAt"}
+  python3 check.py my_case.json    # one case: {"receipt", "accepted", "requestedUrl", "authorization", "settledAt",
+                                   #            "jwks", "policyObject"}
 
 Receipt-first: the verifier signs the receipt, and the payer uses the receipt's digest as the authorization nonce.
   receiptDigest = sha256(JCS(receipt without "signature")), as 0x-prefixed bytes32
 The digest is always rebuilt from the receipt's own fields. A digest the receipt states about itself is never used.
-This checks the fields and the binding. It requires a signature to be present and does not verify it.
+The signature is Ed25519 over the 32 raw bytes of that digest. "jwks" is what the issuer serves at
+{issuer}/.well-known/jwks.json, "policyObject" is what it serves for the policy digest named in the receipt
+(null: could not be fetched). Nothing is fetched here.
 JCS here covers every JSON value with ASCII keys; integers beyond 2^53 are refused.
 """
-import hashlib, json, math, sys
+import base64, hashlib, json, math, re, sys
 from decimal import Decimal
 from pathlib import Path
 
-REQUIRED = ("version", "mode", "issuer", "payer", "resource", "termsHash", "verdict", "standing", "intentBinding", "payToProof", "checkedAt", "expiry", "signature")
+from ed25519 import verify
+
+REQUIRED = ("version", "mode", "issuer", "payer", "resource", "termsHash", "verdict", "standing", "intentBinding", "payToProof", "checkedAt", "expiry", "keyId", "signature")
 PAYTO_OK = ("verified", "absent", "unchecked", "forwarded", "malformed")      # x402 issue 4524; "mismatch" and anything unknown stop the payment
 
 
@@ -51,6 +56,13 @@ low = lambda s: str(s).lower()
 def outcome(r, k): return r[k].get("outcome") if isinstance(r[k], dict) else None
 
 
+def key(jwks, kid):
+    """The issuer's Ed25519 public key with this id, or None."""
+    k = [k for k in (jwks or {}).get("keys", []) if k.get("kid") == kid]
+    if len(k) != 1 or (k[0].get("kty"), k[0].get("crv")) != ("OKP", "Ed25519"): return None
+    return base64.urlsafe_b64decode(k[0]["x"] + "=" * (-len(k[0]["x"]) % 4))
+
+
 def check(c):
     r, acc, au = c["receipt"], c["accepted"], c["authorization"]
     if "nonce" in r or "authorizationHash" in r: return "NONCE_IN_RECEIPT"
@@ -59,6 +71,11 @@ def check(c):
     try: rd, th = digest({k: v for k, v in r.items() if k != "signature"}), digest(acc)
     except ValueError: return "NOT_CANONICAL"
     if low(au["nonce"]) != rd: return "NONCE_NOT_RECEIPT_DIGEST"
+    if not re.fullmatch(r"https://[a-z0-9.-]+(:[0-9]+)?", r["issuer"]): return "ISSUER_NOT_ORIGIN"
+    if r.get("alg", "Ed25519") != "Ed25519": return "WRONG_ALGORITHM"
+    pk = key(c["jwks"], r["keyId"])
+    if pk is None: return "KEY_NOT_FOUND"
+    if not re.fullmatch(r"0x[0-9a-f]{128}", r["signature"]) or not verify(pk, bytes.fromhex(rd[2:]), bytes.fromhex(r["signature"][2:])): return "BAD_SIGNATURE"
     if low(r["termsHash"]) != th: return "TERMS_MISMATCH"
     if r["resource"] != c["requestedUrl"]: return "RESOURCE_MISMATCH"
     if low(r["payer"]) != low(au["from"]): return "PAYER_MISMATCH"
@@ -66,6 +83,10 @@ def check(c):
     if r["verdict"] != "approve": return "NOT_APPROVED"
     if outcome(r, "standing") != "pass" or outcome(r, "intentBinding") != "pass": return "EVIDENCE_FAILED"
     if outcome(r, "payToProof") not in PAYTO_OK: return "PAYTO_FAILED"
+    pv = r["intentBinding"].get("policyVersion")
+    if not re.fullmatch(r"sha256:[0-9a-f]{64}", str(pv)): return "POLICY_NOT_PINNED"
+    if c["policyObject"] is None: return "POLICY_UNAVAILABLE"
+    if pv != "sha256:" + digest(c["policyObject"])[2:]: return "POLICY_MISMATCH"
     if int(au["validBefore"]) > int(r["expiry"]): return "AUTHORIZATION_OUTLIVES_RECEIPT"
     if not int(r["checkedAt"]) <= int(c["settledAt"]) <= int(r["expiry"]): return "OUTSIDE_RECEIPT_WINDOW"
     return "BOUND"

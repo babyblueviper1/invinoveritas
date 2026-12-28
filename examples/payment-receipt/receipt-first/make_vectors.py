@@ -1,20 +1,33 @@
 #!/usr/bin/env python3
-"""Rebuilds vectors.json. The addresses are made up; nothing here was settled."""
-import copy, json
+"""Rebuilds vectors.json. Needs the `cryptography` package for signing. The addresses, sites and keys are made up;
+the private keys are the sha256 of a public string, so never trust them. Nothing here was settled."""
+import base64, copy, hashlib, json
 from pathlib import Path
+
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+
 from check import digest
+
+test_key = lambda name: Ed25519PrivateKey.from_private_bytes(hashlib.sha256(f"receipt-first test key {name}".encode()).digest())
+jwk = lambda k, kid: {"kty": "OKP", "crv": "Ed25519", "kid": kid, "x": base64.urlsafe_b64encode(k.public_key().public_bytes_raw()).decode().rstrip("=")}
+sign = lambda r, k: "0x" + k.sign(bytes.fromhex(digest(bare(r))[2:])).hex()
+K1, K2 = test_key("1"), test_key("2")
+JWKS = {"keys": [jwk(K1, "key-1")]}
+POLICY = {"intentBinding": {"comparisons": [["resource", "resource", "equals"], ["network", "network", "equals"], ["asset", "asset", "equals"], ["payTo", "payTo", "equals"], ["maxAmount", "amount", "at_least"]]}}
+PIN = "sha256:" + digest(POLICY)[2:]
 
 A = lambda b: "0x" + b * 20
 URL = "https://seller.example/data"
 acc = {"scheme": "exact", "network": "eip155:8453", "asset": A("a1"), "payTo": A("b2"), "amount": "10000", "maxTimeoutSeconds": 300, "extra": {"name": "USD Coin", "version": "2"}}
-base = {"version": "1", "mode": "receipt_first_eip3009_nonce", "issuer": A("f6"), "payer": A("c3"), "resource": URL, "termsHash": digest(acc), "verdict": "approve",
-        "standing": {"outcome": "pass"}, "intentBinding": {"outcome": "pass"}, "payToProof": {"outcome": "absent"}, "checkedAt": 1798300000, "expiry": 1798300300, "signature": "0x00"}
+base = {"version": "1", "mode": "receipt_first_eip3009_nonce", "issuer": "https://checker.example", "payer": A("c3"), "resource": URL, "termsHash": digest(acc), "verdict": "approve",
+        "standing": {"outcome": "pass"}, "intentBinding": {"outcome": "pass", "policyVersion": PIN}, "payToProof": {"outcome": "absent"}, "checkedAt": 1798300000, "expiry": 1798300300, "keyId": "key-1"}
 bare = lambda r: {k: v for k, v in r.items() if k != "signature"}
 
 
-def case(name, expect, why, receipt=None, accepted=None, nonce=None, settled=1798300060, requested=URL, **auth):
-    r, a = receipt or base, accepted or acc
-    return {"name": name, "expect": expect, "why": why, "receipt": r, "accepted": a, "requestedUrl": requested, "settledAt": settled,
+def case(name, expect, why, receipt=None, accepted=None, nonce=None, settled=1798300060, requested=URL, jwks=JWKS, policy=POLICY, **auth):
+    r, a = dict(receipt or base), accepted or acc
+    r.setdefault("signature", sign(r, K1))
+    return {"name": name, "expect": expect, "why": why, "receipt": r, "accepted": a, "requestedUrl": requested, "settledAt": settled, "jwks": jwks, "policyObject": policy,
             "authorization": {"from": A("c3"), "to": A("b2"), "value": "10000", "validAfter": "0", "validBefore": "1798300300", "nonce": nonce or digest(bare(r)), **auth}}
 
 
@@ -22,21 +35,21 @@ def w(**k):
     r = copy.deepcopy(base); r.update(k); return r
 
 
-rich = w(policyVersion="example.v1", evidenceHashes=["0x" + "11" * 32])
+rich = w(note="example.v1", evidenceHashes=["0x" + "11" * 32])
 used = "0x" + "5e" * 32
 no = lambda *ks: {k: v for k, v in base.items() if k not in ks}
 priced = {**acc, "extra": {**acc["extra"], "totalUsd": 0.006999999999999999, "rate": 1e-7}}
 C = [
     case("bound", "BOUND", "every required field; the nonce is the receipt's digest"),
     case("extra_fields_covered", "BOUND", "extra fields are allowed and the digest covers them", rich),
-    case("key_order_and_signature_ignored", "BOUND", "same receipt with its keys reordered and another signature value", {**dict(reversed(list(rich.items()))), "signature": "0x01"}, nonce=digest(bare(rich))),
+    case("key_order_ignored", "BOUND", "same receipt with its keys reordered", dict(reversed(list(rich.items()))), nonce=digest(bare(rich))),
     case("decimal_in_terms", "BOUND", "some live sellers put decimals in the accepted terms; both sides must write the numbers the JCS way", w(termsHash=digest(priced)), accepted=priced),
     case("backfilled_stated_digest", "NONCE_NOT_RECEIPT_DIGEST", "receipt written after settlement that names the used nonce as its own digest; a checker that trusts the stated value accepts it", w(receiptDigest=used), nonce=used),
     case("nonce_in_receipt", "NONCE_IN_RECEIPT", "nonce-first receipt offered as receipt-first; it does not show it came before the payment", w(nonce=used), nonce=used),
     case("mode_2_label", "WRONG_MODE", "the receipt says it is nonce-first", w(mode="nonce_first_fallback")),
     case("verdict_changed", "NONCE_NOT_RECEIPT_DIGEST", "a deny edited to approve after the payment", nonce=digest(bare(w(verdict="deny")))),
-    case("extra_field_changed", "NONCE_NOT_RECEIPT_DIGEST", "an optional field edited afterwards; a digest over a fixed list of fields would miss it", w(policyVersion="example.v2"), nonce=digest(bare(w(policyVersion="example.v1")))),
-    case("issuer_changed", "NONCE_NOT_RECEIPT_DIGEST", "another verifier puts its name on the receipt afterwards", w(issuer=A("77")), nonce=digest(bare(base))),
+    case("extra_field_changed", "NONCE_NOT_RECEIPT_DIGEST", "an optional field edited afterwards; a digest over a fixed list of fields would miss it", w(note="example.v2"), nonce=digest(bare(w(note="example.v1")))),
+    case("issuer_changed", "NONCE_NOT_RECEIPT_DIGEST", "another verifier puts its name on the receipt afterwards", w(issuer="https://other-checker.example"), nonce=digest(bare(base))),
     case("time_moved", "NONCE_NOT_RECEIPT_DIGEST", "checkedAt edited afterwards", w(checkedAt=1798299000), nonce=digest(bare(base))),
     case("missing_expiry", "MISSING_FIELD", "a required field is absent", no("expiry")),
     case("missing_resource", "MISSING_FIELD", "no site named", no("resource")),
@@ -50,14 +63,29 @@ C = [
     case("warned_but_paid", "NOT_APPROVED", "warn does not permit settlement", w(verdict="warn")),
     case("unknown_verdict", "NOT_APPROVED", "a value outside the closed list; all 16 purchases in ../seller-runs carry this one", w(verdict="approve_with_concerns")),
     case("standing_failed", "EVIDENCE_FAILED", "approve on top of a failed standing check", w(standing={"outcome": "fail"})),
-    case("intent_failed", "EVIDENCE_FAILED", "approve although the recipient is not the one the buyer named", w(intentBinding={"outcome": "fail"})),
+    case("intent_failed", "EVIDENCE_FAILED", "approve although the recipient is not the one the buyer named", w(intentBinding={"outcome": "fail", "policyVersion": PIN})),
     case("payto_mismatch", "PAYTO_FAILED", "the site publishes a different wallet", w(payToProof={"outcome": "mismatch"})),
     case("payto_unchecked", "BOUND", "the lookup never ran, and the receipt says so instead of claiming the seller has no record", w(payToProof={"outcome": "unchecked"})),
     case("payto_unknown_value", "PAYTO_FAILED", "a value outside the six outcomes", w(payToProof={"outcome": "fine"})),
     case("authorization_outlives_receipt", "AUTHORIZATION_OUTLIVES_RECEIPT", "the signed payment stays usable after the receipt expires", validBefore="1798300301"),
     case("after_expiry", "OUTSIDE_RECEIPT_WINDOW", "settled after the receipt expired", settled=1798300301),
+    case("signed_by_another_key", "BAD_SIGNATURE", "names key-1, signed with a key the issuer does not publish", {**base, "signature": sign(base, K2)}),
+    case("signed_the_hex_text", "BAD_SIGNATURE", "signed the 66 characters of the digest instead of its 32 bytes", {**base, "signature": "0x" + K1.sign(digest(base).encode()).hex()}),
+    case("signature_uppercase", "BAD_SIGNATURE", "right signature, uppercase hex", {**base, "signature": "0x" + sign(base, K1)[2:].upper()}),
+    case("missing_key_id", "MISSING_FIELD", "no key named", no("keyId")),
+    case("key_not_published", "KEY_NOT_FOUND", "the key that signed is no longer in the issuer's key list; a valid receipt stops verifying when its key is retired", jwks={"keys": [jwk(K2, "key-2")]}),
+    case("key_wrong_type", "KEY_NOT_FOUND", "the id exists but is not an Ed25519 key", jwks={"keys": [{"kty": "EC", "crv": "P-256", "kid": "key-1", "x": "AA", "y": "AA"}]}),
+    case("other_algorithm_named", "WRONG_ALGORITHM", "the receipt names another algorithm", w(alg="ES256K")),
+    case("issuer_is_an_address", "ISSUER_NOT_ORIGIN", "an address has no key list to look up", w(issuer=A("f6"))),
+    case("issuer_plain_http", "ISSUER_NOT_ORIGIN", "the key list could be swapped on the way", w(issuer="http://checker.example")),
+    case("issuer_with_path", "ISSUER_NOT_ORIGIN", "a path would let any page on a shared host act as an issuer", w(issuer="https://checker.example/user")),
+    case("policy_missing", "POLICY_NOT_PINNED", "intentBinding says pass and does not say what was compared", w(intentBinding={"outcome": "pass"})),
+    case("policy_is_a_label", "POLICY_NOT_PINNED", "a version label can be republished with other rules", w(intentBinding={"outcome": "pass", "policyVersion": "1.2"})),
+    case("policy_replaced", "POLICY_MISMATCH", "the issuer now serves fewer comparisons than the receipt was signed under", policy={"intentBinding": {"comparisons": [["network", "network", "equals"]]}}),
+    case("policy_not_served", "POLICY_UNAVAILABLE", "the rules the receipt names cannot be fetched any more", policy=None),
+    case("seller_is_the_issuer", "BOUND", "the seller hosts the key list, signs its own approval, and every rule in the text passes; the binding shows who signed, not that they are independent of the payee", w(issuer="https://seller.example")),
 ]
-doc = {"about": "Mode 1 (receipt-first) for exact/EIP-3009, following the text in x402 issue 4932 as of 2026-12-27. Draft, not adopted. Signatures are placeholders.",
+doc = {"about": "Mode 1 (receipt-first) for exact/EIP-3009, following the text in x402 issue 4932 as of 2026-12-27 23:53Z. Draft, not adopted. Keys, sites and addresses are made up.",
        "receiptDigest": "0x + sha256(JCS(receipt without signature))", "cases": C}
 Path(__file__).with_name("vectors.json").write_text(json.dumps(doc, indent=1) + "\n")
 print(len(C), "cases")
