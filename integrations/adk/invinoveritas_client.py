@@ -79,7 +79,7 @@ def topup(sats: int) -> dict[str, Any]:
 
 
 def reason(question: str) -> dict[str, Any]:
-    """Run a single paid reasoning step (~100 sats × agent multiplier).
+    """Run a single paid reasoning step (~100 sats).
 
     Returns `{"answer": "...", ...}`. Useful when an ADK agent wants paid
     reasoning from an external model without paying OpenAI/Anthropic directly.

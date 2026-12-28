@@ -71,7 +71,7 @@ You get back `verdict: reject` with a `[blocker/security]` issue naming the
 remote-code-execution. That is the whole product in one call: an independent
 verdict before the irreversible step. Swap in your own risky diff or command and
 see what it says. Then wire it into the loop below (after the free calls, verdicts are
-1,300 sats with a Bearer key or $1.04 in USDC via x402 each — see Cost discipline).
+1,000 sats with a Bearer key or about $0.48 in USDC via x402 each — see Cost discipline).
 
 ### 1. Gate the loop's irreversible step on a verdict
 
@@ -132,7 +132,7 @@ companion skill `verification-handshake` for the full inbound/outbound norm).
 
 ## Cost discipline
 
-`/review` is 1,300 sats with a Bearer key (or $1.04 in USDC via x402) per verdict, paid per call (Lightning,
+`/review` is 1,000 sats with a Bearer key (or about $0.48 in USDC via x402) per verdict, paid per call (Lightning,
 USDC x402, or card-funded balance). Gate the **irreversible step only**, not every
 loop iteration — let cheap objective checks (tests, lint, build) fail fast first,
 and spend the verdict on what survives them. One verdict per shipped change keeps

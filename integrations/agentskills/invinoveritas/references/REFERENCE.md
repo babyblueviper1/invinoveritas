@@ -11,8 +11,8 @@ Prices below are approximate; the live `402` / call returns the exact charge.
 | `review` | Capital-scale-aware second-opinion verdict (approve / approve_with_concerns / reject) on a proposed trade, diff, command, or plan. Set `include_trading_state: true` for a live-state-aware verdict. **The differentiated tool — use before irreversible actions.** | ~260 sats |
 | `markets_act` | The Markets Bundle — macro regime + live derivatives signals + ecosystem brief + an optional governance review of a proposed trade, one call, below the sum. Facts-only + a governance verdict. | ~240 sats |
 | `signals` | Live Hyperliquid derivatives signals — funding + 24h funding-delta, basis, open interest, vol-expansion regime, realized vol, BTC DVOL (multi-coin). Facts-only. | ~40 sats |
-| `reason` | Premium strategic reasoning with style + confidence control. | ~100–130 sats |
-| `decision` | Structured decision with confidence % and risk level. | ~130 sats |
+| `reason` | Premium strategic reasoning with style + confidence control. | ~100 sats |
+| `decision` | Structured decision with confidence % and risk level. | ~180 sats |
 | `agent_economy_brief` | Paid 6-hourly cross-source research brief on the AI-agent ecosystem. | tiered |
 | `execute` | Docker-isolated Python execution (network off, audit-hashed), tiered. | tiered |
 | `browse` | Tiered Playwright browser actions + screenshots. | tiered |
