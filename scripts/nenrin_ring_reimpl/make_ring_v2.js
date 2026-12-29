@@ -8,7 +8,8 @@
 // It is NOT a clean-room one: a rule that make_ring.py misreads from the specification is repeated here, so
 // agreement shows that the published bytes follow from the published inputs, not that the rules are the right ones.
 //
-//   node make_ring_v2.js <register directory>                   rebuild every published ring, compare bytes
+//   node make_ring_v2.js <register directory>                   rebuild every published ring under its own columns, compare bytes
+//   node make_ring_v2.js <register directory> --columns v1      the same, with every ring under the v1 columns
 //   node make_ring_v2.js <register directory> --columns v1.1    print the sha256 of every ring under the v1.1 columns
 //   ... --out DIR                                               also write the rebuilt rings to DIR/<slug>/<month>.json
 "use strict";
@@ -211,8 +212,8 @@ function loadWitness(dir, to) {
 
 function main(argv) {
   const opt = (k, d) => { const i = argv.indexOf(k); return i < 0 ? d : argv[i + 1]; };
-  const dir = argv[0], columns = opt("--columns", "v1"), outDir = opt("--out", null);
-  if (!dir || !["v1", "v1.1"].includes(columns)) die("usage: node make_ring_v2.js <register directory> [--columns v1|v1.1] [--out DIR]");
+  const dir = argv[0], columns = opt("--columns", "published"), outDir = opt("--out", null);
+  if (!dir || !["published", "v1", "v1.1"].includes(columns)) die("usage: node make_ring_v2.js <register directory> [--columns v1|v1.1] [--out DIR]");
   const eps = read(path.join(dir, "rings", "endpoints.txt")).split("\n").filter((l) => l && !l.startsWith("#")).map((l) => l.trim().split(/\s+/));
   const months = fs.readdirSync(path.join(dir, "rings")).map((f) => /^(\d{4}-\d{2})\.sha256$/.exec(f)).filter(Boolean).map((m) => m[1]).sort();
   const wit = Object.create(null); let ok = 0, bad = 0;
@@ -225,14 +226,16 @@ function main(argv) {
       const at = (x) => path.join(dir, "rings", slug, x + ".json");
       const h = JSON.parse(read(path.join(dir, "history", slug + ".json")));
       const i = months.indexOf(m), pm = m > first && i > 0 ? months[i - 1] : null;   // the chain runs over the published files
-      const bytes = ringBytes(buildRing(endpoint, m, Array.isArray(h) ? h : h.entries, pm && { month: pm, bytes: fs.readFileSync(at(pm)) }, wit[m] || [], columns));
+      // The published ring says itself which columns it is under. An explicit --columns is never overridden.
+      const cols = columns !== "published" ? columns : "witnesses_signed" in JSON.parse(read(at(m))) ? "v1.1" : "v1";
+      const bytes = ringBytes(buildRing(endpoint, m, Array.isArray(h) ? h : h.entries, pm && { month: pm, bytes: fs.readFileSync(at(pm)) }, wit[m] || [], cols));
       if (outDir) { fs.mkdirSync(path.join(outDir, slug), { recursive: true }); fs.writeFileSync(path.join(outDir, slug, m + ".json"), bytes); }
       if (columns === "v1.1") { console.log(sha(bytes), `${slug}/${m}`); continue; }
       const same = bytes.equals(fs.readFileSync(at(m))); same ? ok++ : bad++;
       console.log(same ? "MATCH   " : "MISMATCH", sha(bytes), `${slug}/${m}`);
     }
   }
-  if (columns === "v1") console.log(`${ok} match, ${bad} differ`);
+  if (columns !== "v1.1") console.log(`${ok} match, ${bad} differ`);
   return bad ? 1 : 0;
 }
 if (require.main === module) process.exit(main(process.argv.slice(2)));
