@@ -138,6 +138,11 @@ C = [
     case("issuer_address_as_one_number", "ISSUER_NOT_ORIGIN", "a URL parser reads 192.0.2.10, so the origin is written that way", w(issuer="https://3221225994")),
     site("seller_address_as_one_number", "ISSUER_IS_SELLER", "the paid site is the same address in another notation", "https://192.0.2.10", "https://3221225994/data"),
     site("seller_host_percent_encoded", "ISSUER_IS_SELLER", "a URL parser reads seller.example", "https://seller.example", "https://%73eller.example/data"),
+    case("issuer_ipv6", "BOUND", "an IPv6 origin in its short form", w(issuer="https://[2001:db8::1]")),
+    case("issuer_ipv6_mapped", "BOUND", "a mapped IPv4 address is written in hex groups; Python's .exploded gives it a dotted tail in newer versions", w(issuer="https://[::ffff:c000:280]")),
+    case("issuer_ipv6_mapped_dotted", "ISSUER_NOT_ORIGIN", "the same address with a dotted tail; a URL parser writes [::ffff:c000:280]", w(issuer="https://[::ffff:192.0.2.128]")),
+    case("issuer_ipv6_long", "ISSUER_NOT_ORIGIN", "the same address as 2001:db8::1, not shortened", w(issuer="https://[2001:db8:0:0:0:0:0:1]")),
+    case("algorithm_false", "WRONG_ALGORITHM", "present but not a name; only absent, null and the empty string count as missing", w(alg=False)),
     case("missing_algorithm_and_expiry", "MISSING_FIELD", "alg has its own code, which comes later; another missing field is reported first", no("alg", "expiry")),
 ]
 doc = {"about": "Mode 1 (receipt-first) for exact/EIP-3009, following the text in x402 issue 4932 as of 2026-12-28 00:44Z. Draft, not adopted. Keys, sites and addresses are made up.",

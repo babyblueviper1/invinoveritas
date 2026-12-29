@@ -60,7 +60,7 @@ function check({ receipt: r, accepted, authorization: au, requestedUrl, settledA
   let issuer;
   try { issuer = new URL(r.issuer); } catch { return "ISSUER_NOT_ORIGIN"; }
   if (issuer.protocol !== "https:" || issuer.origin !== r.issuer) return "ISSUER_NOT_ORIGIN";
-  if (!r.alg) return "MISSING_ALGORITHM";
+  if (r.alg === undefined || r.alg === null || r.alg === "") return "MISSING_ALGORITHM";
   if (r.alg !== "Ed25519") return "WRONG_ALGORITHM";
   const key = issuerKey(jwks, r.keyId);
   if (!key) return "KEY_NOT_PUBLISHED";

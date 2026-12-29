@@ -84,7 +84,8 @@ def written(h):
     """A host the way the WHATWG URL standard writes it: lowercase ASCII, IPv4 as four plain numbers, IPv6 in its short form.
     ValueError if it is not a host. xn-- labels are not checked against the IDNA tables."""
     if h.startswith("["):
-        g = [f"{int(x, 16):x}" for x in ipaddress.IPv6Address(h.strip("[]")).exploded.split(":")]
+        if "%" in h: raise ValueError("a zone is not part of a host")
+        b = ipaddress.IPv6Address(h.strip("[]")).packed; g = [f"{b[i] << 8 | b[i + 1]:x}" for i in range(0, 16, 2)]      # not .exploded: newer Pythons write ::ffff:0:0/96 with a dotted tail
         runs = [(n, -i) for i in range(8) for n in range(2, 9 - i) if set(g[i:i + n]) == {"0"}]
         if not runs: return "[" + ":".join(g) + "]"
         n, i = max(runs); return "[" + ":".join(g[:-i]) + "::" + ":".join(g[n - i:]) + "]"
