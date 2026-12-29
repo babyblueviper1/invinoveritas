@@ -6,11 +6,11 @@ Does an EIP-3009 payment commit to a check that existed before it was signed? Th
 receiptDigest = 0x + sha256(JCS(every field of the receipt except "signature"))
 ```
 
-**Status:** follows the Mode 1 text in [x402 issue 4932](https://github.com/x402-foundation/x402/issues/4932) as of 2026-12-28 01:23Z, when its author froze the text and pinned the 57 cases in `vectors.json` at [f020dda](https://github.com/babyblueviper1/invinoveritas/tree/f020dda1516bda10c6a78fcf8a70fd4fadc52429/examples/payment-receipt/receipt-first). It is a draft, not adopted. `buyer_list.json` is newer and not part of the frozen text. On 2026-12-28 seven cases were added to `vectors.json` for a payment authorization with a missing, null or empty field, following section 3 of the [spec pull request](https://github.com/x402-foundation/x402/pull/4953); the first 57 are unchanged. Up to 25cab9c, `check.mjs` accepted an empty `validBefore` (it read as 0), and `check.py` crashed on a missing field instead of returning a result. Later that day five more were added for `NOT_CANONICAL`, the code the pull request added at b11d080; the first 64 are unchanged. Up to 71082ef, `check.mjs` had no such check and returned `BOUND` for two of the five, and `check.py` refused a key with a non-ASCII letter, which JCS allows. On 2026-12-29 seven more were added, five of them for issuer and site addresses that a URL parser rewrites, after [minia2auk](https://github.com/x402-foundation/x402/pull/4953) found that the two checkers disagreed on port 443; the first 69 are unchanged. Up to 0e150b9, `check.py` returned `BOUND` for five of the seven. Two of those were a seller that is its own issuer.
+**Status:** follows the Mode 1 text in [x402 issue 4932](https://github.com/x402-foundation/x402/issues/4932) as of 2026-12-28 01:23Z, when its author froze the text and pinned the 57 cases in `vectors.json` at [f020dda](https://github.com/babyblueviper1/invinoveritas/tree/f020dda1516bda10c6a78fcf8a70fd4fadc52429/examples/payment-receipt/receipt-first). It is a draft, not adopted. `buyer_list.json` is newer and not part of the frozen text. On 2026-12-28 seven cases were added to `vectors.json` for a payment authorization with a missing, null or empty field, following section 3 of the [spec pull request](https://github.com/x402-foundation/x402/pull/4953); the first 57 are unchanged. Up to 25cab9c, `check.mjs` accepted an empty `validBefore` (it read as 0), and `check.py` crashed on a missing field instead of returning a result. Later that day five more were added for `NOT_CANONICAL`, the code the pull request added at b11d080; the first 64 are unchanged. Up to 71082ef, `check.mjs` had no such check and returned `BOUND` for two of the five, and `check.py` refused a key with a non-ASCII letter, which JCS allows. On 2026-12-29 seven more were added, five of them for issuer and site addresses that a URL parser rewrites, after [minia2auk](https://github.com/x402-foundation/x402/pull/4953) found that the two checkers disagreed on port 443; the first 69 are unchanged. Up to 0e150b9, `check.py` returned `BOUND` for five of the seven. Two of those were a seller that is its own issuer. Later that day six more were added, after minia2auk found that `check.py` stopped with an error on terms without `payTo` and accepted a `termsHash` in uppercase; the first 81 are unchanged. Up to 2225f8c both checkers accepted the uppercase hash, and `check.mjs` also accepted a payment to the word `undefined` when the terms named no recipient, and a `validBefore` given as a list. `proposed.json` holds six cases for timestamps that are not whole JSON numbers. The text names no result for those yet, so they are a proposal and not part of its suite.
 
 ```
-python3 check.py                # the 81 cases in vectors.json and the 12 buyer-list cases, standard library only, no network
-node check.mjs                   # the same 93 cases in a second implementation that shares no code with check.py
+python3 check.py                # 87 cases in vectors.json, 12 in buyer_list.json, 6 in proposed.json; standard library only, no network
+node check.mjs                   # the same 105 cases in a second implementation that shares no code with check.py
 python3 check.py my_case.json   # your own case
 python3 settled_runs.py         # 16 real settled purchases against the same text
 ```
@@ -36,6 +36,8 @@ python3 settled_runs.py         # 16 real settled purchases against the same tex
 | the seller is its own issuer: same host, other port, subdomain, parent domain, same IP address, or the same host in another notation | `ISSUER_IS_SELLER` |
 | two owners on one shared suffix (`co.uk`, `github.io`); a lookalike of the seller's name | `BOUND`, see below |
 | a whole number beyond 2^53 - 1, a number that is not finite, or an unpaired surrogate, in the receipt or the accepted terms | `NOT_CANONICAL` |
+| terms without a recipient or an amount; `termsHash` in uppercase hex; settled before the check | `PAYMENT_NOT_TERMS`, `TERMS_MISMATCH`, `OUTSIDE_RECEIPT_WINDOW` |
+| proposed: `checkedAt` or `expiry` that is a word, a string of digits, a fraction or `true` | `MISSING_FIELD` |
 | missing field, also when `alg` is missing with it; other terms; other payer; other payee | one code each |
 
 The second row is the one to watch. A checker that compares the nonce with a digest the receipt states about itself accepts it. Rebuild the digest from the fields.
@@ -77,4 +79,4 @@ A key change and a change of owner can be the same input, byte for byte (`rotati
 
 So none of them is a valid Mode 1 receipt.
 
-`make_vectors.py` rebuilds both files and needs the `cryptography` package.
+`make_vectors.py` rebuilds the three files and needs the `cryptography` package.

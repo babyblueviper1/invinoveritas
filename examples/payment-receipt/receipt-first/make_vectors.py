@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Rebuilds vectors.json and buyer_list.json. Needs the `cryptography` package for signing. The addresses, sites and keys are made up;
+"""Rebuilds vectors.json, buyer_list.json and proposed.json. Needs the `cryptography` package for signing. The addresses, sites and keys are made up;
 the private keys are the sha256 of a public string, so never trust them. Nothing here was settled."""
 import base64, copy, hashlib, json
 from pathlib import Path
@@ -60,6 +60,11 @@ def bad_terms(name, why, value, written):
 def bad_receipt(name, why, value):
     r = w(note="@"); r["signature"] = sign(r, K1)
     return case(name, "NOT_CANONICAL", why, {**r, "note": value}, nonce=used)
+
+
+def partial(name, field, why, **auth):
+    t = {k: v for k, v in acc.items() if k != field}
+    return case(name, "PAYMENT_NOT_TERMS", why, w(termsHash=digest(t)), accepted=t, **auth)
 
 
 C = [
@@ -144,6 +149,12 @@ C = [
     case("issuer_ipv6_long", "ISSUER_NOT_ORIGIN", "the same address as 2001:db8::1, not shortened", w(issuer="https://[2001:db8:0:0:0:0:0:1]")),
     case("algorithm_false", "WRONG_ALGORITHM", "present but not a name; only absent, null and the empty string count as missing", w(alg=False)),
     case("missing_algorithm_and_expiry", "MISSING_FIELD", "alg has its own code, which comes later; another missing field is reported first", no("alg", "expiry")),
+    case("terms_hash_uppercase", "TERMS_MISMATCH", "the right hash in uppercase hex; the text requires lowercase", w(termsHash="0x" + digest(acc)[2:].upper())),
+    partial("terms_without_payto", "payTo", "the seller's terms name no recipient; a checker that reads the field without looking stops with an error"),
+    partial("terms_without_amount", "amount", "the seller's terms name no amount"),
+    partial("terms_without_payto_word", "payTo", "no recipient in the terms, and the payment names the word a careless checker writes for a missing value", to="undefined"),
+    case("valid_before_is_a_list", "AUTHORIZATION_OUTLIVES_RECEIPT", "a list holding one early time; JavaScript writes [1] as the text 1", validBefore=[1]),
+    case("settled_before_check", "OUTSIDE_RECEIPT_WINDOW", "settled one second before the check the receipt describes", settled=1798299999),
 ]
 doc = {"about": "Mode 1 (receipt-first) for exact/EIP-3009, following the text in x402 issue 4932 as of 2026-12-28 00:44Z. Draft, not adopted. Keys, sites and addresses are made up.",
        "receiptDigest": "0x + sha256(JCS(receipt without signature))", "cases": C}
@@ -173,4 +184,15 @@ L = [
 ]
 doc = {"about": "The buyer's own list of issuer keys, as RFC 7638 thumbprints, applied after a Mode 1 receipt has passed every check in vectors.json. Proposed in x402 issue 4932 on 2026-12-28; not part of the frozen text. Keys, sites and addresses are made up.", "cases": L}
 Path(__file__).with_name("buyer_list.json").write_text(json.dumps(doc, indent=1) + "\n")
-print(len(C), "+", len(L), "cases")
+
+P = [
+    case("expiry_is_a_word", "MISSING_FIELD", "a signed receipt whose end is not a time; a checker that converts it stops with an error", w(expiry="soon")),
+    case("checked_at_is_a_word", "MISSING_FIELD", "the same for the time of the check", w(checkedAt="abc")),
+    case("expiry_is_a_string", "MISSING_FIELD", "digits in quotes are not a JSON number", w(expiry="1798300300")),
+    case("checked_at_is_a_string", "MISSING_FIELD", "the same for the time of the check", w(checkedAt="1798300000")),
+    case("expiry_has_a_fraction", "MISSING_FIELD", "one checker rounds it down and another does not", w(expiry=1798300300.5)),
+    case("checked_at_is_true", "MISSING_FIELD", "true counts as the number 1 in some languages", w(checkedAt=True)),
+]
+doc = {"about": "Timestamps that are not whole JSON numbers. The text (x402 pull request 4953 at f9dc05b4) says only 'UNIX timestamp (seconds)' and names no result for these; MISSING_FIELD is a proposal. Not part of the text and not counted in its suite. Keys, sites and addresses are made up.", "cases": P}
+Path(__file__).with_name("proposed.json").write_text(json.dumps(doc, indent=1) + "\n")
+print(len(C), "+", len(L), "cases, and", len(P), "proposed")

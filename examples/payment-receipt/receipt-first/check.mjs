@@ -1,5 +1,5 @@
 // check.mjs -- the rules of check.py written a second time, sharing no code with it. Node 18 or later, no packages, no network.
-//   node check.mjs                 runs every case in vectors.json and buyer_list.json
+//   node check.mjs                 runs every case in vectors.json, buyer_list.json and proposed.json
 //   node check.mjs my_case.json    one case
 // Ed25519 comes from node:crypto.
 import { createHash, createPublicKey, verify } from "node:crypto";
@@ -20,9 +20,12 @@ function jcs(x) {
 }
 const sha = (o) => createHash("sha256").update(jcs(o)).digest("hex");
 const trySha = (o) => { try { return sha(o); } catch (e) { if (e instanceof NotCanonical) return null; throw e; } };
-const low = (s) => String(s).toLowerCase();
-const same = (a, b) => a !== undefined && a !== null && a !== "" && low(a) === low(b);   // an absent field equals nothing
-const uint = (x) => /^[0-9]+$/.test(String(x)) ? Number(x) : NaN;                         // Number("") would be 0
+const absent = (x) => x === undefined || x === null || x === "";
+const whole = (x) => typeof x === "number" && (Number.isInteger(x) || !Number.isFinite(x));   // a JSON integer; NOT_CANONICAL deals with the ones that are too large
+// A string or a whole number as lowercase text. null for anything else: String([1]) is "1", and a list is not an address or an amount.
+const text = (x) => typeof x === "string" ? x.toLowerCase() : Number.isInteger(x) ? String(x) : null;
+const same = (a, b) => !absent(text(a)) && text(a) === text(b);   // an absent field on either side equals nothing
+const uint = (x) => /^[0-9]+$/.test(text(x) ?? "") ? Number(x) : NaN;                         // Number("") would be 0
 
 // Registrable domain by the Public Suffix List algorithm, with its default rule "*". IP addresses and bare suffixes stand for themselves.
 function owner(host, rules) {
@@ -43,34 +46,35 @@ function owner(host, rules) {
 }
 
 function issuerKey(jwks, kid) {
-  const found = (jwks?.keys ?? []).filter((k) => k.kid === kid);
-  return found.length === 1 && found[0].kty === "OKP" && found[0].crv === "Ed25519" ? found[0] : null;
+  const found = (Array.isArray(jwks?.keys) ? jwks.keys : []).filter((k) => k?.kid === kid);
+  return found.length === 1 && found[0].kty === "OKP" && found[0].crv === "Ed25519" && /^[A-Za-z0-9_-]{43}$/.test(found[0].x) ? found[0] : null;
 }
 
 const thumbprint = (k) => createHash("sha256").update(jcs({ crv: k.crv, kty: k.kty, x: k.x })).digest("base64url");   // RFC 7638
 
 function check({ receipt: r, accepted, authorization: au, requestedUrl, settledAt, jwks, policyObject, publicSuffixes }) {
+  if (!r || typeof r !== "object" || Array.isArray(r)) return "MISSING_FIELD";   // what the other side sent: any of it may be missing or of the wrong type
   if ("nonce" in r || "authorizationHash" in r) return "NONCE_IN_RECEIPT";
-  if (REQUIRED.some((k) => r[k] === undefined || r[k] === null || r[k] === "")) return "MISSING_FIELD";
+  if (REQUIRED.some((k) => absent(r[k])) || !whole(r.checkedAt) || !whole(r.expiry)) return "MISSING_FIELD";
   if (r.version !== "1" || r.mode !== "receipt_first_eip3009_nonce") return "WRONG_MODE";
   const { signature, ...body } = r;
   const digest = trySha(body), terms = trySha(accepted);
   if (!digest || !terms) return "NOT_CANONICAL";
-  if (!same(au.nonce, "0x" + digest)) return "NONCE_NOT_RECEIPT_DIGEST";
+  if (!same(au?.nonce, "0x" + digest)) return "NONCE_NOT_RECEIPT_DIGEST";
   let issuer;
   try { issuer = new URL(r.issuer); } catch { return "ISSUER_NOT_ORIGIN"; }
   if (issuer.protocol !== "https:" || issuer.origin !== r.issuer) return "ISSUER_NOT_ORIGIN";
-  if (r.alg === undefined || r.alg === null || r.alg === "") return "MISSING_ALGORITHM";
+  if (absent(r.alg)) return "MISSING_ALGORITHM";
   if (r.alg !== "Ed25519") return "WRONG_ALGORITHM";
   const key = issuerKey(jwks, r.keyId);
   if (!key) return "KEY_NOT_PUBLISHED";
   if (!/^0x[0-9a-f]{128}$/.test(signature)
     || !verify(null, Buffer.from(digest, "hex"), createPublicKey({ key, format: "jwk" }), Buffer.from(signature.slice(2), "hex"))) return "BAD_SIGNATURE";
-  if (low(r.termsHash) !== "0x" + terms) return "TERMS_MISMATCH";
+  if (r.termsHash !== "0x" + terms) return "TERMS_MISMATCH";
   if (r.resource !== requestedUrl) return "RESOURCE_MISMATCH";
   if (owner(issuer.hostname, publicSuffixes) === owner(new URL(r.resource).hostname, publicSuffixes)) return "ISSUER_IS_SELLER";
-  if (!same(au.from, r.payer)) return "PAYER_MISMATCH";
-  if (!same(au.to, accepted.payTo) || !same(au.value, accepted.amount)) return "PAYMENT_NOT_TERMS";
+  if (!same(au?.from, r.payer)) return "PAYER_MISMATCH";
+  if (!same(au?.to, accepted?.payTo) || !same(au?.value, accepted?.amount)) return "PAYMENT_NOT_TERMS";
   if (r.verdict !== "approve") return "NOT_APPROVED";
   if (r.standing.outcome !== "pass" || r.intentBinding.outcome !== "pass") return "EVIDENCE_FAILED";
   if (!PAYTO_OK.includes(r.payToProof.outcome)) return "PAYTO_FAILED";
@@ -97,7 +101,7 @@ if (process.argv[2]) {
   process.exit(out === "BOUND" ? 0 : 1);
 }
 let bad = 0;
-for (const file of ["vectors.json", "buyer_list.json"]) {
+for (const file of ["vectors.json", "buyer_list.json", "proposed.json"]) {
   for (const c of load(new URL(file, import.meta.url)).cases) {
     const got = decide(c);
     if (got !== c.expect) bad += 1;

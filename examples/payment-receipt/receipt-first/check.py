@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """check.py -- does an EIP-3009 payment commit to a check that was signed before it? Standard library only.
 
-  python3 check.py                 # runs every case in vectors.json and buyer_list.json
+  python3 check.py                 # runs every case in vectors.json, buyer_list.json and proposed.json
   python3 check.py my_case.json    # one case: {"receipt", "accepted", "requestedUrl", "authorization", "settledAt",
                                    #            "jwks", "policyObject", "publicSuffixes"}
 
@@ -52,9 +52,16 @@ def jcs(o):
 
 
 digest = lambda o: "0x" + hashlib.sha256(jcs(o)).hexdigest()
-low = lambda s: str(s).lower()
-same = lambda a, b: a not in (None, "") and low(a) == low(b)      # an absent field equals nothing, not even the word "none"
-uint = lambda x: int(x) if re.fullmatch(r"[0-9]+", str(x)) else None
+whole = lambda x: not isinstance(x, bool) and (isinstance(x, int) or isinstance(x, float) and (x.is_integer() or not math.isfinite(x)))      # a JSON integer; NOT_CANONICAL deals with the ones that are too large
+
+
+def text(x):
+    """A string or a whole number as lowercase text. None for anything else: a list or true is not an address or an amount."""
+    return x.lower() if isinstance(x, str) else str(int(x)) if whole(x) and math.isfinite(x) else None
+
+
+same = lambda a, b: text(a) not in (None, "") and text(a) == text(b)      # an absent field on either side equals nothing, not even the word "none"
+uint = lambda x: int(text(x)) if re.fullmatch(r"[0-9]+", text(x) or "") else None
 
 
 def outcome(r, k): return r[k].get("outcome") if isinstance(r[k], dict) else None
@@ -62,9 +69,10 @@ def outcome(r, k): return r[k].get("outcome") if isinstance(r[k], dict) else Non
 
 def key(jwks, kid):
     """The issuer's Ed25519 public key with this id, or None."""
-    k = [k for k in (jwks or {}).get("keys", []) if k.get("kid") == kid]
-    if len(k) != 1 or (k[0].get("kty"), k[0].get("crv")) != ("OKP", "Ed25519"): return None
-    return base64.urlsafe_b64decode(k[0]["x"] + "=" * (-len(k[0]["x"]) % 4))
+    k = jwks.get("keys") if isinstance(jwks, dict) else None
+    k = [k for k in (k if isinstance(k, list) else []) if isinstance(k, dict) and k.get("kid") == kid]
+    if len(k) != 1 or (k[0].get("kty"), k[0].get("crv")) != ("OKP", "Ed25519") or not re.fullmatch(r"[A-Za-z0-9_-]{43}", str(k[0].get("x"))): return None
+    return base64.urlsafe_b64decode(k[0]["x"] + "=")
 
 
 def owner(host, rules):
@@ -115,9 +123,11 @@ def host(url):
 
 
 def check(c):
-    r, acc, au = c["receipt"], c["accepted"], c["authorization"]
+    r, acc, au = c["receipt"], c["accepted"], c["authorization"]      # what the other side sent: any of it may be missing or of the wrong type
+    if not isinstance(r, dict): return "MISSING_FIELD"
+    if not isinstance(au, dict): au = {}
     if "nonce" in r or "authorizationHash" in r: return "NONCE_IN_RECEIPT"
-    if any(r.get(k) in (None, "") for k in REQUIRED): return "MISSING_FIELD"
+    if any(r.get(k) in (None, "") for k in REQUIRED) or not whole(r["checkedAt"]) or not whole(r["expiry"]): return "MISSING_FIELD"
     if (r["version"], r["mode"]) != ("1", "receipt_first_eip3009_nonce"): return "WRONG_MODE"
     try: rd, th = digest({k: v for k, v in r.items() if k != "signature"}), digest(acc)
     except ValueError: return "NOT_CANONICAL"
@@ -127,12 +137,12 @@ def check(c):
     if r["alg"] != "Ed25519": return "WRONG_ALGORITHM"
     pk = key(c["jwks"], r["keyId"])
     if pk is None: return "KEY_NOT_PUBLISHED"
-    if not re.fullmatch(r"0x[0-9a-f]{128}", r["signature"]) or not verify(pk, bytes.fromhex(rd[2:]), bytes.fromhex(r["signature"][2:])): return "BAD_SIGNATURE"
-    if low(r["termsHash"]) != th: return "TERMS_MISMATCH"
+    if not re.fullmatch(r"0x[0-9a-f]{128}", str(r["signature"])) or not verify(pk, bytes.fromhex(rd[2:]), bytes.fromhex(r["signature"][2:])): return "BAD_SIGNATURE"
+    if r["termsHash"] != th: return "TERMS_MISMATCH"
     if r["resource"] != c["requestedUrl"]: return "RESOURCE_MISMATCH"
     if owner(host(r["issuer"]), c["publicSuffixes"]) == owner(host(r["resource"]), c["publicSuffixes"]): return "ISSUER_IS_SELLER"
     if not same(au.get("from"), r["payer"]): return "PAYER_MISMATCH"
-    if not same(au.get("to"), acc["payTo"]) or not same(au.get("value"), acc["amount"]): return "PAYMENT_NOT_TERMS"
+    if not isinstance(acc, dict) or not same(au.get("to"), acc.get("payTo")) or not same(au.get("value"), acc.get("amount")): return "PAYMENT_NOT_TERMS"
     if r["verdict"] != "approve": return "NOT_APPROVED"
     if outcome(r, "standing") != "pass" or outcome(r, "intentBinding") != "pass": return "EVIDENCE_FAILED"
     if outcome(r, "payToProof") not in PAYTO_OK: return "PAYTO_FAILED"
@@ -165,7 +175,7 @@ if __name__ == "__main__":
         c = json.loads(Path(sys.argv[1]).read_text()); out = decide(c)
         print(out, *(["-- issuer:", c["receipt"]["issuer"], "key:", thumbprint(key(c["jwks"], c["receipt"]["keyId"])), "(no buyer list given: accept it only if you know this key)"] if out == "BOUND" and c.get("acceptedKeys") is None else [])); sys.exit(out != "BOUND")
     bad = 0
-    for c in [c for f in ("vectors.json", "buyer_list.json") for c in json.loads((Path(__file__).parent / f).read_text())["cases"]]:
+    for c in [c for f in ("vectors.json", "buyer_list.json", "proposed.json") for c in json.loads((Path(__file__).parent / f).read_text())["cases"]]:
         got = decide(c); bad += got != c["expect"]
         print("PASS" if got == c["expect"] else "FAIL", c["name"], got)
     print("ALL PASS" if not bad else f"{bad} FAILED"); sys.exit(bool(bad))
