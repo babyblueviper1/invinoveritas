@@ -132,6 +132,13 @@ C = [
     bad_receipt("receipt_whole_number_too_large", "in the receipt itself, with a nonce that is wrong as well; the number is reported first", 2 ** 53 + 1),
     bad_receipt("receipt_unpaired_surrogate", "a string that is not valid Unicode has no JCS form", "\ud800"),
     case("keys_ordered_by_utf16", "BOUND", "JCS sorts keys by UTF-16 unit, so U+1F600 comes before U+FB33; sorting by code point gives another digest", w(**{"\ufb33": 1, "\U0001f600": 2})),
+    case("issuer_default_port", "ISSUER_NOT_ORIGIN", "an origin does not name port 443 for https; a pattern for host and digits accepts it", w(issuer="https://checker.example:443")),
+    case("issuer_port_out_of_range", "ISSUER_NOT_ORIGIN", "there is no port 99999", w(issuer="https://checker.example:99999")),
+    case("issuer_other_port", "BOUND", "any other port is part of the origin", w(issuer="https://checker.example:8443")),
+    case("issuer_address_as_one_number", "ISSUER_NOT_ORIGIN", "a URL parser reads 192.0.2.10, so the origin is written that way", w(issuer="https://3221225994")),
+    site("seller_address_as_one_number", "ISSUER_IS_SELLER", "the paid site is the same address in another notation", "https://192.0.2.10", "https://3221225994/data"),
+    site("seller_host_percent_encoded", "ISSUER_IS_SELLER", "a URL parser reads seller.example", "https://seller.example", "https://%73eller.example/data"),
+    case("missing_algorithm_and_expiry", "MISSING_FIELD", "alg has its own code, which comes later; another missing field is reported first", no("alg", "expiry")),
 ]
 doc = {"about": "Mode 1 (receipt-first) for exact/EIP-3009, following the text in x402 issue 4932 as of 2026-12-28 00:44Z. Draft, not adopted. Keys, sites and addresses are made up.",
        "receiptDigest": "0x + sha256(JCS(receipt without signature))", "cases": C}

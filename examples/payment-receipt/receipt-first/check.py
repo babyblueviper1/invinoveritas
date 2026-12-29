@@ -17,10 +17,10 @@ only checked against itself and the buyer still has to decide about the issuer.
 JCS refuses non-finite numbers, whole numbers beyond 2^53 - 1 (a parser that reads doubles has already rounded them) and
 unpaired surrogates.
 """
-import base64, hashlib, ipaddress, json, math, re, sys
+import base64, hashlib, ipaddress, json, math, re, socket, sys
 from decimal import Decimal
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import unquote, urlsplit
 
 from ed25519 import verify
 
@@ -80,7 +80,37 @@ def owner(host, rules):
     return tail(n + 1) if len(p) > n else host
 
 
-host = lambda url: (urlsplit(url).hostname or "").rstrip(".")
+def written(h):
+    """A host the way the WHATWG URL standard writes it: lowercase ASCII, IPv4 as four plain numbers, IPv6 in its short form.
+    ValueError if it is not a host. xn-- labels are not checked against the IDNA tables."""
+    if h.startswith("["):
+        g = [f"{int(x, 16):x}" for x in ipaddress.IPv6Address(h.strip("[]")).exploded.split(":")]
+        runs = [(n, -i) for i in range(8) for n in range(2, 9 - i) if set(g[i:i + n]) == {"0"}]
+        if not runs: return "[" + ":".join(g) + "]"
+        n, i = max(runs); return "[" + ":".join(g[:-i]) + "::" + ":".join(g[n - i:]) + "]"
+    h = unquote(h, errors="strict").lower()
+    if not h.isascii(): h = h.encode("idna").decode().lower()
+    if not re.fullmatch(r"[!\"$&'()*+,\-.0-9;=_`a-z{}~]+", h): raise ValueError("not a host")
+    for x in (x[4:] for x in h.split(".") if x.startswith("xn--")):
+        if (u := x.encode().decode("punycode")).isascii() or u.encode("punycode").decode() != x: raise ValueError("not a host")
+    if re.fullmatch(r"[0-9]+|0x[0-9a-f]*", h.removesuffix(".").split(".")[-1]):
+        try: return socket.inet_ntoa(socket.inet_aton(re.sub(r"0x(?=\.|$)", "0", h.removesuffix("."))))
+        except OSError: raise ValueError("not an address")
+    return h
+
+
+def is_origin(s):
+    """An https origin exactly as the WHATWG URL standard writes it: no path, and no port when it is the default one."""
+    m = re.fullmatch(r"https://(\[[^\]]*\]|[^/?#@:\\\[\]]+)(?::(0|[1-9][0-9]{0,4}))?", str(s))
+    try: return bool(m) and written(m[1]) == m[1] and (m[2] is None or (int(m[2]) <= 65535 and m[2] != "443"))
+    except ValueError: return False
+
+
+def host(url):
+    h = urlsplit(url.replace("\\", "/")).hostname or ""
+    try: h = written(f"[{h}]" if ":" in h else h).strip("[]")
+    except ValueError: pass
+    return h.rstrip(".")
 
 
 def check(c):
@@ -91,7 +121,7 @@ def check(c):
     try: rd, th = digest({k: v for k, v in r.items() if k != "signature"}), digest(acc)
     except ValueError: return "NOT_CANONICAL"
     if not same(au.get("nonce"), rd): return "NONCE_NOT_RECEIPT_DIGEST"
-    if not re.fullmatch(r"https://([a-z0-9.-]+|\[[0-9a-f:]+\])(:[0-9]+)?", r["issuer"]): return "ISSUER_NOT_ORIGIN"
+    if not is_origin(r["issuer"]): return "ISSUER_NOT_ORIGIN"
     if r.get("alg") in (None, ""): return "MISSING_ALGORITHM"
     if r["alg"] != "Ed25519": return "WRONG_ALGORITHM"
     pk = key(c["jwks"], r["keyId"])
