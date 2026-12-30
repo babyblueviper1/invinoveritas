@@ -1,5 +1,5 @@
 // check.mjs -- the rules of check.py written a second time, sharing no code with it. Node 18 or later, no packages, no network.
-//   node check.mjs                 runs every case in vectors.json, buyer_list.json, policy_fetch.json and proposed.json
+//   node check.mjs                 runs every case in vectors.json, buyer_list.json and policy_fetch.json
 //   node check.mjs my_case.json    one case
 // Ed25519 comes from node:crypto.
 import { createHash, createPublicKey, verify } from "node:crypto";
@@ -56,7 +56,7 @@ function issuerKey(jwks, kid) {
 const thumbprint = (k) => createHash("sha256").update(jcs({ crv: k.crv, kty: k.kty, x: k.x })).digest("base64url");   // RFC 7638
 
 function check(c) {
-  if (CONTEXT.some((k) => c[k] === undefined) || !whole(c.settledAt)) return "MISSING_FIELD";   // before anything in the receipt
+  if (CONTEXT.some((k) => c[k] === undefined) || !whole(c.settledAt) || Number.isNaN(c.settledAt)) return "MISSING_FIELD";   // before anything in the receipt; NaN is no time, an infinite one is out of the window below
   const { receipt: r, accepted, authorization: au, requestedUrl, settledAt, jwks, policyObject, publicSuffixes } = c;
   if (!r || typeof r !== "object" || Array.isArray(r)) return "MISSING_FIELD";   // what the other side sent: any of it may be missing or of the wrong type
   if ("nonce" in r || "authorizationHash" in r) return "NONCE_IN_RECEIPT";
@@ -95,12 +95,12 @@ function check(c) {
 // The body of a 200 response for the policy, as served. What is not JSON becomes NaN, which has no canonical form and so matches no digest.
 const parsed = (body) => { try { return JSON.parse(body); } catch { return NaN; } };
 
-// The buyer's own list comes last. No list: the check does not apply. An empty list accepts no issuer.
+// The buyer's own list comes last. No list: the check does not apply. An empty list accepts no issuer, and neither does anything that is not a list: a string that contains the thumbprint is not one.
 function decide(c) {
   if (typeof c.policyBody === "string") c = { ...c, policyObject: parsed(c.policyBody) };
   const out = check(c);
   if (out !== "BOUND" || c.acceptedKeys === undefined || c.acceptedKeys === null) return out;
-  return c.acceptedKeys.includes(thumbprint(issuerKey(c.jwks, c.receipt.keyId))) ? "BOUND" : "ISSUER_NOT_ALLOWED";
+  return Array.isArray(c.acceptedKeys) && c.acceptedKeys.includes(thumbprint(issuerKey(c.jwks, c.receipt.keyId))) ? "BOUND" : "ISSUER_NOT_ALLOWED";
 }
 
 const load = (file) => JSON.parse(readFileSync(file, "utf8"));
@@ -110,7 +110,7 @@ if (process.argv[2]) {
   process.exit(out === "BOUND" ? 0 : 1);
 }
 let bad = 0;
-for (const file of ["vectors.json", "buyer_list.json", "policy_fetch.json", "proposed.json"]) {
+for (const file of ["vectors.json", "buyer_list.json", "policy_fetch.json"]) {
   for (const c of load(new URL(file, import.meta.url)).cases) {
     const got = decide(c);
     if (got !== c.expect) bad += 1;

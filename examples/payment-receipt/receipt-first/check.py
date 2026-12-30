@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """check.py -- does an EIP-3009 payment commit to a check that was signed before it? Standard library only.
 
-  python3 check.py                 # runs every case in vectors.json, buyer_list.json, policy_fetch.json and proposed.json
+  python3 check.py                 # runs every case in vectors.json, buyer_list.json and policy_fetch.json
   python3 check.py my_case.json    # one case: {"receipt", "accepted", "requestedUrl", "authorization", "settledAt",
                                    #            "jwks", "policyObject", "publicSuffixes"}
 
@@ -126,7 +126,7 @@ def host(url):
 
 
 def check(c):
-    if any(k not in c for k in CONTEXT) or not whole(c.get("settledAt")): return "MISSING_FIELD"      # before anything in the receipt
+    if any(k not in c for k in CONTEXT) or not whole(c.get("settledAt")) or c["settledAt"] != c["settledAt"]: return "MISSING_FIELD"      # before anything in the receipt; NaN is no time, an infinite one is out of the window below
     r, acc, au = c["receipt"], c["accepted"], c["authorization"]      # what the other side sent: any of it may be missing or of the wrong type
     if not isinstance(r, dict): return "MISSING_FIELD"
     if not isinstance(au, dict): au = {}
@@ -174,11 +174,11 @@ def parsed(body):
 
 
 def decide(c):
-    """check(), then the buyer's own list if there is one. An empty list accepts nobody."""
+    """check(), then the buyer's own list if there is one. An empty list accepts nobody, and neither does anything that is not a list: a string that contains the thumbprint is not one."""
     if isinstance(c.get("policyBody"), str): c = {**c, "policyObject": parsed(c["policyBody"])}
     out, listed = check(c), c.get("acceptedKeys")
     if out != "BOUND" or listed is None: return out
-    return "BOUND" if thumbprint(key(c["jwks"], c["receipt"]["keyId"])) in listed else "ISSUER_NOT_ALLOWED"
+    return "BOUND" if isinstance(listed, list) and thumbprint(key(c["jwks"], c["receipt"]["keyId"])) in listed else "ISSUER_NOT_ALLOWED"
 
 
 if __name__ == "__main__":
@@ -186,7 +186,7 @@ if __name__ == "__main__":
         c = json.loads(Path(sys.argv[1]).read_text()); out = decide(c)
         print(out, *(["-- issuer:", c["receipt"]["issuer"], "key:", thumbprint(key(c["jwks"], c["receipt"]["keyId"])), "(no buyer list given: accept it only if you know this key)"] if out == "BOUND" and c.get("acceptedKeys") is None else [])); sys.exit(out != "BOUND")
     bad = 0
-    for c in [c for f in ("vectors.json", "buyer_list.json", "policy_fetch.json", "proposed.json") for c in json.loads((Path(__file__).parent / f).read_text())["cases"]]:
+    for c in [c for f in ("vectors.json", "buyer_list.json", "policy_fetch.json") for c in json.loads((Path(__file__).parent / f).read_text())["cases"]]:
         got = decide(c); bad += got != c["expect"]
         print("PASS" if got == c["expect"] else "FAIL", c["name"], got)
     print("ALL PASS" if not bad else f"{bad} FAILED"); sys.exit(bool(bad))

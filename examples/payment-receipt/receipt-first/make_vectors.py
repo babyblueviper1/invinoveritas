@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Rebuilds vectors.json, buyer_list.json, policy_fetch.json and proposed.json. Needs the `cryptography` package for signing. The addresses, sites and keys are made up;
+"""Rebuilds vectors.json, buyer_list.json and policy_fetch.json. Needs the `cryptography` package for signing. The addresses, sites and keys are made up;
 the private keys are the sha256 of a public string, so never trust them. Nothing here was settled."""
-import base64, copy, hashlib, json
+import base64, copy, hashlib, json, math
 from pathlib import Path
 
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
@@ -180,9 +180,20 @@ C = [
     {**case("authorization_is_null", "NONCE_NOT_RECEIPT_DIGEST", "present but null: there is no nonce to match"), "authorization": None},
     case("requested_url_is_null", "RESOURCE_MISMATCH", "present but null: it is not the resource in the receipt", requested=None),
 ]
+big = {**acc, "amount": "9007199254740992"}
+C += [      # six cases that were in proposed.json until the text named their results, and an infinite settlement time
+    case("suffix_list_null", "BOUND", "no Public Suffix List loaded: only its default rule applies", psl=None),
+    case("suffix_list_null_same_owner", "ISSUER_IS_SELLER", "the default rule still finds the seller's own subdomain", w(issuer="https://approve.seller.example"), psl=None),
+    case("suffix_list_null_shared_suffix", "ISSUER_IS_SELLER", "two owners on github.io; without the list they cannot be told apart, so the payment is refused", w(issuer="https://a.github.io", resource="https://b.github.io/data"), requested="https://b.github.io/data", psl=None),
+    case("value_rounds_to_amount", "PAYMENT_NOT_TERMS", "2^53 + 1 as a number; JSON.parse in JavaScript reads it as 2^53, which is the amount in the terms", w(termsHash=digest(big)), accepted=big, value=2 ** 53 + 1),
+    case("value_too_large_as_a_number", "PAYMENT_NOT_TERMS", "the right amount as a number of 2^53; a JavaScript checker cannot tell it from the case above, so both are refused and larger amounts are sent as strings", w(termsHash=digest(big)), accepted=big, value=2 ** 53),
+    case("value_large_as_a_string", "BOUND", "the same amount as a string", w(termsHash=digest(big)), accepted=big, value="9007199254740992"),
+    case("settled_at_infinite", "OUTSIDE_RECEIPT_WINDOW", "1e400 is valid JSON and parsers read it as infinity, which is after every expiry", settled=math.inf),
+    case("settled_at_minus_infinite", "OUTSIDE_RECEIPT_WINDOW", "-1e400, which is before every check", settled=-math.inf),
+]
 doc = {"about": "Mode 1 (receipt-first) for exact/EIP-3009, following the text in x402 issue 4932 as of 2026-12-28 00:44Z. Draft, not adopted. Keys, sites and addresses are made up.",
        "receiptDigest": "0x + sha256(JCS(receipt without signature))", "cases": C}
-Path(__file__).with_name("vectors.json").write_text(json.dumps(doc, indent=1).replace(": Infinity", ": 1e400") + "\n")
+Path(__file__).with_name("vectors.json").write_text(json.dumps(doc, indent=1).replace(": Infinity", ": 1e400").replace(": -Infinity", ": -1e400") + "\n")
 
 T = lambda *ks: [thumbprint(k.public_key().public_bytes_raw()) for k in ks]
 
@@ -205,6 +216,10 @@ L = [
     buyer("lookalike_not_listed", "ISSUER_NOT_ALLOWED", "lookalike_of_seller from vectors.json, stopped by the buyer's list", T(K1), K2, publishes=((K2, "key-1"),), issuer="https://seller.example.other.example"),
     buyer("seller_with_listed_key", "ISSUER_IS_SELLER", "being on the list does not let a seller approve itself", T(K1), issuer="https://seller.example"),
     buyer("listed_key_published_by_a_stranger", "BAD_SIGNATURE", "another host publishes the accepted public key but cannot sign with it", T(K1), K2, issuer="https://stranger.example"),
+    buyer("list_is_a_string", "ISSUER_NOT_ALLOWED", "the right thumbprint, but not in a list; a search inside the string finds it", T(K1)[0]),
+    buyer("list_is_a_number", "ISSUER_NOT_ALLOWED", "not a list; a checker that searches it without looking stops with an error", 5),
+    buyer("list_is_true", "ISSUER_NOT_ALLOWED", "not a list, and not a way to say that every issuer is accepted", True),
+    buyer("list_is_an_object", "ISSUER_NOT_ALLOWED", "the right thumbprint as a member name; some languages find it there", {T(K1)[0]: True}),
 ]
 doc = {"about": "The buyer's own list of issuer keys, as RFC 7638 thumbprints, applied after a Mode 1 receipt has passed every check in vectors.json. Proposed in x402 issue 4932 on 2026-12-28; not part of the frozen text. Keys, sites and addresses are made up.", "cases": L}
 Path(__file__).with_name("buyer_list.json").write_text(json.dumps(doc, indent=1) + "\n")
@@ -218,15 +233,4 @@ F = [
 doc = {"about": "What a verifier makes of the policy it fetched. policyBody is the text of a 200 response and takes the place of policyObject. Section 4 of x402 pull request 4953 at d99a0b40. Keys, sites and addresses are made up.", "cases": F}
 Path(__file__).with_name("policy_fetch.json").write_text(json.dumps(doc, indent=1) + "\n")
 
-big = {**acc, "amount": "9007199254740992"}
-P = [
-    case("suffix_list_null", "BOUND", "no Public Suffix List loaded: only its default rule applies", psl=None),
-    case("suffix_list_null_same_owner", "ISSUER_IS_SELLER", "the default rule still finds the seller's own subdomain", w(issuer="https://approve.seller.example"), psl=None),
-    case("suffix_list_null_shared_suffix", "ISSUER_IS_SELLER", "two owners on github.io; without the list they cannot be told apart, so the payment is refused", w(issuer="https://a.github.io", resource="https://b.github.io/data"), requested="https://b.github.io/data", psl=None),
-    case("value_rounds_to_amount", "PAYMENT_NOT_TERMS", "2^53 + 1 as a number; JSON.parse in JavaScript reads it as 2^53, which is the amount in the terms", w(termsHash=digest(big)), accepted=big, value=2 ** 53 + 1),
-    case("value_too_large_as_a_number", "PAYMENT_NOT_TERMS", "the right amount as a number of 2^53; a JavaScript checker cannot tell it from the case above, so both are refused and larger amounts are sent as strings", w(termsHash=digest(big)), accepted=big, value=2 ** 53),
-    case("value_large_as_a_string", "BOUND", "the same amount as a string", w(termsHash=digest(big)), accepted=big, value="9007199254740992"),
-]
-doc = {"about": "Two inputs for which the text (x402 pull request 4953 at d99a0b40) names no result: publicSuffixes that is null, and a payment value of 2^53 or more given as a JSON number. The results here are a proposal. Not part of the text and not counted in its suite. Keys, sites and addresses are made up.", "cases": P}
-Path(__file__).with_name("proposed.json").write_text(json.dumps(doc, indent=1) + "\n")
-print(len(C), "+", len(L), "+", len(F), "cases, and", len(P), "proposed")
+print(len(C), "+", len(L), "+", len(F), "cases")
