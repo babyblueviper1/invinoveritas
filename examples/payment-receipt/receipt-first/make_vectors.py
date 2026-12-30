@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Rebuilds vectors.json, buyer_list.json and proposed.json. Needs the `cryptography` package for signing. The addresses, sites and keys are made up;
+"""Rebuilds vectors.json, buyer_list.json, policy_fetch.json and proposed.json. Needs the `cryptography` package for signing. The addresses, sites and keys are made up;
 the private keys are the sha256 of a public string, so never trust them. Nothing here was settled."""
 import base64, copy, hashlib, json
 from pathlib import Path
 
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
-from check import digest, jcs, thumbprint
+from check import CONTEXT, digest, jcs, thumbprint
 
 test_key = lambda name: Ed25519PrivateKey.from_private_bytes(hashlib.sha256(f"receipt-first test key {name}".encode()).digest())
 jwk = lambda k, kid: {"kty": "OKP", "crv": "Ed25519", "kid": kid, "x": base64.urlsafe_b64encode(k.public_key().public_bytes_raw()).decode().rstrip("=")}
@@ -45,6 +45,14 @@ site = lambda name, expect, why, issuer, url: case(name, expect, why, w(issuer=i
 
 def lost(field, expect, why):
     c = case("authorization_without_" + field, expect, why); del c["authorization"][field]; return c
+
+
+def without(key):
+    c = case("context_without_" + key, "MISSING_FIELD", "the verifier's own input is absent"); del c[key]; return c
+
+
+def fetched(name, expect, why, body):
+    c = case(name, expect, why); del c["policyObject"]; return {**c, "policyBody": body}
 
 
 def careless(o, written):
@@ -155,6 +163,22 @@ C = [
     partial("terms_without_payto_word", "payTo", "no recipient in the terms, and the payment names the word a careless checker writes for a missing value", to="undefined"),
     case("valid_before_is_a_list", "AUTHORIZATION_OUTLIVES_RECEIPT", "a list holding one early time; JavaScript writes [1] as the text 1", validBefore=[1]),
     case("settled_before_check", "OUTSIDE_RECEIPT_WINDOW", "settled one second before the check the receipt describes", settled=1798299999),
+    case("expiry_is_a_word", "MISSING_FIELD", "a signed receipt whose end is not a time; a checker that converts it stops with an error", w(expiry="soon")),
+    case("checked_at_is_a_word", "MISSING_FIELD", "the same for the time of the check", w(checkedAt="abc")),
+    case("expiry_is_a_string", "MISSING_FIELD", "digits in quotes are not a JSON number", w(expiry="1798300300")),
+    case("checked_at_is_a_string", "MISSING_FIELD", "the same for the time of the check", w(checkedAt="1798300000")),
+    case("expiry_has_a_fraction", "MISSING_FIELD", "one checker rounds it down and another does not", w(expiry=1798300300.5)),
+    case("checked_at_is_true", "MISSING_FIELD", "true counts as the number 1 in some languages", w(checkedAt=True)),
+    case("expiry_with_a_decimal_point", "BOUND", "1798300300.0 is the same number and has the same canonical form", w(expiry=1798300300.0)),
+    case("settled_at_is_a_word", "MISSING_FIELD", "the verifier has no settlement time to compare", settled="soon"),
+    case("settled_at_is_a_string", "MISSING_FIELD", "digits in quotes are not a JSON number", settled="1798300060"),
+    case("settled_at_has_a_fraction", "MISSING_FIELD", "block times are whole seconds", settled=1798300060.5),
+    case("settled_at_is_null", "MISSING_FIELD", "a checker that reads null as 0 calls it out of the window", settled=None),
+    without("settledAt"), *[without(k) for k in CONTEXT],
+    {**without("settledAt"), "name": "context_before_receipt", "why": "the receipt also contains a nonce, which has its own code; the context is looked at first", "receipt": {**base, "nonce": used, "signature": "0x" + "00" * 64}},
+    {**case("accepted_is_null", "TERMS_MISMATCH", "present but null is not absent; null has a digest, and it is not the one in the receipt"), "accepted": None},
+    {**case("authorization_is_null", "NONCE_NOT_RECEIPT_DIGEST", "present but null: there is no nonce to match"), "authorization": None},
+    case("requested_url_is_null", "RESOURCE_MISMATCH", "present but null: it is not the resource in the receipt", requested=None),
 ]
 doc = {"about": "Mode 1 (receipt-first) for exact/EIP-3009, following the text in x402 issue 4932 as of 2026-12-28 00:44Z. Draft, not adopted. Keys, sites and addresses are made up.",
        "receiptDigest": "0x + sha256(JCS(receipt without signature))", "cases": C}
@@ -185,14 +209,24 @@ L = [
 doc = {"about": "The buyer's own list of issuer keys, as RFC 7638 thumbprints, applied after a Mode 1 receipt has passed every check in vectors.json. Proposed in x402 issue 4932 on 2026-12-28; not part of the frozen text. Keys, sites and addresses are made up.", "cases": L}
 Path(__file__).with_name("buyer_list.json").write_text(json.dumps(doc, indent=1) + "\n")
 
-P = [
-    case("expiry_is_a_word", "MISSING_FIELD", "a signed receipt whose end is not a time; a checker that converts it stops with an error", w(expiry="soon")),
-    case("checked_at_is_a_word", "MISSING_FIELD", "the same for the time of the check", w(checkedAt="abc")),
-    case("expiry_is_a_string", "MISSING_FIELD", "digits in quotes are not a JSON number", w(expiry="1798300300")),
-    case("checked_at_is_a_string", "MISSING_FIELD", "the same for the time of the check", w(checkedAt="1798300000")),
-    case("expiry_has_a_fraction", "MISSING_FIELD", "one checker rounds it down and another does not", w(expiry=1798300300.5)),
-    case("checked_at_is_true", "MISSING_FIELD", "true counts as the number 1 in some languages", w(checkedAt=True)),
+F = [
+    fetched("policy_pretty_printed", "BOUND", "the bytes served are not canonical and have another hash; the digest is of the parsed value", json.dumps(POLICY, indent=2)),
+    fetched("policy_not_json", "POLICY_MISMATCH", "a 200 response with an error page", "<html>not found</html>"),
+    fetched("policy_other_json", "POLICY_MISMATCH", "a 200 response with another policy", "{}"),
+    fetched("policy_body_null", "POLICY_UNAVAILABLE", "a 200 response whose JSON is null", "null"),
 ]
-doc = {"about": "Timestamps that are not whole JSON numbers. The text (x402 pull request 4953 at f9dc05b4) says only 'UNIX timestamp (seconds)' and names no result for these; MISSING_FIELD is a proposal. Not part of the text and not counted in its suite. Keys, sites and addresses are made up.", "cases": P}
+doc = {"about": "What a verifier makes of the policy it fetched. policyBody is the text of a 200 response and takes the place of policyObject. Section 4 of x402 pull request 4953 at d99a0b40. Keys, sites and addresses are made up.", "cases": F}
+Path(__file__).with_name("policy_fetch.json").write_text(json.dumps(doc, indent=1) + "\n")
+
+big = {**acc, "amount": "9007199254740992"}
+P = [
+    case("suffix_list_null", "BOUND", "no Public Suffix List loaded: only its default rule applies", psl=None),
+    case("suffix_list_null_same_owner", "ISSUER_IS_SELLER", "the default rule still finds the seller's own subdomain", w(issuer="https://approve.seller.example"), psl=None),
+    case("suffix_list_null_shared_suffix", "ISSUER_IS_SELLER", "two owners on github.io; without the list they cannot be told apart, so the payment is refused", w(issuer="https://a.github.io", resource="https://b.github.io/data"), requested="https://b.github.io/data", psl=None),
+    case("value_rounds_to_amount", "PAYMENT_NOT_TERMS", "2^53 + 1 as a number; JSON.parse in JavaScript reads it as 2^53, which is the amount in the terms", w(termsHash=digest(big)), accepted=big, value=2 ** 53 + 1),
+    case("value_too_large_as_a_number", "PAYMENT_NOT_TERMS", "the right amount as a number of 2^53; a JavaScript checker cannot tell it from the case above, so both are refused and larger amounts are sent as strings", w(termsHash=digest(big)), accepted=big, value=2 ** 53),
+    case("value_large_as_a_string", "BOUND", "the same amount as a string", w(termsHash=digest(big)), accepted=big, value="9007199254740992"),
+]
+doc = {"about": "Two inputs for which the text (x402 pull request 4953 at d99a0b40) names no result: publicSuffixes that is null, and a payment value of 2^53 or more given as a JSON number. The results here are a proposal. Not part of the text and not counted in its suite. Keys, sites and addresses are made up.", "cases": P}
 Path(__file__).with_name("proposed.json").write_text(json.dumps(doc, indent=1) + "\n")
-print(len(C), "+", len(L), "cases, and", len(P), "proposed")
+print(len(C), "+", len(L), "+", len(F), "cases, and", len(P), "proposed")

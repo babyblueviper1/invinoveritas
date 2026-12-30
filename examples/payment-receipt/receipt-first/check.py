@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """check.py -- does an EIP-3009 payment commit to a check that was signed before it? Standard library only.
 
-  python3 check.py                 # runs every case in vectors.json, buyer_list.json and proposed.json
+  python3 check.py                 # runs every case in vectors.json, buyer_list.json, policy_fetch.json and proposed.json
   python3 check.py my_case.json    # one case: {"receipt", "accepted", "requestedUrl", "authorization", "settledAt",
                                    #            "jwks", "policyObject", "publicSuffixes"}
 
@@ -10,7 +10,7 @@ Receipt-first: the verifier signs the receipt, and the payer uses the receipt's 
 The digest is always rebuilt from the receipt's own fields. A digest the receipt states about itself is never used.
 The signature is Ed25519 over the 32 raw bytes of that digest. "jwks" is what the issuer serves at
 {issuer}/.well-known/jwks.json, "policyObject" is what it serves for the policy digest named in the receipt
-(null: could not be fetched). "publicSuffixes" is the rules of the Public Suffix List that the verifier loaded
+(null: could not be fetched); a case may give "policyBody" instead, the text of a 200 response. "publicSuffixes" is the rules of the Public Suffix List that the verifier loaded
 (publicsuffix.org); in ASCII form (xn--); a case carries only the ones it needs. Nothing is fetched here.
 "acceptedKeys" is the buyer's own list: RFC 7638 thumbprints of the issuer keys it accepts. Without one, the receipt is
 only checked against itself and the buyer still has to decide about the issuer.
@@ -25,6 +25,7 @@ from urllib.parse import unquote, urlsplit
 from ed25519 import verify
 
 REQUIRED = ("version", "mode", "issuer", "payer", "resource", "termsHash", "verdict", "standing", "intentBinding", "payToProof", "checkedAt", "expiry", "keyId", "signature")
+CONTEXT = ("accepted", "authorization", "requestedUrl", "jwks", "policyObject", "publicSuffixes")      # what the verifier brings; null is not the same as absent
 PAYTO_OK = ("verified", "absent", "unchecked", "forwarded", "malformed")      # x402 issue 4524; "mismatch" and anything unknown stop the payment
 
 
@@ -56,8 +57,9 @@ whole = lambda x: not isinstance(x, bool) and (isinstance(x, int) or isinstance(
 
 
 def text(x):
-    """A string or a whole number as lowercase text. None for anything else: a list or true is not an address or an amount."""
-    return x.lower() if isinstance(x, str) else str(int(x)) if whole(x) and math.isfinite(x) else None
+    """A string or a whole number as lowercase text. None for anything else: a list or true is not an address or an amount,
+    and a number of 2^53 or more has already been rounded by a parser that reads doubles. Send larger amounts as strings."""
+    return x.lower() if isinstance(x, str) else str(int(x)) if whole(x) and abs(x) < 2 ** 53 else None
 
 
 same = lambda a, b: text(a) not in (None, "") and text(a) == text(b)      # an absent field on either side equals nothing, not even the word "none"
@@ -80,6 +82,7 @@ def owner(host, rules):
     rule matches). An IP address, or a name that is itself a public suffix, stands for itself."""
     try: return str(ipaddress.ip_address(host))
     except ValueError: pass
+    rules = rules if isinstance(rules, list) else []      # no list: only its default rule "*", which can refuse too much and never too little
     p = host.split("."); tail = lambda n: ".".join(p[len(p) - n:])
     n = 1
     for i in range(1, len(p) + 1):
@@ -123,6 +126,7 @@ def host(url):
 
 
 def check(c):
+    if any(k not in c for k in CONTEXT) or not whole(c.get("settledAt")): return "MISSING_FIELD"      # before anything in the receipt
     r, acc, au = c["receipt"], c["accepted"], c["authorization"]      # what the other side sent: any of it may be missing or of the wrong type
     if not isinstance(r, dict): return "MISSING_FIELD"
     if not isinstance(au, dict): au = {}
@@ -153,7 +157,7 @@ def check(c):
     except ValueError: same_policy = False
     if not same_policy: return "POLICY_MISMATCH"
     if uint(au.get("validBefore")) is None or uint(au["validBefore"]) > int(r["expiry"]): return "AUTHORIZATION_OUTLIVES_RECEIPT"
-    if not int(r["checkedAt"]) <= int(c["settledAt"]) <= int(r["expiry"]): return "OUTSIDE_RECEIPT_WINDOW"
+    if not r["checkedAt"] <= c["settledAt"] <= r["expiry"]: return "OUTSIDE_RECEIPT_WINDOW"
     return "BOUND"
 
 
@@ -163,8 +167,15 @@ def thumbprint(pk):
     return b64(hashlib.sha256(jcs({"crv": "Ed25519", "kty": "OKP", "x": b64(pk)})).digest())
 
 
+def parsed(body):
+    """The body of a 200 response for the policy. What is not JSON becomes NaN, which has no canonical form and so matches no digest."""
+    try: return json.loads(body)
+    except ValueError: return math.nan
+
+
 def decide(c):
     """check(), then the buyer's own list if there is one. An empty list accepts nobody."""
+    if isinstance(c.get("policyBody"), str): c = {**c, "policyObject": parsed(c["policyBody"])}
     out, listed = check(c), c.get("acceptedKeys")
     if out != "BOUND" or listed is None: return out
     return "BOUND" if thumbprint(key(c["jwks"], c["receipt"]["keyId"])) in listed else "ISSUER_NOT_ALLOWED"
@@ -175,7 +186,7 @@ if __name__ == "__main__":
         c = json.loads(Path(sys.argv[1]).read_text()); out = decide(c)
         print(out, *(["-- issuer:", c["receipt"]["issuer"], "key:", thumbprint(key(c["jwks"], c["receipt"]["keyId"])), "(no buyer list given: accept it only if you know this key)"] if out == "BOUND" and c.get("acceptedKeys") is None else [])); sys.exit(out != "BOUND")
     bad = 0
-    for c in [c for f in ("vectors.json", "buyer_list.json", "proposed.json") for c in json.loads((Path(__file__).parent / f).read_text())["cases"]]:
+    for c in [c for f in ("vectors.json", "buyer_list.json", "policy_fetch.json", "proposed.json") for c in json.loads((Path(__file__).parent / f).read_text())["cases"]]:
         got = decide(c); bad += got != c["expect"]
         print("PASS" if got == c["expect"] else "FAIL", c["name"], got)
     print("ALL PASS" if not bad else f"{bad} FAILED"); sys.exit(bool(bad))
