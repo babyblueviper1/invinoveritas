@@ -191,7 +191,15 @@ C += [      # six cases that were in proposed.json until the text named their re
     case("settled_at_infinite", "OUTSIDE_RECEIPT_WINDOW", "1e400 is valid JSON and parsers read it as infinity, which is after every expiry", settled=math.inf),
     case("settled_at_minus_infinite", "OUTSIDE_RECEIPT_WINDOW", "-1e400, which is before every check", settled=-math.inf),
 ]
-doc = {"about": "Mode 1 (receipt-first) for exact/EIP-3009, following the text in x402 issue 4932 as of 2026-12-28 00:44Z. Draft, not adopted. Keys, sites and addresses are made up.",
+
+# by AgenticFinanceGraph, x402 pull request 4953: an issuer may name the checks behind `standing`
+listed = {"outcome": "pass", "checks": ["payto_spendable", "payto_keeps_payment"]}
+renamed = {"outcome": "pass", "checks": ["payto_spendable", "payto_network_matches_payment"]}
+C += [
+    case("standing_names_its_checks", "BOUND", "standing may list the checks behind it; the digest covers the list, and a verifier does not judge it", w(standing=listed)),
+    case("standing_check_renamed", "NONCE_NOT_RECEIPT_DIGEST", "one name in the list changed after the payment was signed", w(standing=renamed), nonce=digest(bare(w(standing=listed)))),
+]
+doc = {"about": "Mode 1 (receipt-first) for exact/EIP-3009, following the text in x402 issue 4932 as of 2026-12-28 00:44Z, with cases added since for x402 pull request 4953; the last two are for the optional standing.checks proposed there on 2027-01-01. Draft, not adopted. Keys, sites and addresses are made up.",
        "receiptDigest": "0x + sha256(JCS(receipt without signature))", "cases": C}
 Path(__file__).with_name("vectors.json").write_text(json.dumps(doc, indent=1).replace(": Infinity", ": 1e400").replace(": -Infinity", ": -1e400") + "\n")
 
