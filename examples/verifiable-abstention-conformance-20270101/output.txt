@@ -1,0 +1,97 @@
+{'type string': True, 'type hash': True, 'domain type hash': True, 'domain separator': True, 'attestation type string': True, 'attestation type hash': True, 'criteria A': True, 'criteria B': True}
+V01 match
+V02 match
+V03 match
+V04 match
+V05 match
+V06 match
+V07 match
+V08 match
+V09 match
+V10 match
+V11 match
+V12 match
+V13 match
+V14 match
+V15 match
+V16 match
+V17 match
+V18 match
+V19 match
+V20 match
+V21 match
+V22 match
+V23 match
+V24 match
+V25 match
+V26 match
+V27 match
+V28 match
+V29 match
+V30 match
+V31 match
+V32 match
+V33 match
+V34 match
+V35 match
+V36 match
+V37 match
+V38 match
+38/38 match
+rule off s2_evaluator             noticed by V21
+rule off s2_target                noticed by V22
+rule off s3_evidence              noticed by V24
+rule off s3_deliverable           noticed by V23
+rule off s3_window                noticed by V25
+rule off s4_criteria              noticed by V16
+rule off s5_rule                  NOT NOTICED by any vector
+rule off s5_finality              NOT NOTICED by any vector
+rule off s5_range                 NOT NOTICED by any vector
+rule off s6_validUntil            noticed by V27
+rule off s6_deadline              noticed by V26
+rule off s7_independence          noticed by V14
+rule off s8_unspecified           noticed by V28
+rule off b_chain                  noticed by V10
+rule off b_targetContract         noticed by V10
+rule off b_subjectId              noticed by V10
+rule off b_criteriaHash           noticed by V12
+rule off b_deliverableHash        noticed by V10
+rule off b_evidenceRuleHash       noticed by V38
+rule off sig_signer               NOT NOTICED by any vector
+rule off sig_low_s                NOT NOTICED by any vector
+rule off f_now_before_observed    noticed by V19
+rule off f_first_seen             noticed by V17
+rule off f_expired                noticed by V20
+rule off i_conflict               noticed by V09, V13
+rule off i_consumed               noticed by V08
+rule off p_disclosure             noticed by V02, V15
+rule off p_attestation            noticed by V29, V30, V31, V33, V34, V35, V37
+rule off p_final                  noticed by V36
+rule off a1_evaluator             noticed by V37
+rule off a1_trusted               noticed by V34
+rule off a2_signer                NOT NOTICED by any vector
+rule off a2_low_s                 NOT NOTICED by any vector
+rule off a3_requestId             NOT NOTICED by any vector
+rule off a3_targetContract        NOT NOTICED by any vector
+rule off a3_subjectId             noticed by V33
+rule off a3_evaluator             NOT NOTICED by any vector
+rule off a3_client                NOT NOTICED by any vector
+rule off a3_provider              NOT NOTICED by any vector
+rule off a4_not_yet               NOT NOTICED by any vector
+rule off a4_expired               noticed by V35
+28/41 rules noticed
+X01 match | noticed when off: s5_rule
+X02 match | noticed when off: s5_finality
+X03 match | noticed when off: s5_range
+X04 match | noticed when off: sig_signer
+X05 match | noticed when off: sig_low_s
+X06 match | noticed when off: p_attestation, a2_signer
+X07 match | noticed when off: p_attestation, a2_low_s
+X08 match | noticed when off: p_attestation, a3_requestId
+X09 match | noticed when off: p_attestation, a3_targetContract
+X10 match | noticed when off: p_attestation, a3_evaluator
+X11 match | noticed when off: p_attestation, a3_client
+X12 match | noticed when off: p_attestation, a3_provider
+X13 match | noticed when off: p_attestation, a4_not_yet
+13/13 extra inputs match, 13/13 noticed by their own rule only (p_attestation, the gate over all a-rules, aside); both files together notice 41/41 rules
+signed receipts: ['V19', 'V20', 'V29', 'V30'] | signed attestations: ['V32', 'V33', 'V34', 'V35', 'V37']
