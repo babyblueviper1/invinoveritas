@@ -93,7 +93,7 @@
     },
     {
       "name": "quick_check",
-      "description": "Quick check before an agent acts: payment, transaction, tool call or command. Rules-only pass/review/block, signed. Sanctions, token drains, your spend limits. Fixed rules, no model. Tells you what was checked and what was not. 'pass' means no rule was broken, not that the action is a good idea: use review for that."
+      "description": "Preflight safety check before an agent acts: payment, tool call or command. Rules-only pass/review/block, signed. Sanctions, token drains, your spend limits. Fixed rules, no model. Tells you what was checked and what was not. 'pass' means no rule was broken, not that the action is a good idea: use review for that."
     },
     {
       "name": "trade_record",
