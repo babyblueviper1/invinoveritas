@@ -199,7 +199,15 @@ C += [
     case("standing_names_its_checks", "BOUND", "standing may list the checks behind it; the digest covers the list, and a verifier does not judge it", w(standing=listed)),
     case("standing_check_renamed", "NONCE_NOT_RECEIPT_DIGEST", "one name in the list changed after the payment was signed", w(standing=renamed), nonce=digest(bare(w(standing=listed)))),
 ]
-doc = {"about": "Mode 1 (receipt-first) for exact/EIP-3009, following the text in x402 issue 4932 as of 2026-12-28 00:44Z, with cases added since for x402 pull request 4953; the last two are for the optional standing.checks proposed there on 2027-01-01. Draft, not adopted. Keys, sites and addresses are made up.",
+
+# by minia2auk, x402 pull request 4953: what the two checkers already do and no case showed
+numbers = {**acc, "payTo": 123, "amount": 456}
+C += [
+    case("payer_is_not_an_address", "BOUND", "payer and authorization.from are the same text; the verifier compares them and does not check the address format", w(payer="not-an-address"), **{"from": "not-an-address"}),
+    case("sides_are_numbers", "BOUND", "recipient and amount are the same whole numbers on both sides; compared, not checked for format", w(termsHash=digest(numbers)), accepted=numbers, to=123, value=456),
+    case("standing_checks_is_a_string", "BOUND", "checks is a string and not a list; a verifier does not look at its type", w(standing={"outcome": "pass", "checks": "payto_spendable"})),
+]
+doc = {"about": "Mode 1 (receipt-first) for exact/EIP-3009, following the text in x402 issue 4932 as of 2026-12-28 00:44Z, with cases added since for x402 pull request 4953; two are for the optional standing.checks proposed there on 2027-01-01, and the last three show what the checkers compare without validating. Draft, not adopted. Keys, sites and addresses are made up.",
        "receiptDigest": "0x + sha256(JCS(receipt without signature))", "cases": C}
 Path(__file__).with_name("vectors.json").write_text(json.dumps(doc, indent=1).replace(": Infinity", ": 1e400").replace(": -Infinity", ": -1e400") + "\n")
 
